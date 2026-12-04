@@ -148,10 +148,12 @@ const {chromium} = require('playwright');
       AUTO_TIME._paused=true;APP.labelMode=0;
       window.graphicsResources=()=>{
         const geometries=new Set(),textures=new Set();
-        scene.traverse(o=>{
+        // 屋敷の来客(LIVING_ESTATE の estate_visitor)は壁時計で約20秒だけ現れて消えるので、資源の比較から外す
+        const walk=o=>{if(o.userData&&o.userData.estateVisitor)return;
           if(o.geometry)geometries.add(o.geometry.id);
           for(const mat of [].concat(o.material||[]))for(const value of Object.values(mat))if(value&&value.isTexture)textures.add(value.id);
-        });
+          o.children.forEach(walk);};
+        walk(scene);
         [FOLIAGE_DETAIL,ROOF_DETAIL].forEach(cache=>cache.forEach((detail,high)=>{geometries.add(high.id);if(detail.low)geometries.add(detail.low.id);}));
         return {geometries:[...geometries].sort((a,b)=>a-b),textures:[...textures].sort((a,b)=>a-b)};
       };
