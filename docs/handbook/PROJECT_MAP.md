@@ -28,6 +28,9 @@
 | `src/app/saigen-tsurezure.js` | 再現モード「徒然草 第七段」の場面（13場の本文・カメラ割り・光・音・段階的な組み立て）。編集後 `npm run build:app` |
 | `src/app/tsurezure-*.js` | 徒然草の素材（insects/figures/an/nature/flora/trees）。各ファイル先頭に API。編集後 `npm run build:app` |
 | `scripts/saigen-tsurezure-playwright.js` | 徒然草の回帰テスト（全13場の早送り・終了時の後始末・既存2作品の開始） |
+| `src/app/saigen-okagami.js` | 再現モード「大鏡 菅原道真の左遷」の場面（19場の本文・注・カメラ割り・光・音・人物の段階的な組み立て）。設計は docs/plans/OKAGAMI_SAIGEN_PLAN.md。編集後 `npm run build:app` |
+| `src/app/okagami-figures.js` | 大鏡の素材（冠・梅・水面・川舟・しがらみ・明石の駅家・巻物）。人物は TSURE_FIGURES を使う。編集後 `npm run build:app` |
+| `scripts/saigen-okagami-playwright.js` | 大鏡の回帰テスト（全19場・全ショットの早送り、代替形状への落ち込み検出、後始末）。`OKAGAMI_SHOTS=<dir>` で各絵を保存 |
 | `scripts/build-story.js` | 章JSONからHTML内 `STORY_EMBED` を同期/確認 |
 | `scripts/build-app.js` | manifest(scripts/app-manifest.json)駆動で src/app/ の全ブロックをHTMLへ同期/確認/初回抽出 |
 | `scripts/app-manifest.json` | 分離ブロックの対応表（name / src / マーカー）。ブロック追加はここに定義 |

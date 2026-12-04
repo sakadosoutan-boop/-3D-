@@ -317,6 +317,20 @@
     "end": "/* APP_SAIGEN_MAKURA_EMBED_END */"
   },
   {
+    "name": "okagami-figures",
+    "src": "src/app/okagami-figures.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_OKAGAMI_FIGURES_EMBED_BEGIN (src/app/okagami-figures.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_OKAGAMI_FIGURES_EMBED_END */"
+  },
+  {
+    "name": "saigen-okagami",
+    "src": "src/app/saigen-okagami.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_SAIGEN_OKAGAMI_EMBED_BEGIN (src/app/saigen-okagami.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_SAIGEN_OKAGAMI_EMBED_END */"
+  },
+  {
     "name": "creature-refinement",
     "src": "src/app/creature-refinement.js",
     "kind": "markers-exist",
