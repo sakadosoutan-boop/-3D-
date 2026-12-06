@@ -5,6 +5,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/review');
   const page=await browser.newPage({viewport:{width:844,height:390}});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__SHINDEN_BENCH_PAUSE=true;window.SHINDEN_ONLINE_CONFIG={enabled:false};localStorage.setItem('shinden3d-onboard-v1','1');});
   await page.goto(pathToFileURL(path.join(root,'寝殿造り3D探訪_統合版.html')).href,{waitUntil:'load',timeout:180000});
+  // 起動時の読み込み画面(#bootLoader)は最初の描画の後に閉じる。ページが重いと load の直後はまだ残っているので、閉じるのを待ってから当たり判定を調べる
+  await page.waitForFunction(()=>{const b=document.getElementById('bootLoader');return !b||b.classList.contains('done');},null,{timeout:15000});
   // Dismiss the intentional title cut exactly as the existing replay regression does.
   const warm=await page.evaluate(()=>{enterMode('saigen');document.getElementById('sgPicker').style.display='none';startSaigen('makura_haru');ukHideCut();showLoading();
     const ids=['sgQuit','sgMenu','sgView'];return ids.map(id=>{const o=document.getElementById(id),r=o.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id,hit:hit===o||o.contains(hit),actual:hit?.id||hit?.className};});});assert(warm.every(r=>r.hit),JSON.stringify(warm));
