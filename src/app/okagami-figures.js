@@ -8,7 +8,8 @@
    ■ 道具・景物
        makeUme({height,seed,bloom:"shiro"|"kobai",quality}) 梅の木(花・蕾・東風に散る花びら)
        makeWater({width,depth,color,amp}) 川・海の水面(ゆるい波)
-       makeKawabune({length}) 苫屋根の川舟 / makeShigarami({length}) しがらみと水屑
+       makeKawabune({length}) 苫屋形の川舟 / makeShigarami({length}) しがらみと水屑
+       makeKyo({len,seated,color,edge}) 束帯の下襲の裾 / makeTachi() 飾太刀
        makeEkika() 明石の駅家(丹塗りの柱・白壁・瓦葺) / makeScroll() 宣命の巻物
    依存: THREE(r128)のみ。失敗時は再現側(saigen-okagami.js)が簡易形状で代替する。
    ============================================================ */
@@ -65,68 +66,98 @@ const OKAGAMI_FIGURES=(()=>{
   /* ============================================================
      梅の木(白梅/紅梅)。花は幹・枝にじかに付く。東風(東→西)に花びらが散る
   ============================================================ */
+  // 太さの変わる連続した管(枝)。pts と rad は同じ長さ。平行移動フレームで捩れずにつなぐ
+  function tube(pts,rad,sides,rough){const pos=[],idx=[],n=pts.length;let nrm=null;
+    for(let i=0;i<n;i++){const p=pts[i],tg=new T.Vector3().subVectors(pts[Math.min(n-1,i+1)],pts[Math.max(0,i-1)]).normalize();
+      if(!nrm){nrm=Math.abs(tg.y)<.9?new T.Vector3(0,1,0).cross(tg).normalize():new T.Vector3(1,0,0).cross(tg).normalize();}
+      else{nrm.sub(tg.clone().multiplyScalar(nrm.dot(tg))).normalize();}
+      const bn=new T.Vector3().crossVectors(tg,nrm);
+      for(let k=0;k<=sides;k++){const a=k/sides*PI*2,rr=rad[i]*(1+(rough||0)*(Math.sin(a*3+i*1.7)*.5+Math.sin(a*5+i*.9)*.3));
+        pos.push(p.x+(nrm.x*Math.cos(a)+bn.x*Math.sin(a))*rr,p.y+(nrm.y*Math.cos(a)+bn.y*Math.sin(a))*rr,p.z+(nrm.z*Math.cos(a)+bn.z*Math.sin(a))*rr);}}
+    for(let i=0;i<n-1;i++)for(let k=0;k<sides;k++){const a=i*(sides+1)+k,b2=a+1,c=a+sides+1,d=c+1;idx.push(a,b2,c,b2,d,c);}
+    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+  /* 梅の木: 低い位置で二、三の太枝に分かれる捩れた幹、ジグザグに折れ曲がって横へ張る枝、
+     その上側からまっすぐ上へ伸びる細い若枝(徒長枝)。花は若枝と短枝に一輪ずつ点々と付き、葉はまだ無い */
   function makeUme(opts){
-    const o=Object.assign({height:3.6,seed:7,quality:"high",bloom:"shiro",petals:true,windDir:[-1,0,.15]},opts||{});
+    const o=Object.assign({height:3.6,seed:7,quality:"high",bloom:"shiro",petals:true,windDir:[-1,0,.15],lean:.22},opts||{});
     const R=rng(o.seed),group=new T.Group();group.name="okagami-ume";
-    const bark=new Builder(),twigs=[],res=[];
-    const barkC=lin(0x3b3029),barkL=lin(0x6f6a55);
-    const barkFn=(v,out)=>{const n=hash3(Math.floor(v.x*30),Math.floor(v.y*30),Math.floor(v.z*30));out.copy(barkC).lerp(barkL,n<.12?.55:n*.15);};
-    function seg(a,b,r0,r1){const d=new T.Vector3().subVectors(b,a),L=d.length();if(L<1e-4)return;
-      const g=new T.CylinderGeometry(r1,r0,L,7,2,true);g.translate(0,L/2,0);
-      const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());
-      bark.add(g,barkFn,new T.Matrix4().compose(a,q,new T.Vector3(1,1,1)),.04);g.dispose();
-      bark.add(G.sph,barkFn,M(b.x,b.y,b.z,0,0,0,r1,r1,r1),.04);}
-    const sc=o.height/3.6;
-    function grow(p,dir,len,r,depth){
-      const n=depth===0?4:3;let c=p.clone();const d=dir.clone();
-      for(let i=0;i<n;i++){
-        d.add(new T.Vector3((R()-.5)*.8,(R()-.35)*.45,(R()-.5)*.8)).normalize();
-        if(depth===0){d.y=Math.max(d.y,.55);d.normalize();}
-        const L=len/n*(.8+R()*.4),nx=c.clone().addScaledVector(d,L),ra=r*(1-i/n*.45),rb=r*(1-(i+1)/n*.45);
-        seg(c,nx,ra,rb);
-        if(depth>=1)twigs.push([c.clone(),nx.clone(),depth]);
-        if(depth<3&&(i>0||depth>0)&&R()<(depth===0?.95:.72)){
-          const k=depth===0?2:1;for(let j=0;j<k;j++){const bd=d.clone().add(new T.Vector3((R()-.5)*1.7,R()*.55,(R()-.5)*1.7)).normalize();grow(nx,bd,len*(.52+R()*.16),rb*.62,depth+1);}}
-        c=nx;}
-      if(depth>=1&&R()<.7){const k=1+(R()<.5?1:0);for(let j=0;j<k;j++){const sd=new T.Vector3((R()-.5)*.35,1,(R()-.5)*.35).normalize();
-        const e=c.clone().addScaledVector(sd,(.35+R()*.55)*sc);seg(c,e,.012*sc,.004*sc);twigs.push([c.clone(),e,4]);}}
+    const bark=new Builder(),twigs=[],res=[],V=(x,y,z)=>new T.Vector3(x,y,z);
+    const barkC=lin(0x2f2722),barkL=lin(0x5d574a),lich=lin(0x7d8466);
+    const barkFn=(v,out)=>{const n=hash3(Math.floor(v.x*40),Math.floor(v.y*40),Math.floor(v.z*40)),m=hash3(Math.floor(v.x*9),Math.floor(v.y*9),Math.floor(v.z*9));
+      out.copy(barkC).lerp(barkL,n*.3);if(m<.18&&v.y<o.height*.55)out.lerp(lich,.45);};
+    const sc=o.height/3.6,hi=o.quality==="high",sides=hi?9:6;
+    const perp=(d)=>{const a=Math.abs(d.y)<.9?V(0,1,0):V(1,0,0);return new T.Vector3().crossVectors(d,a).normalize();};
+    const rot=(d,ang,ax)=>d.clone().applyAxisAngle(ax,ang).normalize();
+    // depth 0=幹 1=太枝 2=枝 3=小枝 / whip=徒長枝
+    function branch(p,dir,len,r0,depth){
+      const nseg=depth===0?5:depth===1?6:depth===2?4:3,pts=[p.clone()],rad=[r0];let d=dir.clone(),c=p.clone();let side=R()<.5?1:-1;
+      const endR=depth===0?r0*.62:depth===1?r0*.32:r0*.3;
+      for(let i=1;i<=nseg;i++){
+        // ジグザグ: 節ごとに左右交互に折れる
+        const ax=perp(d);ax.applyAxisAngle(d,R()*PI*2);d=rot(d,side*(depth===0?.16:.30+R()*.22),ax);side=-side;
+        if(depth===0){d.y=Math.max(d.y,.75);}
+        else if(depth===1){d.y=lerp(d.y,.52,.35);}
+        else{d.y=lerp(d.y,.18,.3);}
+        d.normalize();
+        const L=len/nseg*(.75+R()*.5);c=c.clone().addScaledVector(d,L);pts.push(c);rad.push(lerp(r0,endR,i/nseg));
+        if(depth>=1)twigs.push([pts[i-1],c,depth,rad[i]]);
+        // 子の枝
+        if(depth<3&&i<nseg&&(depth>0||i>=2)){
+          const kids=depth===0?(i===nseg-1?2:1):R()<.7?1:0;
+          for(let j=0;j<kids;j++){const az=R()*PI*2;let cd=rot(d,(depth===0?.55:.65)+R()*.35,perp(d).applyAxisAngle(d,az));
+            if(depth===0){cd.y=Math.min(cd.y,.75);}if(cd.y<-.1)cd.y=-.1;cd.normalize();
+            branch(c,cd,len*(depth===0?.95:.55)*(.8+R()*.4),rad[i]*(depth===0?.72:.6),depth+1);}}
+        // 徒長枝: 枝の上側からまっすぐ上へ
+        if(depth>=1&&depth<=2&&R()<(depth===1?.32:.2)){const wd=V((R()-.5)*.5,1,(R()-.5)*.5).normalize(),wl=(.28+R()*.42)*sc;
+          const wp=[c.clone()],wr=[Math.min(.0065*sc,rad[i]*.5)];let q=c.clone();for(let k=1;k<=4;k++){wd.x+=(R()-.5)*.12;wd.z+=(R()-.5)*.12;wd.normalize();q=q.clone().addScaledVector(wd,wl/4);wp.push(q);wr.push(wr[0]*(1-k/4*.75));twigs.push([wp[k-1],q,4,wr[k]]);}
+          const tg=tube(wp,wr,5,0);bark.add(tg,0x4a3328,null,.05);tg.dispose();}
+        // 短枝(花の付く短い枝)
+        if(depth>=1){const ns=depth===1?2:3;for(let k=0;k<ns;k++){if(R()<.4)continue;const u=R();const sp=pts[i-1].clone().lerp(c,u);const sd=rot(d,.9+R()*.5,perp(d).applyAxisAngle(d,R()*PI*2));sd.y=Math.abs(sd.y)*.6+.2;sd.normalize();
+          const e=sp.clone().addScaledVector(sd,(.04+R()*.08)*sc);const tg=tube([sp,e],[.006*sc,.003*sc],4,0);bark.add(tg,0x3e2e26,null,.05);tg.dispose();twigs.push([sp,e,5,.004]);}}
+      }
+      const g=tube(pts,rad,depth===0?sides+3:depth===1?sides:6,depth<=1?.12:.04);bark.add(g,barkFn,null,.05);g.dispose();
     }
-    grow(new T.Vector3(0,0,0),new T.Vector3(.18,1,.06).normalize(),o.height*.42,.15*sc,0);
+    const lean=V(Math.sin(o.lean),Math.cos(o.lean),.08).normalize();
+    branch(V(0,0,0),lean,o.height*.44,.13*sc,0);
     // 根元の張り
-    for(let i=0;i<5;i++){const a=i/5*PI*2+R();bark.add(G.cone,barkFn,M(Math.cos(a)*.1*sc,.05*sc,Math.sin(a)*.1*sc,Math.sin(a)*.9,0,-Math.cos(a)*.9,.07*sc,.25*sc,.07*sc),.05);}
+    for(let i=0;i<5;i++){const a=i/5*PI*2+R();const pts=[V(Math.cos(a)*.05*sc,.22*sc,Math.sin(a)*.05*sc),V(Math.cos(a)*.13*sc,.06*sc,Math.sin(a)*.13*sc),V(Math.cos(a)*.24*sc,-.02,Math.sin(a)*.24*sc)];
+      const g=tube(pts,[.07*sc,.05*sc,.02*sc],6,.1);bark.add(g,barkFn,null,.05);g.dispose();}
     const barkGeo=bark.build();res.push(barkGeo);
     const barkMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0});res.push(barkMat);
     const trunk=new T.Mesh(barkGeo,barkMat);trunk.castShadow=true;trunk.receiveShadow=true;group.add(trunk);
     // 花(5弁)と蕾
     const kobai=o.bloom==="kobai";
-    const fb=new Builder(),pr=.011;
-    for(let i=0;i<5;i++){const a=i/5*PI*2;const c=new T.CircleGeometry(pr,8);
-      fb.add(c,(v,out)=>{const r=Math.hypot(v.x,v.z);out.copy(lin(kobai?0xd8557e:0xfbf7f3)).lerp(lin(kobai?0xb02a55:0xf3d2d6),clamp(1-r/.02,0,1)*.6);},
-        M(Math.cos(a)*pr*1.05,.003+.002*Math.sin(a*3),Math.sin(a)*pr*1.05,-PI/2+.25,0,0,1,1,1),0);c.dispose();}
-    for(let i=0;i<14;i++){const a=i/14*PI*2;fb.add(G.cyl,0xf0d070,M(Math.cos(a)*.006,.006,Math.sin(a)*.006,Math.cos(a)*.5,0,Math.sin(a)*.5,.0009,.012,.0009),0);}
-    fb.add(G.sph,kobai?0x9a2a40:0xc9d48a,M(0,.003,0,0,0,0,.004,.003,.004),0);
+    const fb=new Builder(),pr=.0062;
+    // 一輪(径 約2.5cm): 丸い5弁を浅い椀に開き、細いしべを立てる
+    for(let i=0;i<5;i++){const a=i/5*PI*2;const c=new T.CircleGeometry(pr,10);c.scale(1,1.08,1);
+      fb.add(c,(v,out)=>{const r=Math.hypot(v.x,v.z);out.copy(lin(kobai?0xe0688e:0xfdfbf7)).lerp(lin(kobai?0xa8244e:0xeed8d4),clamp(1-r/.009,0,1)*.7);},
+        M(Math.cos(a)*pr*1.0,.0016,Math.sin(a)*pr*1.0,0,-a+PI/2,0).multiply(M(0,0,0,-PI/2+.42,0,0)),0);c.dispose();}
+    for(let i=0;i<16;i++){const a=i/16*PI*2,rr=.0028+.0012*(i%2);fb.add(G.cyl,kobai?0xf4d08a:0xf2d878,M(Math.cos(a)*rr,.0045,Math.sin(a)*rr,Math.cos(a)*.45,0,-Math.sin(a)*.45,.00045,.007,.00045),0);
+      fb.add(G.sph,0xd8a830,M(Math.cos(a)*rr*1.6,.008,Math.sin(a)*rr*1.6,0,0,0,.0008,.0008,.0008),0);}
+    fb.add(G.sph,kobai?0x8a2440:0x9aa868,M(0,.001,0,0,0,0,.0028,.0018,.0028),0);
     const flowerGeo=fb.build();res.push(flowerGeo);
-    const nF=o.quality==="low"?320:o.quality==="medium"?620:1000;
-    const fMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,side:T.DoubleSide,emissive:lin(kobai?0x3a0a18:0x2a2624),emissiveIntensity:.25});res.push(fMat);
+    const nF=o.quality==="low"?900:o.quality==="medium"?1800:3200;
+    const fMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:0,side:T.DoubleSide,emissive:lin(kobai?0x3a0a18:0x2c2a28),emissiveIntensity:.3});res.push(fMat);
     const flowers=new T.InstancedMesh(flowerGeo,fMat,nF);flowers.castShadow=false;flowers.name="ume-flowers";
-    const budGeo=new T.SphereGeometry(.006,6,5);res.push(budGeo);
-    const budMat=new T.MeshStandardMaterial({color:lin(kobai?0x8a1f3a:0xb04a5a),roughness:.6});res.push(budMat);
-    const nB=Math.round(nF*.35),buds=new T.InstancedMesh(budGeo,budMat,nB);buds.name="ume-buds";
-    const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s3=new T.Vector3(),p3=new T.Vector3();
-    const tw=twigs.length?twigs:[[new T.Vector3(),new T.Vector3(0,o.height,0),1]];
-    const tot=tw.reduce((s,t)=>s+t[0].distanceTo(t[1])*(t[2]>=3?1.4:1),0);
-    function placeOnTwig(i,count,mesh,sMin,sMax){let acc=(i+.5)/count*tot;let k=0;
-      for(;k<tw.length;k++){const L=tw[k][0].distanceTo(tw[k][1])*(tw[k][2]>=3?1.4:1);if(acc<=L)break;acc-=L;}
-      const t=tw[Math.min(k,tw.length-1)];const u=R();p3.copy(t[0]).lerp(t[1],u);
-      p3.x+=(R()-.5)*.03;p3.y+=(R()-.3)*.03;p3.z+=(R()-.5)*.03;
-      e.set((R()-.5)*1.6,R()*PI*2,(R()-.5)*1.6);q.setFromEuler(e);const s=lerp(sMin,sMax,R())*sc*1.25;s3.set(s,s,s);
-      m4.compose(p3,q,s3);mesh.setMatrixAt(i,m4);}
-    for(let i=0;i<nF;i++)placeOnTwig(i,nF,flowers,.85,1.25);
+    const budGeo=new T.SphereGeometry(.0042,7,5);budGeo.scale(1,1.25,1);res.push(budGeo);
+    const budMat=new T.MeshStandardMaterial({color:lin(kobai?0x8a1f3a:0xc07a78),roughness:.6});res.push(budMat);
+    const nB=Math.round(nF*.4),buds=new T.InstancedMesh(budGeo,budMat,nB);buds.name="ume-buds";
+    const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s3=new T.Vector3(),p3=new T.Vector3(),Y=new T.Vector3(0,1,0);
+    // 花は細い枝ほど多く(徒長枝・短枝に密に、太枝には付けない)
+    const WT={2:.6,3:1.1,4:2.6,5:2.6};
+    const tw=twigs.filter(t=>WT[t[2]]);if(!tw.length)tw.push([new T.Vector3(),new T.Vector3(0,o.height,0),3,.01]);
+    const wl=tw.map(t=>t[0].distanceTo(t[1])*WT[t[2]]),tot=wl.reduce((a,b2)=>a+b2,0);
+    function placeOnTwig(i,count,mesh,sMin,sMax){let acc=R()*tot,k=0;for(;k<tw.length-1;k++){if(acc<=wl[k])break;acc-=wl[k];}
+      const t=tw[k];p3.copy(t[0]).lerp(t[1],R());const d=new T.Vector3().subVectors(t[1],t[0]).normalize();
+      const n=perp(d).applyAxisAngle(d,R()*PI*2);n.y=n.y*.6+.35;n.normalize();          // 外・上向きに咲く
+      p3.addScaledVector(n,(t[3]||.006)+.002);q.setFromUnitVectors(Y,n);
+      const s=lerp(sMin,sMax,R());s3.set(s,s,s);m4.compose(p3,q,s3);mesh.setMatrixAt(i,m4);}
+    for(let i=0;i<nF;i++)placeOnTwig(i,nF,flowers,.9,1.3);
     for(let i=0;i<nB;i++)placeOnTwig(i,nB,buds,.7,1.1);
     flowers.instanceMatrix.needsUpdate=true;buds.instanceMatrix.needsUpdate=true;
     const crown=new T.Group();crown.add(flowers);crown.add(buds);group.add(crown);
     // 散る花びら
-    const nP=o.quality==="low"?40:90,pGeo=new T.CircleGeometry(.012*sc*1.2,6);res.push(pGeo);
+    const nP=o.quality==="low"?40:90,pGeo=new T.CircleGeometry(.0065,7);res.push(pGeo);
     const pMat=new T.MeshStandardMaterial({color:lin(kobai?0xe06a8e:0xfaf3f2),roughness:.6,side:T.DoubleSide,emissive:lin(0x302826),emissiveIntensity:.3});res.push(pMat);
     const petals=new T.InstancedMesh(pGeo,pMat,nP);petals.name="ume-petals";petals.frustumCulled=false;group.add(petals);
     const PS=[];const box={x:3.2*sc,y:o.height*1.05,z:3.2*sc};
@@ -165,26 +196,95 @@ const OKAGAMI_FIGURES=(()=>{
   }
 
   /* ============================================================
-     川舟(苫屋根)
+     川舟(苫屋形の川舟)。中ほどに竹の骨で低くアーチを組み、菅(すげ)で編んだ苫を重ねて葺く。
+     船首(+X)は細く反り上がる。原点=水面、deckY=床板の高さ
   ============================================================ */
+  function matTex(){// 苫: 縦に細かな編み目、横に重ね葺きの段(段の下端が影になる)
+    const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");const R=rng(91);
+    g.fillStyle="#9c8558";g.fillRect(0,0,256,256);
+    for(let x=0;x<256;x+=2){const k=R();g.fillStyle=`rgba(${k<.5?60:200},${k<.5?44:176},${k<.5?24:120},${.10+R()*.14})`;g.fillRect(x,0,1+(R()<.3?1:0),256);}
+    for(let y=0;y<256;y+=6){g.fillStyle="rgba(50,36,20,.12)";g.fillRect(0,y,256,1);}
+    for(let r=0;r<4;r++){const y0=r*64;const gr=g.createLinearGradient(0,y0,0,y0+64);gr.addColorStop(0,"rgba(20,12,6,.55)");gr.addColorStop(.06,"rgba(30,20,10,.30)");gr.addColorStop(.22,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(255,236,190,.12)");
+      g.fillStyle=gr;g.fillRect(0,y0,256,64);}
+    for(let i=0;i<260;i++){g.fillStyle=`rgba(40,30,18,${.15+R()*.2})`;g.fillRect(R()*256,R()*256,1,2+R()*6);}
+    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(t.encoding!==undefined&&T.sRGBEncoding)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;}
   function makeKawabune(opts){
     const o=Object.assign({length:6.4,width:1.5},opts||{});const L=o.length,W=o.width;
-    const b=new Builder(),wood=0x6a5238,woodD=0x47372a;
-    // 船体: 長さ方向(v)と断面(u)の面。船首(+X)は細く反り上がる
-    const sec=u=>{const pts=[[-.5,1],[-.42,0],[.42,0],[.5,1]];const f=u*3,k=Math.min(2,Math.floor(f)),w=f-k;return [lerp(pts[k][0],pts[k+1][0],w),lerp(pts[k][1],pts[k+1][1],w)];};
-    const hull=surf(12,24,(u,v,out)=>{const x=(v-.5)*L,s=v;const bow=Math.max(0,(s-.7)/.3),stern=Math.max(0,(.12-s)/.12);
-      const wid=W*(1-Math.pow(bow,1.6)*.92)*(1-stern*.25),h=.42+bow*bow*.45+stern*.1,c=sec(u);out[0]=x;out[1]=c[1]*h+bow*bow*.25*(1-c[1]);out[2]=c[0]*wid;});
-    b.add(hull,(v,out)=>out.copy(lin(v.y>.3?wood:woodD)),null,.06);hull.dispose();
-    for(let i=0;i<4;i++)b.add(G.box,woodD,M(-L*.3+i*L*.2,.36,0,0,0,0,.08,.05,W*.9));                       // 梁
-    b.add(G.box,0x7a6448,M(0,.1,0,0,0,0,L*.8,.03,W*.78));                                                  // 床板
-    const roof=new T.CylinderGeometry(W*.52,W*.52,L*.3,12,1,true,-PI/2,PI);b.add(roof,0xa38a5a,M(-L*.18,.42,0,0,0,PI/2,1,1,1),.12);roof.dispose(); // 苫
-    for(let i=0;i<7;i++)b.add(G.box,0x7e6a46,M(-L*.18-L*.14+i*L*.047,.42+W*.52,0,0,0,0,.02,.01,.06));
-    const pole=new T.CylinderGeometry(.025,.03,4.2,6);b.add(pole,0x8a7452,M(L*.36,1.4,.3,0,0,.35,1,1,1));pole.dispose(); // 棹
+    const b=new Builder(),wood=0x6e5638,woodD=0x45362a,woodL=0x8c7352;
+    // 船体: 長さ方向(v)と断面(u)。平底で舷がやや開く。船首は細く高く、艫は四角く少し上がる
+    const sec=u=>{const pts=[[-.5,1],[-.43,.08],[-.38,0],[.38,0],[.43,.08],[.5,1]];const f=u*5,k=Math.min(4,Math.floor(f)),w=f-k;return [lerp(pts[k][0],pts[k+1][0],w),lerp(pts[k][1],pts[k+1][1],w)];};
+    const shape=v=>{const bow=Math.max(0,(v-.68)/.32),stern=Math.max(0,(.10-v)/.10);
+      return{wid:W*(1-Math.pow(bow,1.7)*.93)*(1-stern*.18),h:.44+bow*bow*.5+stern*.08,lift:bow*bow*.30};};
+    const hull=surf(14,32,(u,v,out)=>{const x=(v-.5)*L,S=shape(v),c=sec(u);out[0]=x;out[1]=c[1]*S.h+S.lift*(1-c[1]);out[2]=c[0]*S.wid;});
+    b.add(hull,(v,out)=>{const k=.85+.15*Math.sin(v.y*48);out.copy(lin(v.y>.36?wood:woodD)).multiplyScalar(k);},null,.06);hull.dispose();
+    // 舷(ふなべり)の縁木: 舷の上端に沿う太い材
+    for(const sd of[-1,1]){const pts=[];for(let i=0;i<=24;i++){const v=i/24,S=shape(v);pts.push(new T.Vector3((v-.5)*L,S.h+.015,sd*S.wid*.5));}
+      const tb=new T.TubeGeometry(new T.CatmullRomCurve3(pts),48,.038,6,false);b.add(tb,woodD,null,.05);tb.dispose();}
+    // 艫の戸立(とだて)と舳の水押(みよし)
+    {const S=shape(0);b.add(G.box,woodD,M(-L/2+.02,S.h*.55,0,0,0,0,.06,S.h*1.05,S.wid*.92),.05);}
+    {const pts=[];for(let i=0;i<=8;i++){const v=.86+i/8*.14,S=shape(v);pts.push(new T.Vector3((v-.5)*L,S.lift*.5+(S.h)*i/8*.9,0));}
+      const tb=new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.045,6,false);b.add(tb,woodD,null,.05);tb.dispose();}
+    for(let i=0;i<5;i++){const x=-L*.36+i*L*.17,v=x/L+.5,S=shape(v);b.add(G.box,woodD,M(x,S.h-.04,0,0,0,0,.07,.06,S.wid*.95));}     // 梁(船梁)
+    for(let i=0;i<7;i++)b.add(G.box,i%2?woodL:0x7e6646,M(-.1*L,.11,-W*.33+i*W*.11,0,0,0,L*.74,.025,W*.105),.08);      // 床板
+    // 苫屋形: 竹の骨(弓なりの肋)と棟木、その上に苫を重ねる
+    const x0=-L*.31,x1=L*.06,eave=.56,crown=1.22,hw=W*.5;
+    const arch=(t)=>{const a=t*PI;return[Math.cos(a)*hw*1.02,eave+(crown-eave)*Math.pow(Math.sin(a),.8)];};       // t:0→1 で +Z 側→-Z 側
+    const nR=5;for(let i=0;i<nR;i++){const x=lerp(x0+.06,x1-.06,i/(nR-1)),pts=[];for(let k=0;k<=16;k++){const a=arch(k/16);pts.push(new T.Vector3(x,a[1]-.035,a[0]*.97));}
+      const tb=new T.TubeGeometry(new T.CatmullRomCurve3(pts),32,.018,5,false);b.add(tb,0x8a7a4a,null,.05);tb.dispose();
+      for(const sd of[-1,1])b.add(G.cyl,0x8a7a4a,M(x,(eave+.36)/2,sd*hw*.99,0,0,0,.02,eave-.36,.02),.04);}               // 柱
+    b.add(G.cyl,0x7a6a42,M((x0+x1)/2,crown-.02,0,0,0,PI/2,.024,x1-x0+.1,.024),.04);                                  // 棟木
+    // 床に置いた荷(唐櫃と巻いた筵)
+    b.add(G.box,0x3a2a20,M(x0+.55,.3,-.12,0,.08,0,.62,.36,.44),.05);b.add(G.box,0xb08a3a,M(x0+.55,.48,-.12,0,.08,0,.64,.02,.46),.02);
+    b.add(G.cyl,0x9a865a,M(x0+1.35,.2,.3,PI/2,0,0,.1,.7,.1),.12);
+    const pole=new T.CylinderGeometry(.022,.028,4.6,6);b.add(pole,0x9a8456,M(L*.33,1.55,.42,0,0,.32,1,1,1),.05);pole.dispose(); // 棹
     const g=b.build(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide});
-    const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;const grp=new T.Group();grp.name="okagami-kawabune";grp.add(m);
-    grp.userData={deckY:.12,update(dt,t){t=t||0;m.position.y=.04*Math.sin(t*1.1);m.rotation.z=.012*Math.sin(t*.8);m.rotation.x=.01*Math.sin(t*1.3+1);},
-      dispose(){g.dispose();mat.dispose();}};
+    const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;
+    // 苫(段ごとに少しずつ外へ重ね、裾は不揃いに垂れる)
+    const rows=6,mt=matTex();
+    const roofG=surf(72,20,(u,v,out)=>{const a=arch(u),row=(u<.5?u:1-u)*2*rows,f=row-Math.floor(row);const bulge=.016*(1-f)+.005*Math.sin(v*31+u*7);
+      const nx=Math.cos(u*PI),ny=Math.sin(u*PI);out[0]=lerp(x0-.06,x1+.06,v)+(u<.03||u>.97?.02*Math.sin(v*40):0);out[1]=a[1]+ny*bulge-(u<.02||u>.98?.03:0);out[2]=a[0]+nx*bulge;});
+    {const uv=roofG.attributes.uv||new T.BufferAttribute(new Float32Array(roofG.attributes.position.count*2),2);
+      for(let j=0,i=0;j<=20;j++)for(let k=0;k<=72;k++,i++){const u=k/72,row=(u<.5?u:1-u)*2*rows;uv.setXY(i,(x1-x0)*2.2*j/20,row/4);}
+      roofG.setAttribute("uv",uv);}
+    const roofMat=new T.MeshStandardMaterial({map:mt,color:0xffffff,roughness:.96,side:T.DoubleSide});
+    const roof=new T.Mesh(roofG,roofMat);roof.castShadow=true;roof.receiveShadow=true;roof.name="tomaya";
+    const grp=new T.Group();grp.name="okagami-kawabune";const body=new T.Group();body.add(m,roof);grp.add(body);
+    grp.userData={deckY:.12,update(dt,t){t=t||0;body.position.y=.04*Math.sin(t*1.1);body.rotation.z=.012*Math.sin(t*.8);body.rotation.x=.01*Math.sin(t*1.3+1);},
+      dispose(){g.dispose();mat.dispose();roofG.dispose();roofMat.dispose();mt.dispose();}};
     return grp;
+  }
+  /* ============================================================
+     束帯の下襲(したがさね)の裾(きょ)。腰の後ろから床へ垂れて後ろへ長く引く。人物の原点・正面+Z の座標
+       seated:true は座った姿(腰の後ろから床へ広げる)。color=表、edge=縁にのぞく裏の色
+  ============================================================ */
+  function makeKyo(opts){
+    const o=Object.assign({len:1.6,width:.34,seated:false,color:0x2a2030,edge:0x6a2a34,y0:null},opts||{});
+    const P=o.seated?[[0,o.y0!=null?o.y0:.42,-.17],[0,.22,-.25],[0,.05,-.36],[0,.016,-.62],[0,.012,-o.len]]
+                    :[[0,o.y0!=null?o.y0:.96,-.14],[0,.62,-.21],[0,.22,-.28],[0,.03,-.45],[0,.014,-.95],[0,.012,-o.len]];
+    const cur=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(p[0],p[1],p[2])));
+    const base=lin(o.color),edge=lin(o.edge),tmp=new T.Color();
+    const nV=40,nU=14,pos=[],col=[],idx=[];
+    for(let j=0;j<=nV;j++){const v=j/nV,p=cur.getPoint(v),tg=cur.getTangent(v);const nrm=new T.Vector3(1,0,0).cross(tg).normalize();
+      const flo=clamp((.12-p.y)/.1,0,1),w=o.width*(1+.25*flo*v);
+      for(let i=0;i<=nU;i++){const u=i/nU,pl=Math.sin(u*PI*6)*(.004+.010*flo)+(i===0||i===nU?.006:0);
+        pos.push((u-.5)*w,p.y+nrm.y*pl,p.z+nrm.z*pl);
+        const sh=.82+.18*(.5+.5*Math.sin(u*PI*6+.8)),e=(i<=1||i>=nU-1)?1:0;tmp.copy(base).lerp(edge,e*.85).multiplyScalar(sh*(1-.25*(1-v)*(1-flo)));col.push(tmp.r,tmp.g,tmp.b);}}
+    for(let j=0;j<nV;j++)for(let i=0;i<nU;i++){const a=j*(nU+1)+i,b2=a+1,c=a+nU+1,d=c+1;idx.push(a,c,b2,b2,c,d);}
+    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+    const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,side:T.DoubleSide});
+    const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;m.name="okagami-kyo";m.userData={dispose(){g.dispose();mat.dispose();}};return m;
+  }
+  /* 飾太刀(束帯で左の腰に佩く)。原点=鞘口、柄は +Z(前)へ、鞘は -Z(後ろ)へ。刃は下向きに反る */
+  function makeTachi(opts){
+    const o=Object.assign({len:.78,sheath:0x17120f,gold:0xc09a48},opts||{});const b=new Builder();
+    const sp=[];for(let i=0;i<=10;i++){const t=i/10;sp.push(new T.Vector3(0,.05*Math.sin(t*PI*.9)-.02*t,-t*o.len));}
+    const tb=new T.TubeGeometry(new T.CatmullRomCurve3(sp),24,.017,8,false);tb.scale(.75,1,1);b.add(tb,o.sheath,null,.04);tb.dispose();
+    for(const t of[0,.12,.3,1])b.add(G.cyl,o.gold,M(0,.05*Math.sin(t*PI*.9)-.02*t,-t*o.len+(t===1?.01:0),PI/2,0,0,.016,t===1?.05:.022,.02),.02);       // 金具・鐺
+    b.add(G.cyl,o.gold,M(0,0,.008,PI/2,0,0,.032,.012,.03),.02);                                                    // 鍔
+    const hl=new T.CylinderGeometry(.015,.017,.2,8);hl.scale(.8,1,1);b.add(hl,0xe6dfcc,M(0,.012,.11,PI/2-.08,0,0),.05);hl.dispose(); // 柄(白鮫)
+    b.add(G.sph,o.gold,M(0,.02,.215,0,0,0,.018,.016,.02),.02);                                                      // 冑金
+    const g=b.build(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.25});const m=new T.Mesh(g,mat);m.castShadow=true;m.name="okagami-tachi";
+    m.userData={dispose(){g.dispose();mat.dispose();}};return m;
   }
   /* しがらみ(杭に柴を編みつけた堰)と、そこに掛かる水屑 */
   function makeShigarami(opts){
@@ -242,27 +342,30 @@ const OKAGAMI_FIGURES=(()=>{
   ============================================================ */
   function makeKanmuri(opts){
     const o=Object.assign({ryu:false,scale:1},opts||{});
-    const mat=new T.MeshStandardMaterial({color:0x111014,roughness:.38,metalness:.05,side:T.DoubleSide});
-    const ra=new T.MeshStandardMaterial({color:0x17161a,roughness:.5,metalness:0,side:T.DoubleSide,transparent:true,opacity:.92});
+    const mat=new T.MeshStandardMaterial({color:0x0b0a0c,roughness:.72,metalness:0,side:T.DoubleSide});
+    const ra=new T.MeshStandardMaterial({color:0x0c0b0d,roughness:.7,metalness:0,side:T.DoubleSide});
+    const hm=new T.MeshStandardMaterial({color:0x0c0a09,roughness:.42,metalness:0});
     const geos=[],g=new T.Group();g.name="okagami-kanmuri";
     const add=(geo,m,pos,rot,scl)=>{geos.push(geo);const me=new T.Mesh(geo,m);me.position.set(...pos);if(rot)me.rotation.set(...rot);if(scl)me.scale.set(...scl);me.castShadow=true;g.add(me);return me;};
     // 額(ひたい): 頭頂の後ろ寄りを覆う低い楕円の椀(前は髪の生え際より上、後ろへ少し傾ける)。縁に細い磯
     const tb=-.2;
     const cap=new T.SphereGeometry(1,32,14,0,PI*2,0,PI*.5);
-    add(cap,mat,[0,.094,-.032],[tb,0,0],[.079,.06,.088]);
+    add(cap,mat,[0,.094,-.034],[tb,0,0],[.080,.05,.088]);
     add(new T.TorusGeometry(1,.03,6,40),mat,[0,.095,-.032],[PI/2+tb,0,0],[.08,.09,.5]);
+    // 冠の下の髪: 額の生え際から後ろへ撫でつけて髻に結った黒髪(頭の丸みに沿う艶のある殻)
+    if(o.hair!==false){add(new T.SphereGeometry(1,40,20,0,PI*2,0,PI*.56),hm,[0,.046,-.014],[-.86,0,0],[.0805,.088,.1005]);}
     // 巾子(こじ): 後ろに立つ髻を納める筒
-    add(new T.CylinderGeometry(.021,.025,.08,20),mat,[0,.17,-.062],[tb,0,0]);
-    add(new T.SphereGeometry(.021,16,8,0,PI*2,0,PI*.5),mat,[0,.209,-.07],[tb,0,0]);
+    add(new T.CylinderGeometry(.019,.023,.075,20),mat,[0,.158,-.066],[tb,0,0]);
+    add(new T.SphereGeometry(.019,16,8,0,PI*2,0,PI*.5),mat,[0,.195,-.073],[tb,0,0]);
     // 簪(かんざし)
     const km=new T.MeshStandardMaterial({color:0x2a2420,roughness:.4});geos.push(km);
-    add(new T.CylinderGeometry(.003,.003,.17,8),km,[0,.165,-.06],[0,0,PI/2]);
+    add(new T.CylinderGeometry(.003,.003,.17,8),km,[0,.155,-.064],[0,0,PI/2]);
     // 纓(えい): 羅の薄い帯。垂纓は背へ垂れ、立纓は上へ立って後ろへ反る
-    const pts=o.ryu?[[0,.19,-.085],[0,.27,-.12],[0,.36,-.14],[0,.42,-.12]]:[[0,.19,-.085],[0,.18,-.145],[0,.07,-.18],[0,-.10,-.17],[0,-.24,-.155]];
+    const pts=o.ryu?[[0,.19,-.085],[0,.27,-.12],[0,.36,-.14],[0,.42,-.12]]:[[0,.18,-.088],[0,.17,-.145],[0,.07,-.18],[0,-.10,-.17],[0,-.24,-.155]];
     const rib=ribbon(pts,o.ryu?[.045,.05,.052,.045]:[.045,.052,.056,.056,.052],[0,0,-1],16);
     add(rib,ra,[0,0,0]);
     g.scale.setScalar(o.scale);
-    g.userData={dispose(){geos.forEach(x=>{try{x.dispose();}catch(e){}});mat.dispose();ra.dispose();}};
+    g.userData={dispose(){geos.forEach(x=>{try{x.dispose();}catch(e){}});mat.dispose();ra.dispose();hm.dispose();}};
     return g;
   }
 
@@ -282,5 +385,5 @@ const OKAGAMI_FIGURES=(()=>{
     return g;
   }
 
-  return {makeZukin,makeKanmuri,makeUme,makeWater,makeKawabune,makeShigarami,makeEkika,makeScroll};
+  return {makeKyo,makeTachi,makeZukin,makeKanmuri,makeUme,makeWater,makeKawabune,makeShigarami,makeEkika,makeScroll};
 })();

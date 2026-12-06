@@ -16,7 +16,7 @@
    hold: 座って膝に子を抱く。userData.lapAnchor（膝の上の座面）に makeMago({pose:"held"}) を add する。
    count: 座って宝（銭を収めた蒔絵の箱）を数える。userData.anchors {headTop, eyes, chest, fan?, box?, lap?}
    userData.update(dt,t) / userData.dispose()
- TSURE_FIGURES.makeMago({pose:"held"|"play", sex?, age?, quality, headParams?}) -> Group
+ TSURE_FIGURES.makeMago({pose:"held"|"play", sex?, age?, quality, headParams?, palette?:{up,lo}}) -> Group（palette は上衣・袴の柄の上書き）
    孫。held = 三つほどの孫娘（紅梅の袙・濃色の袴・尼削ぎの髪・ひいな人形を持つ）。原点 = 座面（lapAnchor に置く）。
    play = 六つほどの孫息子（萌黄の水干・括り袴・振分髪・毬杖と毬）。原点 = 地面。
    子どもの頭身は、共通の頭部 SDF を子ども向けの比率（大きな頭蓋・小さな顎と鼻・ふっくらした頬）にして全体を縮める。
@@ -655,7 +655,15 @@ function tenjinBeardSDF(P){const parts=[];const L=P.beardLen||.16;
   const nz=makeNoise(57);
   F=D(F,(x,y,z)=>{const fl=y<-.08?Math.sin(x*900+nz(x*60,y*20,z*60)*2.2):Math.sin((x*.6+y)*720+nz(x*50,y*50,z*50)*2);return .0009*fl;},.001);
   return F;}
-function beardSDF(P){if(P.beard==="tenjin")return tenjinBeardSDF(P);const parts=[];const L=P.beardLen||.13;
+// hige: a courtier's thin moustache (just past the mouth corners) and a small chin tuft (beardLen = tuft length)
+function higeBeardSDF(P){const parts=[];const L=P.beardLen||.03;
+  parts.push(K(sEll([0,-.087,.084],[.012,.011,.009]),0));
+  parts.push(K(sCone([0,-.090,.084],[0,-.090-L,.080],.0095,.0026),.008));
+  for(const s of[-1,1])parts.push(K(sTube([[s*.004,-.0352,.1010],[s*.013,-.0386,.1002],[s*.022,-.0432,.0968],[s*.028,-.0500,.0920],[s*.030,-.0565,.0885]],[.0036,.0040,.0034,.0024,.0013]),.003));
+  let F=U(parts);const nz=makeNoise(59);
+  F=D(F,(x,y,z)=>.0006*Math.sin((x*.6+y)*760+nz(x*50,y*50,z*50)*2),.001);
+  return F;}
+function beardSDF(P){if(P.beard==="tenjin")return tenjinBeardSDF(P);if(P.beard==="hige")return higeBeardSDF(P);const parts=[];const L=P.beardLen||.13;
   // chin beard: tapering flattened mass from chin downward
   parts.push(K(sEll([0,-.090,.080],[.026,.022,.016]),0));
   parts.push(K(sCone([0,-.095,.080],[0,-.095-L*.55,.084],.020,.014),.02));
@@ -718,7 +726,7 @@ function buildHead(R,P,q){
     sg.rotateX((P.gazePitch||0));sg.rotateY((P.gazeYaw||0));sg.translate(e[0],e[1],e[2]);eg.push(sg);} // gazePitch > 0 looks down
   const emesh=new THREE.Mesh(mergeGeoms(R,eg),em);grp.add(emesh);
   const hq=q==="low"?.004:q==="medium"?.003:.0024;
-  if(P.beard==="long"||P.beard==="tenjin"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
+  if(P.beard==="long"||P.beard==="tenjin"||P.beard==="hige"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
     // 色は頂点に焼き込むので、髭の形・長さ・色ごとに別の鍵で覚える
     const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
       const ao=bakeAO(pl,(x,y,z)=>mn(B.f(x,y,z),H.F.f(x,y,z)),.004,3,1.2);paint(pl,(x,y,z)=>mulc(hc,.86+.14*N2(x*300,y*80,z*300)-.10*sstep(-.11,-.2,y)),ao,.35);return pl;});
@@ -1552,8 +1560,9 @@ function makeMago(opts){opts=opts||{};const R=Res();const q=opts.quality||"high"
   const pC=buildPart(G.cuffs,bb0,bb1,.006,null,null,Gall,.009,1.0,()=>lin(held?0xf3e4e2:0xf0ebe0),{aoN:3,aoMin:.22,key:key+"|cf"});
   const pL=buildPart(G.lower,held?[-.30,-.30,-.30]:[-.32,.20,-.30],held?[.30,.20,.48]:[.32,.90,.32],hR,null,null,Gall,.014,1.3,greyAO,{aoN:3,aoMin:.14,key:key+"|lo"});
   // colours: girl = kobai (plum-red) akome with small roundels over deep crimson hakama; boy = moegi suikan with white roundels over purple bakama
-  const upTex=held?patternTex(R,{ground:"#b4334a",fig:"#f2c7cf",fig2:"#f7e0b0",r:.16,px:256,seed:7}):patternTex(R,{ground:"#7d9a3a",fig:"#eef2dc",fig2:"#f7ecc0",r:.17,px:256,seed:9});
-  const loTex=held?patternTex(R,{ground:"#6a1c2c",fig:"#7a2636",fig2:"#82303e",r:.12,px:128,alpha:.25,seed:11}):patternTex(R,{ground:"#5d3d72",fig:"#c9b4dc",fig2:"#e8dcf0",r:.14,px:256,alpha:.75,seed:13});
+  const pal=opts.palette||{};// optional {up,lo} pattern overrides (e.g. a boy seated with pose "held")
+  const upTex=patternTex(R,Object.assign(held?{ground:"#b4334a",fig:"#f2c7cf",fig2:"#f7e0b0",r:.16,px:256,seed:7}:{ground:"#7d9a3a",fig:"#eef2dc",fig2:"#f7ecc0",r:.17,px:256,seed:9},pal.up||{}));
+  const loTex=patternTex(R,Object.assign(held?{ground:"#6a1c2c",fig:"#7a2636",fig2:"#82303e",r:.12,px:128,alpha:.25,seed:11}:{ground:"#5d3d72",fig:"#c9b4dc",fig2:"#e8dcf0",r:.14,px:256,alpha:.75,seed:13},pal.lo||{}));
   const whiteMat=clothMat(R,{rough:.8});
   body.add(meshOf(R,pU,triMat(R,upTex,{scale:held?4.2:3.6,rough:.66})));
   body.add(meshOf(R,mergePolys([pI,pC]),whiteMat));

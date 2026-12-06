@@ -1,6 +1,6 @@
 # 再現モード「大鏡 菅原道真の左遷」設計正本
 
-最終更新: 2026-12-04 ／ 状態: 実装済み（要確認の項目あり）
+最終更新: 2026-12-06 ／ 状態: 実装済み（要確認の項目あり）
 場面: `src/app/saigen-okagami.js`（SAIGEN_OKAGAMI、scene id `okagami_michizane`）
 素材: `src/app/okagami-figures.js`（OKAGAMI_FIGURES）＋ 徒然草・枕草子の素材（TSURE_FIGURES / TSURE_AN / TSURE_NATURE / TSURE_TREES）
 回帰テスト: `scripts/saigen-okagami-playwright.js`（`npm run test:saigen-okagami`、`npm test` に含む）
@@ -25,18 +25,25 @@
 
 | key | 人物 | 作り方 |
 |---|---|---|
-| michizane | 道真（右大臣、57・8歳） | makeRoujin hold（座）＋黒の袍＋白の表袴＋冠＋笏。天神像に倣った顔（八の字の口髭・細く尖った長い顎鬚・太い眉）。膝に幼い女君を抱ける（その場は笏を置く） |
-| tokihira / tokihiraStand | 時平（左大臣、28・9歳） | makeRoujin hold（座）／walk（立・笏）＋深紫の袍＋冠 |
-| mikado | 醍醐天皇（17歳） | makeRoujin hold＋白の直衣と紅の袴（御引直衣に見立てる）＋冠 |
-| shisha | 宣命の使い | makeRoujin walk＋緋の袍＋冠、宣命の巻物を持つ |
-| son1 / son2 | 男君たち | makeRoujin walk＋狩衣（萌黄・縹）＋立烏帽子 |
-| girl / boy | 幼い女君・男君 | makeMago held（父の膝の上）／play（毬杖と毬は外す） |
+| michizane | 道真（右大臣、57・8歳） | makeRoujin hold（座）＋黒の袍＋白の表袴＋冠＋笏＋下襲の裾。天神像に倣った顔（八の字の口髭・細く尖った長い顎鬚・太い眉）。膝に幼い女君を抱ける（その場は笏を置く） |
+| tokihira / tokihiraStand | 時平（左大臣、28・9歳） | makeRoujin hold（座）／walk（立・笏・飾太刀）＋深紫の袍＋冠＋長い裾。背が高く細身（体 横0.95・高さ1.06）、面長で鼻筋が通り、濃い眉・細い口髭（`beard:"hige"`）、顎を少し上げる |
+| mikado | 醍醐天皇（17歳） | makeRoujin hold＋白の直衣と紅の袴（御引直衣に見立てる）＋冠。小柄（0.92・0.94）、頬にふくらみの残る髭の無い顔 |
+| shisha | 宣命の使い（40代の官人） | makeRoujin walk＋緋の袍＋冠＋裾、宣命の巻物。小太り（1.15・0.97）、丸顔・太い眉・口髭とあご髭、赤ら顔 |
+| son1 / son2 | 男君たち | makeRoujin walk＋狩衣（萌黄・縹）＋立烏帽子。兄は角ばった顎に薄い口髭（1.02・1.03）、弟は細面で若く小柄（0.92・0.96）、うつむく |
+| girl / boy | 幼い女君・男君 | makeMago held（女君は父の膝、男君は父の脇に座り込む）。泣き顔（への字の口・伏せた目）、頭はやや小さく。男君は萌黄と紺（`palette`）。毬杖・毬・雛は外す |
 | hoou | 亭子の帝（宇多法皇、34歳） | makeKenko read（僧形・香染の法衣）。兼好と見分けられるよう髭の無いふっくらした若い顔 |
 | monkKneel / monkGaze | 出家ののちの道真 | makeKenko kneel／gaze。顔は道真のまま、剃った頭を頭巾で包む（渡唐天神像に倣う。`makeZukin`）、鈍色の法衣 |
-| ekichou | 明石の駅長 | makeRoujin walk＋麻の狩衣＋立烏帽子（老人） |
-| sendou | 船頭 | makeRoujin walk＋褐色の狩衣＋烏帽子 |
+| ekichou | 明石の駅長 | makeRoujin walk＋麻の狩衣＋立烏帽子。白髪・白い短いあご髭の老人、背が縮み（1.0・0.92）首を前へ落とす |
+| sendou | 船頭 | makeRoujin walk＋褐色の狩衣＋低い烏帽子。日に焼けたがっしりした体（1.13・0.95）、幅の広い顔と鼻、無精髭 |
 
-- 冠（`OKAGAMI_FIGURES.makeKanmuri`）は人物の頭（`userData.head` の子）に載せる。額・磯・巾子・簪・垂纓。
+- **描き分けの方法**（「鴻門の会」の CAST に倣う）: FIGS の各人物に `body=[横幅, 背丈]`（体を伸び縮みさせ、頭は背丈ほど変えない）、
+  `neck=[うつむき, 首の向き]`（人物の癖。場ごとの tilt に足す）、顔のパラメータ（骨格 cran/jaw/faceW/taper、頬 cheekFat、鼻 nose、
+  眉 browK、目 eyeOpenU/eyeTilt、髭 beard、肌 skin）、装束（袍の色、`kyo`＝束帯の下襲の裾、`tachi`＝飾太刀）を持たせる。
+  roujin の既定の頭は烏帽子をかぶるので、冠の人物は必ず `eboshi:false` にする（冠の下に烏帽子が重なって塔のように見える）。
+- 冠（`OKAGAMI_FIGURES.makeKanmuri`）は人物の頭（`userData.head` の子）に載せる。額・磯・巾子・簪・垂纓（不透明の黒）と、冠の下の撫でつけた黒髪。
+- 梅（`makeUme`）: 低い位置で太枝に分かれる捩れた幹、節ごとに左右へ折れるジグザグの枝、上へ伸びる細い若枝（徒長枝）と短枝。
+  花（径 約2.5cm の5弁）は細い枝ほど多く一輪ずつ外向きに付け、太枝には付けない。葉は無い。
+- 川舟（`makeKawabune`）: 平底の船体に縁木・戸立・水押、中ほどに竹の肋と棟木で組んだ低いアーチの苫屋形（菅の苫を段に重ねたテクスチャ）。
 - 座った人物（roujin hold）は本来「膝の孫を見下ろす」首の角度なので、場ごとに `tilt=[うつむき, 首の向き]` で前を向かせる・伏せさせる。
 - 音は既存の実録音のみ（風・水・鶯・梵鐘。出典は sounds/CREDITS.md）。宣命は `saigenSe("gong")`。
 - 漢詩の場は本体の和歌の大表示を使わず、`ukCut` で「漢詩」の見出しを付けて縦書きで出す。
