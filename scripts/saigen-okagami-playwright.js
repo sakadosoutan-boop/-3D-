@@ -49,6 +49,8 @@ function ignorable(text) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const failures = [];
   const shotDir = process.env.OKAGAMI_SHOTS || '';
+  // OKAGAMI_SHOT_BEATS=3,8,14 のように場の番号を与えると、その場の絵だけ保存する(検査は全場で行う)
+  const shotBeats = (process.env.OKAGAMI_SHOT_BEATS || '').split(',').map(Number).filter(Boolean);
   try {
     await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 180000 });
     await page.waitForFunction(() => typeof THREE !== 'undefined' && typeof renderer !== 'undefined' && typeof SAIGEN_SCENES !== 'undefined' && typeof SAIGEN_OKAGAMI !== 'undefined', null, { timeout: 240000 });
@@ -83,7 +85,7 @@ function ignorable(text) {
         return { n: S.shots.length, zone: S.curZone };
       }, i);
       for (let k = 0; k < r.n; k++) {
-        if (shotDir) {
+        if (shotDir && (!shotBeats.length || shotBeats.includes(i + 1))) {
           await page.waitForTimeout(2600);
           await page.evaluate(() => { const c = document.getElementById('ukCut'); if (c) c.style.display = 'none'; });
           await page.screenshot({ path: `${shotDir}/b${String(i + 1).padStart(2, '0')}_${k + 1}.png` });

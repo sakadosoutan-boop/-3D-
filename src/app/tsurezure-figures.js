@@ -640,7 +640,22 @@ function faceSkinMat(R,map,bump,o){o=o||{};
       .replace("dHdxy_fwd(), faceDirection","dHdxy_fwd()*vFrontW, faceDirection");};
   m.customProgramCacheKey=()=>"tsureFaceSkin";R.add(m);return m;}
 // ---- hair pieces (head-local): long white beard + moustache + bushy brows (roujin) ----
-function beardSDF(P){const parts=[];const L=P.beardLen||.13;
+// "tenjin": 天神像(菅原道真の肖像)の髭。八の字に垂れる細い口髭・下唇の下の小さな髭・細く尖った長い顎鬚、
+//           内側が下がって外へ上がる太い眉(厳しい顔つき)。頬髯は付けない
+function tenjinBeardSDF(P){const parts=[];const L=P.beardLen||.16;
+  parts.push(K(sEll([0,-.088,.083],[.018,.016,.013]),0));
+  parts.push(K(sCone([0,-.092,.083],[0,-.092-L*.5,.083],.0145,.0095),.015));
+  parts.push(K(sCone([0,-.092-L*.5,.083],[0,-.092-L,.076],.0095,.0022),.012));
+  parts.push(K(sEll([0,-.0655,.0985],[.0065,.0075,.004]),.003));
+  for(const s of[-1,1]){
+    parts.push(K(sTube([[s*.004,-.0352,.1010],[s*.016,-.0398,.0998],[s*.028,-.0472,.0945],[s*.039,-.0600,.0860],[s*.045,-.0770,.0770]],[.0036,.0040,.0032,.0022,.0011]),.004));
+    parts.push(K(sTube([[s*.010,.0432,.0958],[s*.024,.0470,.0928],[s*.039,.0512,.0855],[s*.053,.0536,.0750],[s*.062,.0528,.0668]],[.0034,.0046,.0044,.0034,.0016]),.003));}
+  let F=U(parts);
+  F=S(F,[K(sEll([0,-.0505,.100],[.020,.0042,.012]),.003)]);
+  const nz=makeNoise(57);
+  F=D(F,(x,y,z)=>{const fl=y<-.08?Math.sin(x*900+nz(x*60,y*20,z*60)*2.2):Math.sin((x*.6+y)*720+nz(x*50,y*50,z*50)*2);return .0009*fl;},.001);
+  return F;}
+function beardSDF(P){if(P.beard==="tenjin")return tenjinBeardSDF(P);const parts=[];const L=P.beardLen||.13;
   // chin beard: tapering flattened mass from chin downward
   parts.push(K(sEll([0,-.090,.080],[.026,.022,.016]),0));
   parts.push(K(sCone([0,-.095,.080],[0,-.095-L*.55,.084],.020,.014),.02));
@@ -703,8 +718,9 @@ function buildHead(R,P,q){
     sg.rotateX((P.gazePitch||0));sg.rotateY((P.gazeYaw||0));sg.translate(e[0],e[1],e[2]);eg.push(sg);} // gazePitch > 0 looks down
   const emesh=new THREE.Mesh(mergeGeoms(R,eg),em);grp.add(emesh);
   const hq=q==="low"?.004:q==="medium"?.003:.0024;
-  if(P.beard==="long"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
-    const bp=cachePoly("beard|"+q+"|"+(P.beardLen||.13),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
+  if(P.beard==="long"||P.beard==="tenjin"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
+    // 色は頂点に焼き込むので、髭の形・長さ・色ごとに別の鍵で覚える
+    const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
       const ao=bakeAO(pl,(x,y,z)=>mn(B.f(x,y,z),H.F.f(x,y,z)),.004,3,1.2);paint(pl,(x,y,z)=>mulc(hc,.86+.14*N2(x*300,y*80,z*300)-.10*sstep(-.11,-.2,y)),ao,.35);return pl;});
     const bm=new THREE.Mesh(R.add(toGeom(bp)),R.add(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0})));bm.castShadow=true;bm.receiveShadow=true;grp.add(bm);}
   if(P.eboshi){const E=eboshiSDF(P);

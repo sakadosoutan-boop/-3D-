@@ -4,6 +4,7 @@
    ■ 人物そのものは徒然草・枕草子と同じ彫刻の人物(TSURE_FIGURES: 頭・手・装束を SDF で彫った写実の人物。
      「鴻門の会」も同じキットを移植している)を使う。ここではそれに足りない物だけを作る。
        makeKanmuri({ryu,scale}) 冠(額・巾子・簪・纓)。人物の頭(userData.head の子)に載せる。正面 +Z
+       makeZukin({color}) 出家ののちの道真の頭巾(渡唐天神像に倣う)。同じく頭に載せる
    ■ 道具・景物
        makeUme({height,seed,bloom:"shiro"|"kobai",quality}) 梅の木(花・蕾・東風に散る花びら)
        makeWater({width,depth,color,amp}) 川・海の水面(ゆるい波)
@@ -265,5 +266,21 @@ const OKAGAMI_FIGURES=(()=>{
     return g;
   }
 
-  return {makeKanmuri,makeUme,makeWater,makeKawabune,makeShigarami,makeEkika,makeScroll};
+  /* ============================================================
+     頭巾(出家ののちの道真。渡唐天神像の頭巾に倣い、剃った頭を柔らかな布で包み、後ろへ垂らす)。頭ローカル座標
+  ============================================================ */
+  function makeZukin(opts){
+    const o=Object.assign({color:0x1c1a19},opts||{});
+    const mat=new T.MeshStandardMaterial({color:o.color,roughness:.9,metalness:0,side:T.DoubleSide});
+    const geos=[],g=new T.Group();g.name="okagami-zukin";
+    const add=(geo,pos,rot,scl)=>{geos.push(geo);const me=new T.Mesh(geo,mat);me.position.set(...pos);if(rot)me.rotation.set(...rot);if(scl)me.scale.set(...scl);me.castShadow=true;me.receiveShadow=true;g.add(me);return me;};
+    // 前は髪の生え際(眉の上)、後ろは襟足まで覆う布の椀。上をやや後ろへ倒す
+    add(new T.SphereGeometry(1,36,18,0,PI*2,0,PI*.58),[0,.05,-.012],[-.5,0,0],[.091,.087,.108]);
+    // 後ろへ垂れる布
+    add(ribbon([[0,.01,-.098],[0,-.05,-.116],[0,-.13,-.124],[0,-.20,-.118]],[.12,.13,.14,.14],[0,0,-1],10),[0,0,0]);
+    g.userData={dispose(){geos.forEach(x=>{try{x.dispose();}catch(e){}});mat.dispose();}};
+    return g;
+  }
+
+  return {makeZukin,makeKanmuri,makeUme,makeWater,makeKawabune,makeShigarami,makeEkika,makeScroll};
 })();

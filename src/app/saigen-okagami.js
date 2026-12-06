@@ -283,10 +283,14 @@ const SAIGEN_OKAGAMI=(()=>{
     wrinkles:.15,spots:0,browHairs:200,brow:0x2a2420,browDrop:.008,nose:1,jaw:1,browK:1,hood:1,earL:1,neckR:1,gazePitch:.02,eyeTilt:0,
     eyeOpenU:.0052,eyeOpenL:.0032,lipU:.0040,lipL:.0050,lipUvol:.0013,lipLvol:.0017};
   const young=(o)=>Object.assign({},YOUNG,o);
-  // 道真(五十七、八)。白髪まじりの髪と長い髭
-  const MICHI_HEAD={seed:51,age:58,thin:.6,hairC:0x8a847c,beard:"long",beardLen:.11,eboshi:false,wrinkles:.95,spots:4,browDrop:.012};
+  // 道真(五十七、八)。天神像(束帯天神像)に倣い、八の字の口髭・細く尖った長い顎鬚・内が下がり外へ上がる太い眉の、
+  // 引き締まった厳しい顔。髪と髭は黒(わずかに白を混ぜる)
+  const MICHI_HEAD={seed:51,age:56,thin:.35,hairC:0x2a2420,beard:"tenjin",beardLen:.15,eboshi:false,wrinkles:.7,spots:2,smile:-.35,
+    brow:0x1c1816,browHairs:320,browDrop:.002,jaw:1.04,nose:1.05,browK:1.05,hood:1.05};
   // 袍の色(位袍)と表袴。k = 袍/狩衣、s = 袴
   const PAL={
+    // 道真の袍は天神像の通例に合わせて黒(輪無唐草をかすかに)
+    kuro:{k:{ground:"#17151a",fig:"#24212a",fig2:"#2c2833",r:.15,alpha:.4,seed:50},s:{ground:"#e9e4d8",fig:"#f2eee4",fig2:"#f6f2ea",r:.12,px:256,alpha:.35,seed:52}},
     asamurasaki:{k:{ground:"#6a4c86",fig:"#7a5c94",fig2:"#8a6ca2",r:.15,alpha:.35,seed:51},s:{ground:"#e9e4d8",fig:"#f2eee4",fig2:"#f6f2ea",r:.12,px:256,alpha:.35,seed:52}},
     fukamurasaki:{k:{ground:"#3a2448",fig:"#4a3058",fig2:"#56386a",r:.15,alpha:.35,seed:53},s:{ground:"#e9e4d8",fig:"#f2eee4",fig2:"#f6f2ea",r:.12,px:256,alpha:.35,seed:54}},
     noshi:{k:{ground:"#ece7dc",fig:"#f6f2ea",fig2:"#e2dccd",r:.16,alpha:.55,seed:55},s:{ground:"#9e2c2a",fig:"#b03a34",fig2:"#a8342e",r:.12,px:256,alpha:.3,seed:56}},
@@ -297,8 +301,8 @@ const SAIGEN_OKAGAMI=(()=>{
     kachi:{k:{ground:"#6e5c44",fig:"#786650",fig2:"#82705a",r:.13,alpha:.25,seed:65},s:{ground:"#8e8064",fig:"#988a6e",fig2:"#a29478",r:.12,px:256,alpha:.25,seed:66}}
   };
   const FIGS={
-    michizane:{make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.asamurasaki,kan:{},proxy:"michizane",labelY:1.5},
-    tokihira:{make:"roujin",pose:"hold",head:young({seed:53,age:28,eboshi:false}),pal:PAL.fukamurasaki,kan:{},proxy:"tokihira",labelY:1.5},
+    michizane:{make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,proxy:"michizane",labelY:1.5},
+    tokihira:{make:"roujin",pose:"hold",head:young({seed:53,age:28,eboshi:false}),pal:PAL.fukamurasaki,kan:{},shakuSit:true,proxy:"tokihira",labelY:1.5},
     mikado:{make:"roujin",pose:"hold",head:young({seed:57,age:20,eboshi:false,thin:0,wrinkles:0,skin:0xd2a888,skinRed:0xc68c74}),pal:PAL.noshi,kan:{},proxy:"mikado",labelY:1.5},
     tokihiraStand:{make:"roujin",pose:"walk",head:young({seed:53,age:28,eboshi:false}),pal:PAL.fukamurasaki,kan:{},prop:"shaku",proxy:"tokihira",labelY:2.05},
     shisha:{make:"roujin",pose:"walk",head:young({seed:61,age:40,eboshi:false,whiskers:.4,wrinkles:.4}),pal:PAL.hi,kan:{},prop:"senmyo",proxy:"shisha",labelY:2.05,low:true},
@@ -306,9 +310,11 @@ const SAIGEN_OKAGAMI=(()=>{
     son2:{make:"roujin",pose:"walk",head:young({seed:67,age:22,eboshi:true,eboH:.25}),pal:PAL.hanada,prop:"none",proxy:"son2",labelY:2.05,low:true},
     girl:{make:"mago",pose:"held",sex:"girl",proxy:"child2",labelY:.95},
     boy:{make:"mago",pose:"play",sex:"boy",proxy:"child",labelY:1.25},
-    hoou:{make:"kenko",pose:"read",head:{seed:71,age:36,robe:0x8a6a3c,robeBand:0x5e4626,wrinkles:.3,spots:0},proxy:"hoou",labelY:1.35},
-    monkKneel:{make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.25,robe:0x3c3a37,robeBand:0x2a2826}),proxy:"michizane",labelY:1.25},
-    monkGaze:{make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.25,robe:0x3c3a37,robeBand:0x2a2826}),proxy:"michizane",labelY:1.35},
+    // 宇多法皇(三十四)。兼好と見分けがつくよう、髭の無いふっくらした若い顔に香染の法衣
+    hoou:{make:"kenko",pose:"read",head:{seed:71,age:34,thin:0,jaw:1.1,smile:.3,beard:"none",stubAmt:.1,robe:0x9a7442,robeBand:0x6a4e2a,wrinkles:.15,spots:0},proxy:"hoou",labelY:1.35},
+    // 出家ののちの道真: 道真の顔のまま、剃った頭を頭巾で包む(渡唐天神像に倣う)。法衣は鈍色
+    monkKneel:{make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.25},
+    monkGaze:{make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.35},
     ekichou:{make:"roujin",pose:"walk",head:{seed:29,age:66,eboshi:true},pal:PAL.asa,prop:"none",proxy:"ekichou",labelY:2.05},
     sendou:{make:"roujin",pose:"walk",head:young({seed:73,age:42,eboshi:true,eboH:.22,skin:0xb08462,whiskers:.5,wrinkles:.5}),pal:PAL.kachi,prop:"none",proxy:null,labelY:2.0,low:true}
   };
@@ -332,6 +338,10 @@ const SAIGEN_OKAGAMI=(()=>{
     const ud=f.userData;
     // 冠
     if(c.kan&&M.FIG&&M.FIG.makeKanmuri&&ud.head&&ud.head.children[0]){try{const k=M.FIG.makeKanmuri(c.kan);ud.head.children[0].add(k);own(k);}catch(e){console.error("[okagami] kanmuri:",e);}}
+    // 出家ののちの道真の頭巾
+    if(c.zukin&&M.FIG&&M.FIG.makeZukin&&ud.head&&ud.head.children[0]){try{const z=M.FIG.makeZukin();ud.head.children[0].add(z);own(z);}catch(e){console.error("[okagami] zukin:",e);}}
+    // 座った束帯の人物は笏を両手で膝の上に立てて持つ(天神像の姿)
+    if(c.shakuSit&&c.make==="roujin"){const sk=handProp("shaku");sk.position.set(.004,.205,.30);sk.rotation.set(-.32,0,0);f.add(sk);own(sk);ud.shaku=sk;}
     // 扇を笏・宣命に持ち替える
     if(ud.anchors&&ud.anchors.fan&&c.prop&&c.prop!=="none"){const fan=ud.anchors.fan;fan.visible=false;
       const pr=handProp(c.prop);pr.position.copy(fan.position);pr.quaternion.copy(fan.quaternion);fan.parent.add(pr);own(pr);}
@@ -340,7 +350,7 @@ const SAIGEN_OKAGAMI=(()=>{
     f.visible=false;ud.saigenCustom=true;ud.hideLabel=true;ud.labelY=c.labelY;ud.bubbleY=c.labelY-.3;
     S.stage.add(own(f));S.fig[key]=f;
   }
-  function hideFigs(){Object.keys(S.fig).forEach(k=>{const f=S.fig[k];f.visible=false;f.userData.tilt=null;});
+  function hideFigs(){Object.keys(S.fig).forEach(k=>{const f=S.fig[k];f.visible=false;f.userData.tilt=null;if(f.userData.shaku)f.userData.shaku.visible=true;});
     const g=S.fig.girl;if(g&&g.parent!==S.stage&&S.stage)S.stage.add(g);}
   // 人物を出す: zone ローカル座標 pos、向き yaw(+Zが正面)。label=true で名札を出す。tilt=[うつむき, 首の向き](ラジアン)
   function show(key,zone,pos,yaw,label,parent,tilt){
@@ -351,6 +361,7 @@ const SAIGEN_OKAGAMI=(()=>{
     return f;}
   // 幼い女君を道真の膝に抱かせる(徒然草の孫と同じ置き方)
   function seatGirl(){const m=S.fig.michizane,g=S.fig.girl;if(!m||!g)return;const lap=m.userData.lapAnchor||m;
+    if(m.userData.shaku)m.userData.shaku.visible=false;
     lap.add(g);g.position.set(.075,-.035,.03);g.rotation.set(0,-.18,0);g.visible=true;S.labelFig.child2=g;g.userData.hideLabel=false;}
   const _tq=new THREE.Quaternion(),_te=new THREE.Euler();
   function applyTilt(f){const t=f.userData.tilt,h=f.userData.head;if(!t||!h)return;_te.set(t[0]||0,t[1]||0,0);_tq.setFromEuler(_te);h.quaternion.multiply(_tq);}
@@ -721,7 +732,7 @@ const SAIGEN_OKAGAMI=(()=>{
   }
   SAIGEN_PROP_BUILDERS.okagami=build;
   if(typeof SAIGEN_CHARS!=="undefined"){
-    SAIGEN_CHARS.michizane=SAIGEN_CHARS.michizane||{name:"菅原道真",role:"kikoshi",palette:[0x8d6fa8,0xb79cc8,0xd9c98f],scale:1,prop:"shaku"};
+    SAIGEN_CHARS.michizane=SAIGEN_CHARS.michizane||{name:"菅原道真",role:"kikoshi",palette:[0x2a2630,0x4a4452,0xd9c98f],scale:1,prop:"shaku"};
   }
 
   /* ============================================================
