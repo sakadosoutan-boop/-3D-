@@ -300,23 +300,43 @@ const SAIGEN_OKAGAMI=(()=>{
     asa:{k:{ground:"#b8ac8c",fig:"#c2b696",fig2:"#ccc0a0",r:.13,alpha:.25,seed:63},s:{ground:"#9c8f70",fig:"#a69a7a",fig2:"#b0a484",r:.12,px:256,alpha:.25,seed:64}},
     kachi:{k:{ground:"#6e5c44",fig:"#786650",fig2:"#82705a",r:.13,alpha:.25,seed:65},s:{ground:"#8e8064",fig:"#988a6e",fig2:"#a29478",r:.12,px:256,alpha:.25,seed:66}}
   };
+  /* 人物ごとの描き分け(「鴻門の会」の CAST に倣う): body=[横幅(胴の太さ), 背丈] の倍率、neck=[うつむき, 首の向き] の癖、
+     head=顔(骨格 cran/jaw/faceW/taper、頬 cheekFat、鼻 nose、眉 browK、目 eyeOpenU/eyeTilt、髭 beard、肌 skin)、
+     kyo=束帯の下襲の裾、tachi=飾太刀。頭は背丈ほどには大きさを変えない(体だけ伸び縮みさせて頭を戻す) */
+  // 時平(二十八、九)。『大鏡』に「御かたちすぐれ」とある若い左大臣。背が高く細身、面長で鼻筋が通り、
+  // 眉が濃くつり気味の目、細い口髭。顎を少し上げた自信のある構え
+  const TOKI_HEAD=young({seed:53,age:24,eboshi:false,thin:0,wrinkles:0,nlfAmt:.25,creaseAmt:.35,underEyeAmt:.3,hairC:0x110e0c,brow:0x110e0c,browHairs:300,browDrop:-.002,jaw:1.05,nose:1.08,browK:1.06,
+    cran:[.98,1.03,1.0],faceW:.96,taper:.05,cheekFat:.6,eyeTilt:.08,eyeOpenU:.0062,eyeOpenL:.0036,smile:.3,beard:"hige",beardLen:.022,skin:0xd6ae8c,skinRed:0xc89078});
+  const KID_SAD={smile:-.85,eyeOpenU:.0050,eyeOpenL:.0036,eyeApY:-.0010,gazePitch:.36,cran:[1.06,1.10,1.06],cheekFat:.9,browY:.0045,skin:0xeebc98,skinRed:0xe69c86,blushC:0xe48a7a};
   const FIGS={
-    michizane:{make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,proxy:"michizane",labelY:1.5},
-    tokihira:{make:"roujin",pose:"hold",head:young({seed:53,age:28,eboshi:false}),pal:PAL.fukamurasaki,kan:{},shakuSit:true,proxy:"tokihira",labelY:1.5},
-    mikado:{make:"roujin",pose:"hold",head:young({seed:57,age:20,eboshi:false,thin:0,wrinkles:0,skin:0xd2a888,skinRed:0xc68c74}),pal:PAL.noshi,kan:{},proxy:"mikado",labelY:1.5},
-    tokihiraStand:{make:"roujin",pose:"walk",head:young({seed:53,age:28,eboshi:false}),pal:PAL.fukamurasaki,kan:{},prop:"shaku",proxy:"tokihira",labelY:2.05},
-    shisha:{make:"roujin",pose:"walk",head:young({seed:61,age:40,eboshi:false,whiskers:.4,wrinkles:.4}),pal:PAL.hi,kan:{},prop:"senmyo",proxy:"shisha",labelY:2.05,low:true},
-    son1:{make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25}),pal:PAL.moegi,prop:"none",proxy:"son",labelY:2.05,low:true},
-    son2:{make:"roujin",pose:"walk",head:young({seed:67,age:22,eboshi:true,eboH:.25}),pal:PAL.hanada,prop:"none",proxy:"son2",labelY:2.05,low:true},
-    girl:{make:"mago",pose:"held",sex:"girl",proxy:"child2",labelY:.95},
-    boy:{make:"mago",pose:"play",sex:"boy",proxy:"child",labelY:1.25},
+    michizane:{make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,kyo:{color:0x221d24,edge:0x7a2e30},proxy:"michizane",labelY:1.5},
+    tokihira:{make:"roujin",pose:"hold",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},shakuSit:true,body:[.96,1.05],neck:[-.05,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:1.9},proxy:"tokihira",labelY:1.5},
+    // 醍醐天皇(十七)。小柄で頬のふくらみが残る若い顔、髭は無い。白の御引直衣に紅の長袴
+    mikado:{make:"roujin",pose:"hold",head:young({seed:57,age:17,eboshi:false,thin:0,wrinkles:0,skin:0xdcb498,skinRed:0xd09480,cheekFat:1.15,jaw:.9,nose:.92,browK:.82,
+      cran:[1.02,1.0,1.0],eyeOpenU:.0058,smile:.1,browHairs:170,brow:0x2a221c}),pal:PAL.noshi,kan:{},body:[.92,.94],proxy:"mikado",labelY:1.45},
+    tokihiraStand:{make:"roujin",pose:"walk",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},prop:"shaku",body:[.95,1.07],neck:[-.06,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:2.2},tachi:true,proxy:"tokihira",labelY:2.1},
+    // 宣命の使い(四十代の官人)。小太りで丸顔、太い眉と口髭・あご髭、赤ら顔
+    shisha:{make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.08,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
+      beard:"hige",beardLen:.045,browHairs:330,skin:0xc48e6a,skinRed:0xba7660}),pal:PAL.hi,kan:{},prop:"senmyo",body:[1.15,.97],kyo:{color:0x3a1a16,edge:0xa0402c,len:1.5},proxy:"shisha",labelY:2.0,low:true},
+    // 男君たち: 兄は角ばった顎に薄い口髭、弟は細面のまだ若い顔
+    son1:{make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25,jaw:1.08,nose:1.06,browK:1.08,cran:[1.0,1.0,1.02],beard:"hige",beardLen:.012,thin:.2}),pal:PAL.moegi,prop:"none",body:[1.02,1.03],proxy:"son",labelY:2.05,low:true},
+    son2:{make:"roujin",pose:"walk",head:young({seed:67,age:18,eboshi:true,eboH:.23,thin:0,cheekFat:.8,jaw:.9,nose:.95,browK:.86,taper:.05,eyeOpenU:.0056,smile:-.3}),pal:PAL.hanada,prop:"none",body:[.92,.96],neck:[.1,0],proxy:"son2",labelY:1.95,low:true},
+    // 幼い女君・男君: 父との別れを慕って泣く顔(口をへの字に結び、目を伏せる)。頭はやや小さめにして人形めいた印象を抑える。
+    // 男君は父の脇に座り込んで寄り添う(手の雛人形は外す)
+    girl:{make:"mago",pose:"held",sex:"girl",head:KID_SAD,headK:.9,proxy:"child2",labelY:.95},
+    boy:{make:"mago",pose:"held",sex:"boy",head:Object.assign({},KID_SAD,{seed:43,gazePitch:.42,skin:0xe6b48e}),headK:.9,noDoll:true,
+      pal:{up:{ground:"#5c7a36",fig:"#e6ecd2",fig2:"#f0e6bc",r:.15,seed:9},lo:{ground:"#3c4a68",fig:"#56658a",fig2:"#4a5878",r:.12,alpha:.3,seed:13}},proxy:"child",labelY:.95},
     // 宇多法皇(三十四)。兼好と見分けがつくよう、髭の無いふっくらした若い顔に香染の法衣
     hoou:{make:"kenko",pose:"read",head:{seed:71,age:34,thin:0,jaw:1.1,smile:.3,beard:"none",stubAmt:.1,robe:0x9a7442,robeBand:0x6a4e2a,wrinkles:.15,spots:0},proxy:"hoou",labelY:1.35},
     // 出家ののちの道真: 道真の顔のまま、剃った頭を頭巾で包む(渡唐天神像に倣う)。法衣は鈍色
     monkKneel:{make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.25},
     monkGaze:{make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.35},
-    ekichou:{make:"roujin",pose:"walk",head:{seed:29,age:66,eboshi:true},pal:PAL.asa,prop:"none",proxy:"ekichou",labelY:2.05},
-    sendou:{make:"roujin",pose:"walk",head:young({seed:73,age:42,eboshi:true,eboH:.22,skin:0xb08462,whiskers:.5,wrinkles:.5}),pal:PAL.kachi,prop:"none",proxy:null,labelY:2.0,low:true}
+    // 明石の駅長: 白髪・白い短いあご髭の老人。背が縮み、首を前へ落とした姿
+    ekichou:{make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.55,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
+      pal:PAL.asa,prop:"none",body:[1.0,.92],neck:[.16,0],proxy:"ekichou",labelY:1.9},
+    // 船頭: 日に焼けたがっしりした男。幅の広い顔と鼻、無精髭
+    sendou:{make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.1,jaw:1.16,nose:1.2,
+      cheekFat:.5,browK:1.2,wrinkles:.6,thin:.15}),pal:PAL.kachi,prop:"none",body:[1.13,.95],proxy:null,labelY:1.9,low:true}
   };
   const PROXIES=["michizane","tokihira","mikado","hoou","shisha","son","son2","child","child2","ekichou"];
   // 手に持たせる小道具(徒然草の老人の扇と同じ付け方: 握りが原点、+Y へ伸びる)
@@ -333,7 +353,7 @@ const SAIGEN_OKAGAMI=(()=>{
     const f=safeMake("fig-"+key,()=>{if(!TF)return null;
       if(c.make==="roujin")return TF.makeRoujin({pose:c.pose,quality:q,headParams:c.head,palette:c.pal,fan:!!(c.prop&&c.prop!=="none"),variant:"okagami"});
       if(c.make==="kenko")return TF.makeKenko({pose:c.pose,quality:q,headParams:c.head});
-      if(c.make==="mago")return TF.makeMago({pose:c.pose,sex:c.sex,quality:q});
+      if(c.make==="mago")return TF.makeMago({pose:c.pose,sex:c.sex,quality:q,headParams:c.head,palette:c.pal});
       return null;},()=>fbFigure(0x6a4c86,c.pose==="walk"?1.6:1.0));
     const ud=f.userData;
     // 冠
@@ -345,9 +365,17 @@ const SAIGEN_OKAGAMI=(()=>{
     // 扇を笏・宣命に持ち替える
     if(ud.anchors&&ud.anchors.fan&&c.prop&&c.prop!=="none"){const fan=ud.anchors.fan;fan.visible=false;
       const pr=handProp(c.prop);pr.position.copy(fan.position);pr.quaternion.copy(fan.quaternion);fan.parent.add(pr);own(pr);}
+    // 束帯の下襲の裾と飾太刀
+    if(c.kyo&&M.FIG&&M.FIG.makeKyo){try{const k=M.FIG.makeKyo(Object.assign({seated:c.pose==="hold"},c.kyo));f.add(k);own(k);}catch(e){console.error("[okagami] kyo:",e);}}
+    if(c.tachi&&M.FIG&&M.FIG.makeTachi){try{const t=M.FIG.makeTachi();t.position.set(.22,.86,.12);t.rotation.set(-.38,.12,0);
+      f.add(t);own(t);}catch(e){console.error("[okagami] tachi:",e);}}
+    // 体格: 体を横幅 bx・背丈 by に伸び縮みさせ、頭は背丈ほど変えない
+    if(c.body){const bx=c.body[0],by=c.body[1],hk=1+(by-1)*.3;f.scale.set(bx,by,bx*(1+(bx-1)*.5));
+      if(ud.head)ud.head.scale.set(hk/bx,hk/by,hk/f.scale.z);}
     // 子の毬杖と毬は別れの場には置かない
-    if(c.make==="mago"&&ud.anchors){if(ud.anchors.mallet)ud.anchors.mallet.visible=false;if(ud.anchors.ball)ud.anchors.ball.visible=false;}
-    f.visible=false;ud.saigenCustom=true;ud.hideLabel=true;ud.labelY=c.labelY;ud.bubbleY=c.labelY-.3;
+    if(c.make==="mago"&&ud.anchors){if(ud.anchors.mallet)ud.anchors.mallet.visible=false;if(ud.anchors.ball)ud.anchors.ball.visible=false;if(c.noDoll&&ud.anchors.doll)ud.anchors.doll.visible=false;}
+    if(c.headK&&ud.head)ud.head.scale.multiplyScalar(c.headK);
+    f.visible=false;ud.saigenCustom=true;ud.hideLabel=true;ud.neck=c.neck||null;ud.labelY=c.labelY;ud.bubbleY=c.labelY-.3;
     S.stage.add(own(f));S.fig[key]=f;
   }
   function hideFigs(){Object.keys(S.fig).forEach(k=>{const f=S.fig[k];f.visible=false;f.userData.tilt=null;if(f.userData.shaku)f.userData.shaku.visible=true;});
@@ -364,7 +392,7 @@ const SAIGEN_OKAGAMI=(()=>{
     if(m.userData.shaku)m.userData.shaku.visible=false;
     lap.add(g);g.position.set(.075,-.035,.03);g.rotation.set(0,-.18,0);g.visible=true;S.labelFig.child2=g;g.userData.hideLabel=false;}
   const _tq=new THREE.Quaternion(),_te=new THREE.Euler();
-  function applyTilt(f){const t=f.userData.tilt,h=f.userData.head;if(!t||!h)return;_te.set(t[0]||0,t[1]||0,0);_tq.setFromEuler(_te);h.quaternion.multiply(_tq);}
+  function applyTilt(f){const t=f.userData.tilt,n=f.userData.neck,h=f.userData.head;if((!t&&!n)||!h)return;_te.set((t?t[0]:0)+(n?n[0]:0),(t?t[1]:0)+(n?n[1]:0),0);_tq.setFromEuler(_te);h.quaternion.multiply(_tq);}
   const faceTo=(from,to)=>Math.atan2(to[0]-from[0],to[2]-from[2]);
   // v = 下ろす量(0=巻き上げ、1=床まで)。殿舎の setMisu は逆(1=巻き上げ)なので反転して渡す
   function setMisu(den,v){try{if(den&&den.userData.setMisu)den.userData.setMisu(1-v);}catch(e){}}
@@ -461,16 +489,16 @@ const SAIGEN_OKAGAMI=(()=>{
      {zone:"kobai",light:"fuyuHiru",fade:"black",fov:40,frameUp:.22,cam:{pos:[-5.25,2.35,-1.5],look:[-5.85,1.4,3.1]},to:{pos:[-5.3,2.3,-1.15],look:[-5.85,1.4,3.1]},dur:10,shadow:{center:[-5.8,0,2],half:8},
       enter(){S.labelFig.son2=S.fig.son2||null;if(S.fig.son2)S.fig.son2.userData.hideLabel=false;}}],
     /* 8 幼き男君・女君、慕ひ泣きて。「小さきはあへなむ」 */
-    [{zone:"kobai",light:"fuyuHiru",fov:40,frameUp:.3,cam:{pos:[-5.0,2.5,3.5],look:[-6.0,1.14+.75,-.45]},to:{pos:[-5.1,2.45,3.0],look:[-6.0,1.14+.75,-.45]},dur:11,shadow:{center:[-5.8,1,-.5],half:5},
+    [{zone:"kobai",light:"fuyuHiru",fov:38,frameUp:.42,cam:{pos:[-5.35,2.2,2.0],look:[-6.0,1.62,-.5]},to:{pos:[-5.45,2.12,1.55],look:[-6.02,1.62,-.5]},dur:11,shadow:{center:[-5.9,1,-.5],half:4},
       enter(){kobaiBase(0,0);show("michizane","kobai",K.sunoko,0,true,null,[.05,0]);seatGirl();
-        show("boy","kobai",K.childL,faceTo(K.childL,K.sunoko)+.3,true,null,[.12,0]);}}],
+        show("boy","kobai",[-6.32,1.14,-.42],.55,true,null,[.1,-.25]);}}],
     /* 9 帝の御おきて、きはめてあやにく */
     [{zone:"dairi",light:{preset:"fuyuHiru",over:{exposure:.92}},fov:44,cam:{pos:[-6.4,FL+1.75,-1.1],look:[-8.7,FL+.7,-4.6]},to:{pos:[-6.7,FL+1.7,-1.4],look:[-8.7,FL+.7,-4.6]},dur:10,shadow:{center:[-8.8,1,-4],half:8},lamp:{zone:"dairi",lamp:"dairiLamp",intensity:1.4},
       enter(){dairiBase(0);lampOn(S.assets.dairiLamp,true);show("mikado","dairi",D.mikado,0,true,null,LEVEL);show("tokihira","dairi",[-8.2,FL,-3.4],Math.PI,true,null,UP);}}],
     /* 10 御前の梅の花を御覧じて */
     [{zone:"kobai",light:{preset:"fuyuShimoAsa",over:{sun:{dir:[.6,.45,.55]}}},fov:46,cam:{pos:[-9.4,2.5,5.0],look:[-4.1,1.9,1.4]},to:{pos:[-9.0,2.45,4.5],look:[-4.1,1.9,1.4]},dur:8,shadow:{center:[-3,0,3],half:12},
       enter(){kobaiBase(0,0);show("michizane","kobai",K.sunoko,faceTo(K.sunoko,K.ume),true,null,[-.5,0]);if(S.assets.ume&&S.assets.ume.userData.setWind)S.assets.ume.userData.setWind(.5);playOnce("makura_uguisu.mp3",.3,1.5);}},
-     {zone:"kobai",light:{preset:"fuyuShimoAsa",over:{sun:{dir:[.6,.45,.55]}}},fade:"white",fov:30,frameUp:.3,cam:{pos:[-.4,2.0,2.2],look:[-2.3,2.5,3.6]},to:{pos:[-.6,2.05,2.5],look:[-2.3,2.5,3.6]},dur:9,shadow:{center:[-2.3,2,3.6],half:4}}],
+     {zone:"kobai",light:{preset:"fuyuShimoAsa",over:{sun:{dir:[.6,.45,.55]}}},fade:"white",fov:42,frameUp:0,cam:{pos:[-4.5,1.2,2.0],look:[-2.5,2.4,3.7]},to:{pos:[-4.3,1.25,2.25],look:[-2.5,2.4,3.7]},dur:9,shadow:{center:[-2.3,2,3.6],half:4}}],
     /* 11 東風吹かば(和歌) */
     [{zone:"kobai",light:{preset:"fuyuShimoAsa",over:{sun:{dir:[.75,.4,.4]}}},fov:44,cam:{pos:[-8.4,1.75,4.1],look:[-4.9,2.0,.5]},to:{pos:[-8.0,1.78,3.6],look:[-4.9,2.0,.5]},dur:14,shadow:{center:[-3,0,3],half:14},
       enter(){kobaiBase(0,0);show("michizane","kobai",K.sunoko,faceTo(K.sunoko,K.ume),true,null,[-.5,0]);const u=S.assets.ume;if(u&&u.userData.setWind)u.userData.setWind(1.4);}}],
