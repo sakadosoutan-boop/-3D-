@@ -590,7 +590,7 @@ function faceTextures(R,P,C){
       const lash=mode?"rgb(150,150,150)":rel(0x1e1612);
       for(let i=0;i<40;i++){const t0=i/40,t1=(i+1)/40;const xa=lerp(xi,xo,t0),xb=lerp(xi,xo,t1);g.strokeStyle=lash;g.lineCap="round";
         g.globalAlpha=mode?.5:.95;g.lineWidth=(1.6+3.2*Math.sin(PI*clamp(t0*1.1,0,1))*(.55+.45*t0))*(P.lash||1);g.beginPath();g.moveTo(X(xa),Y(up(xa)+.0004));g.lineTo(X(xb),Y(up(xb)+.0004));g.stroke();}
-      g.globalAlpha=mode?.3:.45;soft(g,()=>path(g,x=>lo(x)-.0003,x0,x1,24),1.2,lash,mode?.3:.4,2);
+      g.globalAlpha=mode?.3:.45;soft(g,()=>path(g,x=>lo(x)-.0003,x0,x1,24),1.2,lash,mode?.3:(P.lashL!=null?P.lashL:.4),2);// P.lashL: lower lash-line strength
       // lid crease (softer at inner corner = epicanthic)
       soft(g,()=>path(g,x=>up(x)+.0052+.0012*Math.sin(PI*clamp((x-x0)/(x1-x0),0,1)),s<0?lerp(x0,x1,.0):lerp(x0,x1,.25),s<0?lerp(x0,x1,.75):x1,24),1.6,mode?"rgb(70,70,70)":rel(0x7a5444),(mode?.5:.35)*(1-.6*kid)*crA,3);
       // crow's feet & under-eye lines
