@@ -23,7 +23,8 @@
    userData.anchors {eyes, doll?|mallet?, ball?} / update(dt,t) / dispose()
  注意: 頭部パラメータの brow は「眉の色」、browK は「眉骨の大きさ」（同名にすると頭部が壊れる）。
  頭部パラメータ（任意・既定は無効）: babyFace＝幼い子の顔を大きく滑らかな塊だけで作る（値は顔幅の倍率）、
- alarK＝鼻まわりの溝・陰を鼻の中心へ縮める倍率（小さな鼻用）、faceCurve＝目尻の外から耳へ顔を回り込ませる曲げの強さ（平らな顔を避ける。目・髭も追従）。
+ alarK＝鼻まわりの溝・陰を鼻の中心へ縮める倍率（小さな鼻用）、faceCurve＝目尻の外から耳へ顔を回り込ませる曲げの強さ（平らな顔を避ける。目・髭も追従）、
+ cheekFill＝頬骨と下顎角の間のくぼみを埋める倍率（頬骨の下で輪郭が段になるのを防ぐ）。
  TSURE_FIGURES.makeNyobo({pose, attire?, kasane?, quality?, seed?, headParams?}) -> Group   （枕草子: 清少納言・女房）
    pose: "gaze"（座って少し身をひねり遠く・やや上を見る。膝の上で閉じた檜扇を両手で持つ）| "fan"（座って開いた檜扇を右手で口元に掲げる）
          | "carry"（立ってすり足で歩き、両手で器を胸〜腰の高さに捧げ持つ）| "tend"（火桶の前に座り、右手の火箸で炭を寄せる。身を前に傾ける）
@@ -429,6 +430,9 @@ function headSDF(P){
     if(P.kid){const cf=P.cheekFat||1;fp.push(K(sEll([s*.038,-.008,.064],[.024*cf,.023*cf,.021*cf]),.03),K(sEll([s*.050,-.022,.036],[.016,.022,.028]),.035));}
     else if(P.cheekFat)fp.push(K(sEll([s*.036,-.022,.070],[.026*P.cheekFat,.026*P.cheekFat,.020*P.cheekFat]),.02));
   }
+  // P.cheekFill: fills the hollow on the side of the face between the cheekbone and the jaw angle, so the outline runs
+  // smoothly from the zygoma down to the jaw instead of stepping in under the cheekbone
+  if(P.cheekFill){const c=P.cheekFill;for(const s of[-1,1])fp.push(K(sEll([s*.053,-.026,.040],[.015*c,.030,.028]),.03));}
   if(P.egg){const e=P.egg;fp.push(K(sEll([0,-.004,.028],[.054*e,.046,.040]),.030));}
   if(P.foreK)fp.push(K(sEll([0,.052,.040],[.052,.040,.052*P.foreK]),.03));
   if(P.softFace){// smooth adult female face masses (replaces the male bony set; nose, lids, eyes and lips are unchanged)

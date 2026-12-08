@@ -335,9 +335,16 @@ const SAIGEN_MAKURA=(()=>{
 
   /* ---------- 人物 ---------- */
   const KASANE={spring:"sakura",summer:"unohana",autumn:"momiji",winter:"yukinoshita"};
+  /* 清少納言の顔(「鴻門の会」の虞に倣う): 既定の女房の顔は頬が横に張った菱形で顎が尖り、目は黒目の上に白目が出て見開いて見えた。
+     頬骨から顎へ細く絞った卵形(taper・下顔面を短く kidWarp・顔を耳へ回り込ませる faceCurve)、上瞼が黒目を少し覆う切れ長の目
+     (瞼の開きを上下近く、目尻を少し上げ、濃い睫毛、上瞼に淡い紅)、目に近い細く長い柳眉、小さく通った鼻(鼻まわりの溝も縮める alarK)、
+     ふっくらした紅唇、淡い頬紅 */
+  const SEI_HEAD={eyeOpenU:.0054,eyeOpenL:.0046,eyeW:.0168,eyeR:.0124,irisR:.2,iris:[48,30,22],sclera:[224,216,206],lash:2.0,eyeTilt:.06,lidC:0xb0706a,lidAmt:1.8,
+    browY:-.0035,browW:.8,softBrow:.85,browHairs:140,browAmt:.5,browDrop:.007,faceCurve:40,taper:.10,kidWarp:.86,cran:[.93,.99,.975],nose:.88,alarK:.7,
+    mouthW:.0182,lipU:.0048,lipL:.0060,lipUvol:.0026,lipLvol:.0032,blush:.4};
   function buildSei(){
     const M=MODS(),q=S.quality,z=S.zones.miya;if(!z)return;
-    const f=safeMake("sei",()=>M.FIG&&M.FIG.makeNyobo?M.FIG.makeNyobo({attire:"karaginu",pose:"gaze",kasane:KASANE[S.season]||"sakura",quality:q}):null,()=>fbFigure(0x8a3048,.86));
+    const f=safeMake("sei",()=>M.FIG&&M.FIG.makeNyobo?M.FIG.makeNyobo({attire:"karaginu",pose:"gaze",kasane:KASANE[S.season]||"sakura",quality:q,headParams:SEI_HEAD}):null,()=>fbFigure(0x8a3048,.86));
     f.visible=false;f.userData.saigenCustom=true;f.userData.cname="清少納言";f.userData.label="清少納言";f.userData.labelY=1.12;f.userData.bubbleY=1.0;f.userData.hideLabel=true;
     z.add(own(track("miya",f)));S.assets.sei=f;S.assets.seiKasane=KASANE[S.season]||"sakura";
   }
