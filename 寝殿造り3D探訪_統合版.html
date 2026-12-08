@@ -26907,6 +26907,8 @@ return{makeMinminZemi,makeMonKagerou,makeMayflySwarm,makeGenjiBotaru,makeFirefly
    子どもの頭身は、共通の頭部 SDF を子ども向けの比率（大きな頭蓋・小さな顎と鼻・ふっくらした頬）にして全体を縮める。
    userData.anchors {eyes, doll?|mallet?, ball?} / update(dt,t) / dispose()
  注意: 頭部パラメータの brow は「眉の色」、browK は「眉骨の大きさ」（同名にすると頭部が壊れる）。
+ 頭部パラメータ（任意・既定は無効）: babyFace＝幼い子の顔を大きく滑らかな塊だけで作る（値は顔幅の倍率）、
+ alarK＝鼻まわりの溝・陰を鼻の中心へ縮める倍率（小さな鼻用）、faceCurve＝目尻の外から耳へ顔を回り込ませる曲げの強さ（平らな顔を避ける。目・髭も追従）。
  TSURE_FIGURES.makeNyobo({pose, attire?, kasane?, quality?, seed?, headParams?}) -> Group   （枕草子: 清少納言・女房）
    pose: "gaze"（座って少し身をひねり遠く・やや上を見る。膝の上で閉じた檜扇を両手で持つ）| "fan"（座って開いた檜扇を右手で口元に掲げる）
          | "carry"（立ってすり足で歩き、両手で器を胸〜腰の高さに捧げ持つ）| "tend"（火桶の前に座り、右手の火箸で炭を寄せる。身を前に傾ける）
@@ -27250,7 +27252,8 @@ function faceCurves(P){
     const lo=EY+yc-aL*Math.pow(q,.7)*(1+.1*t)+tilt*.55*u-sDn*.5*lf;
     return[u,mx(EY+yc+aU*Math.pow(q,.55)*(1-.22*t)+tilt*u-sDn*lf,lo+.0008*q),lo];};
   const nlf=[[.0195,-.0195],[.0262,-.0350],[.0300,-.0500],[.0335,-.0640]];
-  const alar=[[.0098,-.0142],[.0172,-.0150],[.0216,-.0195],[.0210,-.0255],[.0172,-.0290]];
+  // P.alarK: scales the alar groove/shading around the nose centre (for a small child nose, so no ring is left around it)
+  const ak=P.alarK||1,alar=[[.0098,-.0142],[.0172,-.0150],[.0216,-.0195],[.0210,-.0255],[.0172,-.0290]].map(q=>[q[0]*ak,-.010+(q[1]+.010)*ak]);
   const brow=t=>{// t 0..1 inner->outer ; returns [x(abs), y]
     const x=.0105+.047*t;return[x,.0425+(P.browY||0)+.0062*Math.sin(clamp(t,0,1)*PI*.85)-(P.browDrop||.010)*t*t];};
   return{ys,yU,yL,MW,eye,W,EX,EY,nlf,alar,brow};
@@ -27318,6 +27321,12 @@ function headSDF(P){
       K(sEll([0,-.077,.072],[.0170,.0140,.0150]),.03));
     for(const s of[-1,1])fp.push(K(sEll([s*.036,-.014,.066],[.022,.024,.020]),.03),K(sCap([s*.045,.040,.074],[s*.012,.042,.089],.0075),.02),K(sEll([s*.033,.002,.078],[.016,.011,.010]),.016),
       K(sEll([s*.050,.006,.058],[.016,.014,.018]),.025));}
+  if(P.babyFace){// P.babyFace: a young child's face from a few large smooth masses (round face, full low cheeks, small chin and mouth,
+    // soft brow) instead of the adult bony set, so no lumps are left around the mouth and cheeks. Scaled by babyFace (width).
+    const b=P.babyFace;fp.length=0;
+    fp.push(K(sEll([0,.004,.046],[.064*b,.056,.044]),0),K(sEll([0,.050,.040],[.056*b,.040,.050]),.03),
+      K(sEll([0,-.040,.066],[.020,.015,.016]),.03),K(sEll([0,-.060,.060],[.021,.017,.018]),.03));
+    for(const s of[-1,1])fp.push(K(sEll([s*.032*b,-.020,.055],[.028*b,.028,.027]),.035),K(sCap([s*.040*b,.041,.070],[s*.012,.043,.080],.0060),.025));}
   let F=U([cran,K(U(fp),.025)]);
   F=S(F,[K(sEll([-.0185,.0255,.0885],[.0062,.0075,.0065]),.007),K(sEll([.0185,.0255,.0885],[.0062,.0075,.0065]),.007)]);
   if(P.jowlCut){const j=P.jowlCut;F=S(F,[K(sEll([.073,-.050,.050],[.020*j,.040,.045]),.02),K(sEll([-.073,-.050,.050],[.020*j,.040,.045]),.02)]);}
@@ -27349,8 +27358,13 @@ function headSDF(P){
   if(W){const F0=F.f;F={f:(x,y,z)=>F0(x,W(y),z)*.9,bs:F.bs};}
   let X=null;
   if(P.taper){const tp=P.taper,Wy=W||(y=>y),sx=yc=>1-tp*Math.pow(clamp((.028-yc)/.13,0,1),1.25);const F1=F.f;F={f:(x,y,z)=>{const s_=sx(Wy(y));return F1(x/s_,y,z)*s_;},bs:F.bs};X=(x,yc)=>x/sx(yc);}
-  return{F,eyes,er,C,W,X};
+  // P.faceCurve: the face turns back toward the ears beyond the outer orbital rim (|x| > .040), as a real face does, instead of
+  // one flat front plane (a mask on a cylinder seen from three-quarter view). The eyes sit inside |x| < .046 and barely move.
+  const cz=faceCurveFn(P);
+  if(cz){const F3=F.f;F={f:(x,y,z)=>F3(x,y,z+cz(x,z)),bs:F.bs};for(const e of eyes)e[2]-=cz(e[0],e[2]);}
+  return{F,eyes,er,C,W,X,cz};
 }
+function faceCurveFn(P){const k=P.faceCurve;if(!k)return null;return(x,z)=>{const d=ab(x)-.040;return d>0?k*d*d*sstep(-.02,.05,z):0;};}
 function eyeAperture(ec,s,C){const ex=ec[0],ez=ec[2],W=C.W;
   return{f:(x,y,z)=>{const e=C.eye(s,x);return mx(mx(y-e[1],e[2]-y,ab(e[0]+.0004)-W),-(z-ez-.002));},bs:[ex,ec[1],ez+.02,.03]};}
 function earSDF(P){
@@ -27611,9 +27625,9 @@ function buildHead(R,P,q){
     sg.rotateX((P.gazePitch||0));sg.rotateY((P.gazeYaw||0));sg.translate(e[0],e[1],e[2]);eg.push(sg);} // gazePitch > 0 looks down
   const emesh=new THREE.Mesh(mergeGeoms(R,eg),em);grp.add(emesh);
   const hq=q==="low"?.004:q==="medium"?.003:.0024;
-  if(P.beard==="long"||P.beard==="tenjin"||P.beard==="hige"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
+  if(P.beard==="long"||P.beard==="tenjin"||P.beard==="hige"){const B0=beardSDF(P),cz=H.cz,B=cz?{f:(x,y,z)=>B0.f(x,y,z+cz(x,z)),bs:B0.bs}:B0;const hc=lin(P.hairC||0xd8d3ca);
     // 色は頂点に焼き込むので、髭の形・長さ・色ごとに別の鍵で覚える
-    const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
+    const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca)+"|"+(P.faceCurve||0),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
       const ao=bakeAO(pl,(x,y,z)=>mn(B.f(x,y,z),H.F.f(x,y,z)),.004,3,1.2);paint(pl,(x,y,z)=>mulc(hc,.86+.14*N2(x*300,y*80,z*300)-.10*sstep(-.11,-.2,y)),ao,.35);return pl;});
     const bm=new THREE.Mesh(R.add(toGeom(bp)),R.add(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0})));bm.castShadow=true;bm.receiveShadow=true;grp.add(bm);}
   if(P.eboshi){const E=eboshiSDF(P);
@@ -39435,9 +39449,9 @@ const SAIGEN_OKAGAMI=(()=>{
   /* --- 人物(徒然草・枕草子と同じ彫刻の人物 TSURE_FIGURES。姿勢は作る時に決まるので、姿勢ごとに一体ずつ作る) ---
      roujin(hold)= 床に座る貴人(束帯・直衣は袍の色と冠で表す)  roujin(walk)= 立ち姿  kenko = 僧形(出家ののちの道真・宇多法皇)
      mago = 幼い子(held は膝の上、play は立ち姿)。冠は OKAGAMI_FIGURES.makeKanmuri を頭に載せる */
-  const YOUNG={seed:37,age:30,thin:.25,smile:0,scalp:"hair",hairC:0x1c1814,beard:"none",whiskers:0,skin:0xc49a74,skinRed:0xb87c62,
+  const YOUNG={seed:37,age:30,thin:.1,smile:0,scalp:"hair",hairC:0x1c1814,beard:"none",whiskers:0,skin:0xc49a74,skinRed:0xb87c62,
     wrinkles:.15,spots:0,browHairs:200,brow:0x2a2420,browDrop:.008,nose:1,jaw:1,browK:1,hood:1,earL:1,neckR:1,gazePitch:.02,eyeTilt:0,
-    eyeOpenU:.0052,eyeOpenL:.0032,lipU:.0040,lipL:.0050,lipUvol:.0013,lipLvol:.0017};
+    eyeOpenU:.0052,eyeOpenL:.0032};
   const young=(o)=>Object.assign({},YOUNG,o);
   // 道真(五十七、八)。天神像(束帯天神像)に倣い、八の字の口髭・細く尖った長い顎鬚・内が下がり外へ上がる太い眉の、
   // 引き締まった厳しい顔。髪と髭は黒(わずかに白を混ぜる)
@@ -39462,41 +39476,53 @@ const SAIGEN_OKAGAMI=(()=>{
   // 時平(二十八、九)。『大鏡』に「御かたちすぐれ」とある若い左大臣。背が高く細身、面長で鼻筋が通り、
   // 眉が濃くつり気味の目、細い口髭。顎を少し上げた自信のある構え
   const TOKI_HEAD=young({seed:53,age:24,eboshi:false,thin:0,wrinkles:0,nlfAmt:.25,creaseAmt:.35,underEyeAmt:.3,hairC:0x110e0c,brow:0x110e0c,browHairs:300,browDrop:-.002,jaw:1.05,nose:1.08,browK:1.06,
-    cran:[.98,1.03,1.0],faceW:.96,taper:.05,cheekFat:.6,eyeTilt:.08,eyeOpenU:.0062,eyeOpenL:.0036,smile:.3,beard:"hige",beardLen:.022,skin:0xd6ae8c,skinRed:0xc89078});
-  /* 目の調整(全員共通)。彫刻の人物の既定の目は小さく、眉との間が広く、座った姿は「膝の子を見下ろす」視線のまま作られるので、
-     顔を上げると黒目が下瞼に沈んで白目が残り、睨むように見えた。黒目を大きく、白目を落ち着いた色に、瞼の開きを少し広げ、
-     眉を目に近づけ、視線(gazePitch: 瞼も追従する)を人物ごとに前へ戻す(FIGS の eye で上書き) */
-  const EYE={eyeOpenU:.0056,eyeOpenL:.0029,irisR:.182,pupilR:.058,iris:[74,50,34],sclera:[220,210,196],catchlight:true,browY:-.0025,hood:.9,underEyeAmt:.35,lidAmt:.7,lashL:.18};
-  const KID_EYE={irisR:.2,pupilR:.06,iris:[92,60,38],sclera:[232,226,216],catchlight:true};
-  const KID_SAD={smile:-.85,eyeOpenU:.0054,eyeOpenL:.0036,eyeApY:-.0008,gazePitch:.26,cran:[1.06,1.10,1.06],cheekFat:.9,browY:.0045,skin:0xeebc98,skinRed:0xe69c86,blushC:0xe48a7a};
+    cran:[.98,1.03,1.0],faceW:.9,taper:.16,cheekFat:.6,eyeTilt:.08,eyeOpenU:.0062,eyeOpenL:.0036,smile:.3,beard:"hige",beardLen:.022,skin:0xd6ae8c,skinRed:0xc89078});
+  /* 目の調整(全員共通、「鴻門の会」の虞・張良の目元に倣う)。彫刻の人物の既定の目は、上瞼が黒目の上端に届かず下瞼が黒目の下を
+     深く隠すため、黒目の上に白目が出て「見開いて睨む」目になった。人の目は上瞼が黒目の上を少し覆い、下瞼は黒目の下端に沿う。
+     そこで瞼の開きを上下ほぼ等しく(黒目の中心と瞼の中心をそろえる)、眼球と目の幅を少し大きく、黒目を深い焦茶に、
+     上の睫毛の線を濃くして目の輪郭を締め、白目は落ち着いた色に。眉は目に近づけ、毛の筆致に柔らかな弧を重ねる。
+     視線(gazePitch: 瞼も追従する)は人物ごとに FIGS の eye で前へ戻す(瞼の開きは上書きしない) */
+  const EYE={eyeOpenU:.0052,eyeOpenL:.0048,eyeW:.0155,eyeR:.0126,irisR:.2,pupilR:.058,iris:[56,36,26],sclera:[222,214,202],catchlight:true,lash:1.6,lashL:.18,
+    hood:.9,underEyeAmt:.35,lidAmt:.7,browY:-.0035,softBrow:.5,browAmt:.7,browW:.9};
+  /* 子ども(虞の柔らかな顔立ちに倣って可愛らしく): 大人の骨格を縮めた顔は口と頬のまわりに塊が残って不気味だったので、
+     大きく滑らかな塊だけで作る幼い顔(babyFace: 丸い顔・低くふっくらした頬・小さな顎と口・柔らかな眉骨)にし、
+     小さな鼻(鼻まわりの溝も縮める alarK)、顔から飛び出さない大きさの黒目がちな目と濃い睫毛、毛穴を抑えた肌。
+     表情は泣き顔にせず、少し伏せた目と穏やかな口元で父を慕う寂しさを表す */
+  const KID_EYE={irisR:.23,pupilR:.062,iris:[52,33,23],sclera:[220,212,202],catchlight:true,lash:1.6,eyeR:.0132,eyeW:.017,eyeOpenU:.0072,eyeOpenL:.0056,eyeApY:0};
+  const KID_FACE={babyFace:.95,cheekFat:0,cran:[1.06,1.14,1.08],kidWarp:.86,faceCurve:12,nose:.58,alarK:.62,nlfAmt:0,mouthW:.0165,
+    lipU:.0046,lipL:.006,lipUvol:.0018,lipLvol:.0026,smile:.8,gazePitch:.1,browY:.002,poreAmt:.2,skin:0xeebc98,skinRed:0xe69c86,blushC:0xe48a7a};
+  /* 大人の骨格(全員共通の土台、人物ごとの head で上書き): 彫刻の顔は正面が一枚の平らな面で、斜めから見ると円筒に貼った面のようだった。
+     目尻の外から耳へ顔を回り込ませ(faceCurve: 人物キットに追加)、頬骨から顎へ細く絞り(taper)、顔幅と下顎角を少し狭め、
+     頬のこけと法令線を弱め、唇に厚みを持たせる */
+  const FACE={faceCurve:50,taper:.12,faceW:.93,ramK:.8,zygK:.95,nlfAmt:.6,lipU:.0046,lipL:.0058,lipUvol:.0018,lipLvol:.0024};
   const FIGS={
-    michizane:{eye:{gazePitch:.08,eyeOpenU:.006,eyeOpenL:.0027},make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,kyo:{color:0x221d24,edge:0x7a2e30},proxy:"michizane",labelY:1.5},
-    tokihira:{eye:{gazePitch:.03,eyeOpenU:.006},make:"roujin",pose:"hold",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},shakuSit:true,body:[.96,1.05],neck:[-.05,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:1.9},proxy:"tokihira",labelY:1.5},
+    michizane:{eye:{gazePitch:.08},make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,kyo:{color:0x221d24,edge:0x7a2e30},proxy:"michizane",labelY:1.5},
+    tokihira:{eye:{gazePitch:.03},make:"roujin",pose:"hold",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},shakuSit:true,body:[.96,1.05],neck:[-.05,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:1.9},proxy:"tokihira",labelY:1.5},
     // 醍醐天皇(十七)。小柄で頬のふくらみが残る若い顔、髭は無い。白の御引直衣に紅の長袴
-    mikado:{eye:{gazePitch:.03,eyeOpenU:.0058},make:"roujin",pose:"hold",head:young({seed:57,age:17,eboshi:false,thin:0,wrinkles:0,skin:0xdcb498,skinRed:0xd09480,cheekFat:1.15,jaw:.9,nose:.92,browK:.82,
+    mikado:{eye:{gazePitch:.03},make:"roujin",pose:"hold",head:young({seed:57,age:17,eboshi:false,thin:0,wrinkles:0,skin:0xdcb498,skinRed:0xd09480,cheekFat:1.15,jaw:.9,nose:.92,browK:.82,
       cran:[1.02,1.0,1.0],eyeOpenU:.0058,smile:.1,browHairs:170,brow:0x2a221c}),pal:PAL.noshi,kan:{},body:[.92,.94],proxy:"mikado",labelY:1.45},
-    tokihiraStand:{eye:{gazePitch:.03,eyeOpenU:.006},make:"roujin",pose:"walk",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},prop:"shaku",body:[.95,1.07],neck:[-.06,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:2.2},tachi:true,proxy:"tokihira",labelY:2.1},
+    tokihiraStand:{eye:{gazePitch:.03},make:"roujin",pose:"walk",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},prop:"shaku",body:[.95,1.07],neck:[-.06,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:2.2},tachi:true,proxy:"tokihira",labelY:2.1},
     // 宣命の使い(四十代の官人)。小太りで丸顔、太い眉と口髭・あご髭、赤ら顔
-    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.08,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
+    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.0,taper:.06,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
       beard:"hige",beardLen:.045,browHairs:330,skin:0xc48e6a,skinRed:0xba7660}),pal:PAL.hi,kan:{},prop:"senmyo",body:[1.15,.97],kyo:{color:0x3a1a16,edge:0xa0402c,len:1.5},proxy:"shisha",labelY:2.0,low:true},
     // 男君たち: 兄は角ばった顎に薄い口髭、弟は細面のまだ若い顔
     son1:{eye:{gazePitch:.05},make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25,jaw:1.08,nose:1.06,browK:1.08,cran:[1.0,1.0,1.02],beard:"hige",beardLen:.012,thin:.2}),pal:PAL.moegi,prop:"none",body:[1.02,1.03],proxy:"son",labelY:2.05,low:true},
-    son2:{eye:{gazePitch:.06,eyeOpenU:.006,eyeOpenL:.0027},make:"roujin",pose:"walk",head:young({seed:67,age:18,eboshi:true,eboH:.23,thin:0,cheekFat:.8,jaw:.9,nose:.95,browK:.86,taper:.05,eyeOpenU:.0056,smile:-.3}),pal:PAL.hanada,prop:"none",body:[.92,.96],neck:[.1,0],proxy:"son2",labelY:1.95,low:true},
-    // 幼い女君・男君: 父との別れを慕って泣く顔(口をへの字に結び、目を伏せる)。頭はやや小さめにして人形めいた印象を抑える。
+    son2:{eye:{gazePitch:.06},make:"roujin",pose:"walk",head:young({seed:67,age:18,eboshi:true,eboH:.23,thin:0,cheekFat:.8,jaw:.9,nose:.95,browK:.86,taper:.14,eyeOpenU:.0056,smile:-.3}),pal:PAL.hanada,prop:"none",body:[.92,.96],neck:[.1,0],proxy:"son2",labelY:1.95,low:true},
+    // 幼い女君・男君: 父との別れを慕う寂しげな顔(少し伏せた目・穏やかな口元。泣き顔のへの字口は不気味に見えたので避ける)。頭はやや小さめ。
     // 男君は父の脇に座り込んで寄り添う(手の雛人形は外す)
-    girl:{make:"mago",pose:"held",sex:"girl",head:KID_SAD,headK:.9,proxy:"child2",labelY:.95},
-    boy:{make:"mago",pose:"held",sex:"boy",head:Object.assign({},KID_SAD,{seed:43,gazePitch:.3,skin:0xe6b48e}),headK:.9,noDoll:true,
+    girl:{make:"mago",pose:"held",sex:"girl",head:KID_FACE,headK:.9,proxy:"child2",labelY:.95},
+    boy:{make:"mago",pose:"held",sex:"boy",head:Object.assign({},KID_FACE,{seed:43,gazePitch:.14,skin:0xe6b48e,babyFace:.98}),headK:.9,noDoll:true,
       pal:{up:{ground:"#5c7a36",fig:"#e6ecd2",fig2:"#f0e6bc",r:.15,seed:9},lo:{ground:"#3c4a68",fig:"#56658a",fig2:"#4a5878",r:.12,alpha:.3,seed:13}},proxy:"child",labelY:.95},
     // 宇多法皇(三十四)。兼好と見分けがつくよう、髭の無いふっくらした若い顔に香染の法衣
     hoou:{eye:{gazePitch:.14},make:"kenko",pose:"read",head:{seed:71,age:34,thin:0,jaw:1.1,smile:.3,beard:"none",stubAmt:.1,robe:0x9a7442,robeBand:0x6a4e2a,wrinkles:.15,spots:0},proxy:"hoou",labelY:1.35},
     // 出家ののちの道真: 道真の顔のまま、剃った頭を頭巾で包む(渡唐天神像に倣う)。法衣は鈍色
-    monkKneel:{eye:{gazePitch:.2,eyeOpenU:.0042},make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.25},
-    monkGaze:{eye:{gazePitch:.04,eyeOpenU:.006,eyeOpenL:.0027},make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.35},
+    monkKneel:{eye:{gazePitch:.2},make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.25},
+    monkGaze:{eye:{gazePitch:.04},make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.35},
     // 明石の駅長: 白髪・白い短いあご髭の老人。背が縮み、首を前へ落とした姿
-    ekichou:{eye:{gazePitch:.08,eyeOpenU:.0058,eyeOpenL:.0027,underEyeAmt:.25},make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.55,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
+    ekichou:{eye:{gazePitch:.08,underEyeAmt:.25},make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.55,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
       pal:PAL.asa,prop:"none",body:[1.0,.92],neck:[.16,0],proxy:"ekichou",labelY:1.9},
     // 船頭: 日に焼けたがっしりした男。幅の広い顔と鼻、無精髭
-    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.1,jaw:1.16,nose:1.2,
+    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.02,taper:.07,jaw:1.16,nose:1.2,
       cheekFat:.5,browK:1.2,wrinkles:.6,thin:.15}),pal:PAL.kachi,prop:"none",body:[1.13,.95],proxy:null,labelY:1.9,low:true}
   };
   const PROXIES=["michizane","tokihira","mikado","hoou","shisha","son","son2","child","child2","ekichou"];
@@ -39511,7 +39537,7 @@ const SAIGEN_OKAGAMI=(()=>{
   function buildFig(key){
     const c=FIGS[key],M=MODS(),TF=(typeof TSURE_FIGURES!=="undefined")?TSURE_FIGURES:null;
     const q=c.low?down(S.quality):S.quality;
-    const hp=Object.assign({},c.head||{},c.make==="mago"?KID_EYE:EYE,c.eye||{});
+    const hp=Object.assign({},c.make==="mago"?{}:FACE,c.head||{},c.make==="mago"?KID_EYE:EYE,c.eye||{});
     const f=safeMake("fig-"+key,()=>{if(!TF)return null;
       if(c.make==="roujin")return TF.makeRoujin({pose:c.pose,quality:q,headParams:hp,palette:c.pal,fan:!!(c.prop&&c.prop!=="none"),variant:"okagami"});
       if(c.make==="kenko")return TF.makeKenko({pose:c.pose,quality:q,headParams:hp});

@@ -22,6 +22,8 @@
    子どもの頭身は、共通の頭部 SDF を子ども向けの比率（大きな頭蓋・小さな顎と鼻・ふっくらした頬）にして全体を縮める。
    userData.anchors {eyes, doll?|mallet?, ball?} / update(dt,t) / dispose()
  注意: 頭部パラメータの brow は「眉の色」、browK は「眉骨の大きさ」（同名にすると頭部が壊れる）。
+ 頭部パラメータ（任意・既定は無効）: babyFace＝幼い子の顔を大きく滑らかな塊だけで作る（値は顔幅の倍率）、
+ alarK＝鼻まわりの溝・陰を鼻の中心へ縮める倍率（小さな鼻用）、faceCurve＝目尻の外から耳へ顔を回り込ませる曲げの強さ（平らな顔を避ける。目・髭も追従）。
  TSURE_FIGURES.makeNyobo({pose, attire?, kasane?, quality?, seed?, headParams?}) -> Group   （枕草子: 清少納言・女房）
    pose: "gaze"（座って少し身をひねり遠く・やや上を見る。膝の上で閉じた檜扇を両手で持つ）| "fan"（座って開いた檜扇を右手で口元に掲げる）
          | "carry"（立ってすり足で歩き、両手で器を胸〜腰の高さに捧げ持つ）| "tend"（火桶の前に座り、右手の火箸で炭を寄せる。身を前に傾ける）
@@ -365,7 +367,8 @@ function faceCurves(P){
     const lo=EY+yc-aL*Math.pow(q,.7)*(1+.1*t)+tilt*.55*u-sDn*.5*lf;
     return[u,mx(EY+yc+aU*Math.pow(q,.55)*(1-.22*t)+tilt*u-sDn*lf,lo+.0008*q),lo];};
   const nlf=[[.0195,-.0195],[.0262,-.0350],[.0300,-.0500],[.0335,-.0640]];
-  const alar=[[.0098,-.0142],[.0172,-.0150],[.0216,-.0195],[.0210,-.0255],[.0172,-.0290]];
+  // P.alarK: scales the alar groove/shading around the nose centre (for a small child nose, so no ring is left around it)
+  const ak=P.alarK||1,alar=[[.0098,-.0142],[.0172,-.0150],[.0216,-.0195],[.0210,-.0255],[.0172,-.0290]].map(q=>[q[0]*ak,-.010+(q[1]+.010)*ak]);
   const brow=t=>{// t 0..1 inner->outer ; returns [x(abs), y]
     const x=.0105+.047*t;return[x,.0425+(P.browY||0)+.0062*Math.sin(clamp(t,0,1)*PI*.85)-(P.browDrop||.010)*t*t];};
   return{ys,yU,yL,MW,eye,W,EX,EY,nlf,alar,brow};
@@ -433,6 +436,12 @@ function headSDF(P){
       K(sEll([0,-.077,.072],[.0170,.0140,.0150]),.03));
     for(const s of[-1,1])fp.push(K(sEll([s*.036,-.014,.066],[.022,.024,.020]),.03),K(sCap([s*.045,.040,.074],[s*.012,.042,.089],.0075),.02),K(sEll([s*.033,.002,.078],[.016,.011,.010]),.016),
       K(sEll([s*.050,.006,.058],[.016,.014,.018]),.025));}
+  if(P.babyFace){// P.babyFace: a young child's face from a few large smooth masses (round face, full low cheeks, small chin and mouth,
+    // soft brow) instead of the adult bony set, so no lumps are left around the mouth and cheeks. Scaled by babyFace (width).
+    const b=P.babyFace;fp.length=0;
+    fp.push(K(sEll([0,.004,.046],[.064*b,.056,.044]),0),K(sEll([0,.050,.040],[.056*b,.040,.050]),.03),
+      K(sEll([0,-.040,.066],[.020,.015,.016]),.03),K(sEll([0,-.060,.060],[.021,.017,.018]),.03));
+    for(const s of[-1,1])fp.push(K(sEll([s*.032*b,-.020,.055],[.028*b,.028,.027]),.035),K(sCap([s*.040*b,.041,.070],[s*.012,.043,.080],.0060),.025));}
   let F=U([cran,K(U(fp),.025)]);
   F=S(F,[K(sEll([-.0185,.0255,.0885],[.0062,.0075,.0065]),.007),K(sEll([.0185,.0255,.0885],[.0062,.0075,.0065]),.007)]);
   if(P.jowlCut){const j=P.jowlCut;F=S(F,[K(sEll([.073,-.050,.050],[.020*j,.040,.045]),.02),K(sEll([-.073,-.050,.050],[.020*j,.040,.045]),.02)]);}
@@ -464,8 +473,13 @@ function headSDF(P){
   if(W){const F0=F.f;F={f:(x,y,z)=>F0(x,W(y),z)*.9,bs:F.bs};}
   let X=null;
   if(P.taper){const tp=P.taper,Wy=W||(y=>y),sx=yc=>1-tp*Math.pow(clamp((.028-yc)/.13,0,1),1.25);const F1=F.f;F={f:(x,y,z)=>{const s_=sx(Wy(y));return F1(x/s_,y,z)*s_;},bs:F.bs};X=(x,yc)=>x/sx(yc);}
-  return{F,eyes,er,C,W,X};
+  // P.faceCurve: the face turns back toward the ears beyond the outer orbital rim (|x| > .040), as a real face does, instead of
+  // one flat front plane (a mask on a cylinder seen from three-quarter view). The eyes sit inside |x| < .046 and barely move.
+  const cz=faceCurveFn(P);
+  if(cz){const F3=F.f;F={f:(x,y,z)=>F3(x,y,z+cz(x,z)),bs:F.bs};for(const e of eyes)e[2]-=cz(e[0],e[2]);}
+  return{F,eyes,er,C,W,X,cz};
 }
+function faceCurveFn(P){const k=P.faceCurve;if(!k)return null;return(x,z)=>{const d=ab(x)-.040;return d>0?k*d*d*sstep(-.02,.05,z):0;};}
 function eyeAperture(ec,s,C){const ex=ec[0],ez=ec[2],W=C.W;
   return{f:(x,y,z)=>{const e=C.eye(s,x);return mx(mx(y-e[1],e[2]-y,ab(e[0]+.0004)-W),-(z-ez-.002));},bs:[ex,ec[1],ez+.02,.03]};}
 function earSDF(P){
@@ -726,9 +740,9 @@ function buildHead(R,P,q){
     sg.rotateX((P.gazePitch||0));sg.rotateY((P.gazeYaw||0));sg.translate(e[0],e[1],e[2]);eg.push(sg);} // gazePitch > 0 looks down
   const emesh=new THREE.Mesh(mergeGeoms(R,eg),em);grp.add(emesh);
   const hq=q==="low"?.004:q==="medium"?.003:.0024;
-  if(P.beard==="long"||P.beard==="tenjin"||P.beard==="hige"){const B=beardSDF(P);const hc=lin(P.hairC||0xd8d3ca);
+  if(P.beard==="long"||P.beard==="tenjin"||P.beard==="hige"){const B0=beardSDF(P),cz=H.cz,B=cz?{f:(x,y,z)=>B0.f(x,y,z+cz(x,z)),bs:B0.bs}:B0;const hc=lin(P.hairC||0xd8d3ca);
     // 色は頂点に焼き込むので、髭の形・長さ・色ごとに別の鍵で覚える
-    const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
+    const bp=cachePoly("beard|"+P.beard+"|"+q+"|"+(P.beardLen||.13)+"|"+(P.hairC||0xd8d3ca)+"|"+(P.faceCurve||0),()=>{const pl=polygonize(B.f,[-.08,-.25,.0],[.08,.065,.125],hq,{levels:3,lip:1.4,seedS:2});
       const ao=bakeAO(pl,(x,y,z)=>mn(B.f(x,y,z),H.F.f(x,y,z)),.004,3,1.2);paint(pl,(x,y,z)=>mulc(hc,.86+.14*N2(x*300,y*80,z*300)-.10*sstep(-.11,-.2,y)),ao,.35);return pl;});
     const bm=new THREE.Mesh(R.add(toGeom(bp)),R.add(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0})));bm.castShadow=true;bm.receiveShadow=true;grp.add(bm);}
   if(P.eboshi){const E=eboshiSDF(P);
