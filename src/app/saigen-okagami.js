@@ -285,7 +285,7 @@ const SAIGEN_OKAGAMI=(()=>{
   const young=(o)=>Object.assign({},YOUNG,o);
   // 道真(五十七、八)。天神像(束帯天神像)に倣い、八の字の口髭・細く尖った長い顎鬚・内が下がり外へ上がる太い眉の、
   // 引き締まった厳しい顔。髪と髭は黒(わずかに白を混ぜる)
-  const MICHI_HEAD={seed:51,age:56,thin:.2,hairC:0x2a2420,beard:"tenjin",beardLen:.15,eboshi:false,wrinkles:.7,spots:2,smile:-.35,
+  const MICHI_HEAD={seed:51,age:56,thin:.2,taper:.12,faceW:.93,hairC:0x2a2420,beard:"tenjin",beardLen:.15,eboshi:false,wrinkles:.7,spots:2,smile:-.35,
     brow:0x1c1816,browHairs:320,browDrop:.002,jaw:1.04,nose:1.05,browK:1.05,hood:1.05};
   // 袍の色(位袍)と表袴。k = 袍/狩衣、s = 袴
   const PAL={
@@ -322,38 +322,41 @@ const SAIGEN_OKAGAMI=(()=>{
   const KID_FACE={babyFace:.95,cheekFat:0,cran:[1.06,1.14,1.08],kidWarp:.86,faceCurve:12,nose:.58,alarK:.62,nlfAmt:0,mouthW:.0165,
     lipU:.0046,lipL:.006,lipUvol:.0018,lipLvol:.0026,smile:.8,gazePitch:.1,browY:.002,poreAmt:.2,skin:0xeebc98,skinRed:0xe69c86,blushC:0xe48a7a};
   /* 大人の骨格(全員共通の土台、人物ごとの head で上書き): 彫刻の顔は正面が一枚の平らな面で、斜めから見ると円筒に貼った面のようだった。
-     目尻の外から耳へ顔を回り込ませ(faceCurve: 人物キットに追加)、頬骨から顎へ細く絞り(taper)、顔幅と下顎角を少し狭め、
+     目尻の外から耳へ顔を回り込ませ(faceCurve: 人物キットに追加)、下顎角を少し狭め、
      頬のこけと法令線を弱め、唇に厚みを持たせる。頬骨の段差(目の下の細い頬の塊の稜線と、頬骨と下顎角の間のくぼみ)は、
-     頬の塊を小さく(cheekK)、頬骨を控えめに(zygK)、そのくぼみを埋めて(cheekFill: 人物キットに追加)輪郭をなだらかにする */
-  const FACE={faceCurve:50,taper:.12,faceW:.93,ramK:.8,zygK:.85,cheekK:.6,cheekFill:1.3,nlfAmt:.6,lipU:.0046,lipL:.0058,lipUvol:.0018,lipLvol:.0024};
+     頬の塊を小さく(cheekK)、頬骨を控えめに(zygK)、そのくぼみを埋めて(cheekFill: 人物キットに追加)輪郭をなだらかにする。
+     顔の型は全員同じにせず人物ごとに付ける(全員を細長くすると見分けがつかない):
+       面長(道真・時平・駅長: taper で顎へ絞り faceW を狭める)、丸顔(帝・次男・法皇: kidWarp で下顔を短く、chinK で顎を小さく)、
+       角顔(使者・船頭: faceW を広げ taper なし、ramK で下顎角を張り、chinK で顎をしっかり)、卵形(長男: その中間) */
+  const FACE={faceCurve:50,ramK:.8,zygK:.85,cheekK:.6,cheekFill:1.3,nlfAmt:.6,lipU:.0046,lipL:.0058,lipUvol:.0018,lipLvol:.0024};
   const FIGS={
     michizane:{eye:{gazePitch:.08},make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,kyo:{color:0x221d24,edge:0x7a2e30},proxy:"michizane",labelY:1.5},
     tokihira:{eye:{gazePitch:.03},make:"roujin",pose:"hold",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},shakuSit:true,body:[.96,1.05],neck:[-.05,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:1.9},proxy:"tokihira",labelY:1.5},
     // 醍醐天皇(十七)。小柄で頬のふくらみが残る若い顔、髭は無い。白の御引直衣に紅の長袴
     mikado:{eye:{gazePitch:.03},make:"roujin",pose:"hold",head:young({seed:57,age:17,eboshi:false,thin:0,wrinkles:0,skin:0xdcb498,skinRed:0xd09480,cheekFat:.8,jaw:.9,nose:.92,browK:.82,
-      cran:[1.02,1.0,1.0],eyeOpenU:.0058,smile:.1,browHairs:170,brow:0x2a221c}),pal:PAL.noshi,kan:{},body:[.92,.94],proxy:"mikado",labelY:1.45},
+      cran:[1.02,.96,1.0],kidWarp:.88,faceW:1.03,taper:.04,chinK:.85,eyeOpenU:.0058,smile:.1,browHairs:170,brow:0x2a221c}),pal:PAL.noshi,kan:{},body:[.92,.94],proxy:"mikado",labelY:1.45},
     tokihiraStand:{eye:{gazePitch:.03},make:"roujin",pose:"walk",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},prop:"shaku",body:[.95,1.07],neck:[-.06,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:2.2},tachi:true,proxy:"tokihira",labelY:2.1},
     // 宣命の使い(四十代の官人)。小太りで丸顔、太い眉と口髭・あご髭、赤ら顔
-    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.0,taper:.06,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
+    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.08,taper:0,ramK:1.0,kidWarp:.94,chinK:1.15,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
       beard:"hige",beardLen:.045,browHairs:330,skin:0xc48e6a,skinRed:0xba7660}),pal:PAL.hi,kan:{},prop:"senmyo",body:[1.15,.97],kyo:{color:0x3a1a16,edge:0xa0402c,len:1.5},proxy:"shisha",labelY:2.0,low:true},
     // 男君たち: 兄は角ばった顎に薄い口髭、弟は細面のまだ若い顔
-    son1:{eye:{gazePitch:.05},make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25,jaw:1.08,nose:1.06,browK:1.08,cran:[1.0,1.0,1.02],beard:"hige",beardLen:.012,thin:.2}),pal:PAL.moegi,prop:"none",body:[1.02,1.03],proxy:"son",labelY:2.05,low:true},
-    son2:{eye:{gazePitch:.06},make:"roujin",pose:"walk",head:young({seed:67,age:18,eboshi:true,eboH:.23,thin:0,cheekFat:.8,jaw:.9,nose:.95,browK:.86,taper:.14,eyeOpenU:.0056,smile:-.3}),pal:PAL.hanada,prop:"none",body:[.92,.96],neck:[.1,0],proxy:"son2",labelY:1.95,low:true},
+    son1:{eye:{gazePitch:.05},make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25,jaw:1.08,nose:1.06,browK:1.08,cran:[1.0,1.0,1.02],beard:"hige",beardLen:.012,thin:.2,taper:.09,faceW:.97,kidWarp:.95}),pal:PAL.moegi,prop:"none",body:[1.02,1.03],proxy:"son",labelY:2.05,low:true},
+    son2:{eye:{gazePitch:.06},make:"roujin",pose:"walk",head:young({seed:67,age:18,eboshi:true,eboH:.23,thin:0,cheekFat:.8,jaw:.9,nose:.95,browK:.86,taper:.06,kidWarp:.89,chinK:.85,eyeOpenU:.0056,smile:-.3}),pal:PAL.hanada,prop:"none",body:[.92,.96],neck:[.1,0],proxy:"son2",labelY:1.95,low:true},
     // 幼い女君・男君: 父との別れを慕う寂しげな顔(少し伏せた目・穏やかな口元。泣き顔のへの字口は不気味に見えたので避ける)。頭はやや小さめ。
     // 男君は父の脇に座り込んで寄り添う(手の雛人形は外す)
     girl:{make:"mago",pose:"held",sex:"girl",head:KID_FACE,headK:.9,proxy:"child2",labelY:.95},
     boy:{make:"mago",pose:"held",sex:"boy",head:Object.assign({},KID_FACE,{seed:43,gazePitch:.14,skin:0xe6b48e,babyFace:.98}),headK:.9,noDoll:true,
       pal:{up:{ground:"#5c7a36",fig:"#e6ecd2",fig2:"#f0e6bc",r:.15,seed:9},lo:{ground:"#3c4a68",fig:"#56658a",fig2:"#4a5878",r:.12,alpha:.3,seed:13}},proxy:"child",labelY:.95},
     // 宇多法皇(三十四)。兼好と見分けがつくよう、髭の無いふっくらした若い顔に香染の法衣
-    hoou:{eye:{gazePitch:.14},make:"kenko",pose:"read",head:{seed:71,age:34,thin:0,jaw:1.1,smile:.3,beard:"none",stubAmt:.1,robe:0x9a7442,robeBand:0x6a4e2a,wrinkles:.15,spots:0},proxy:"hoou",labelY:1.35},
+    hoou:{eye:{gazePitch:.14},make:"kenko",pose:"read",head:{seed:71,age:34,thin:0,jaw:1.1,faceW:1.07,cheekFat:1.1,kidWarp:.89,taper:.03,chinK:.9,cran:[1.02,.97,1.0],smile:.3,beard:"none",stubAmt:.1,robe:0x9a7442,robeBand:0x6a4e2a,wrinkles:.15,spots:0},proxy:"hoou",labelY:1.35},
     // 出家ののちの道真: 道真の顔のまま、剃った頭を頭巾で包む(渡唐天神像に倣う)。法衣は鈍色
     monkKneel:{eye:{gazePitch:.2},make:"kenko",pose:"kneel",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.25},
     monkGaze:{eye:{gazePitch:.04},make:"kenko",pose:"gaze",head:Object.assign({},MICHI_HEAD,{scalp:"stubble",stubAmt:.12,robe:0x4d4a46,robeBand:0x34312e}),zukin:true,proxy:"michizane",labelY:1.35},
     // 明石の駅長: 白髪・白い短いあご髭の老人。背が縮み、首を前へ落とした姿
-    ekichou:{eye:{gazePitch:.08,underEyeAmt:.25},make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.35,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
+    ekichou:{eye:{gazePitch:.08,underEyeAmt:.25},make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.35,taper:.12,faceW:.93,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
       pal:PAL.asa,prop:"none",body:[1.0,.92],neck:[.16,0],proxy:"ekichou",labelY:1.9},
     // 船頭: 日に焼けたがっしりした男。幅の広い顔と鼻、無精髭
-    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.02,taper:.07,jaw:1.16,nose:1.2,
+    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.1,taper:0,ramK:1.0,kidWarp:.92,chinK:1.15,jaw:1.16,nose:1.2,
       cheekFat:.5,browK:1.2,wrinkles:.6,thin:.15}),pal:PAL.kachi,prop:"none",body:[1.13,.95],proxy:null,labelY:1.9,low:true}
   };
   const PROXIES=["michizane","tokihira","mikado","hoou","shisha","son","son2","child","child2","ekichou"];
