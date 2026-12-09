@@ -327,7 +327,8 @@ const SAIGEN_OKAGAMI=(()=>{
      頬の塊を小さく(cheekK)、頬骨を控えめに(zygK)、そのくぼみを埋めて(cheekFill: 人物キットに追加)輪郭をなだらかにする。
      顔の型は全員同じにせず人物ごとに付ける(全員を細長くすると見分けがつかない):
        面長(道真・時平・駅長: taper で顎へ絞り faceW を狭める)、丸顔(帝・次男・法皇: kidWarp で下顔を短く、chinK で顎を小さく)、
-       角顔(使者・船頭: faceW を広げ taper なし、ramK で下顎角を張り、chinK で顎をしっかり)、卵形(長男: その中間) */
+       がっしり(使者・船頭: 顔幅を少し広く、絞りを弱く。頬の肉・下顎角・顎を強く張ると口の横に肉が垂れた台形の不自然な顔になる)、
+       卵形(長男: その中間) */
   const FACE={faceCurve:50,ramK:.8,zygK:.85,cheekK:.6,cheekFill:1.3,nlfAmt:.6,lipU:.0046,lipL:.0058,lipUvol:.0018,lipLvol:.0024};
   const FIGS={
     michizane:{eye:{gazePitch:.08},make:"roujin",pose:"hold",head:MICHI_HEAD,pal:PAL.kuro,kan:{},shakuSit:true,kyo:{color:0x221d24,edge:0x7a2e30},proxy:"michizane",labelY:1.5},
@@ -337,7 +338,7 @@ const SAIGEN_OKAGAMI=(()=>{
       cran:[1.02,.96,1.0],kidWarp:.88,faceW:1.03,taper:.04,chinK:.85,eyeOpenU:.0058,smile:.1,browHairs:170,brow:0x2a221c}),pal:PAL.noshi,kan:{},body:[.92,.94],proxy:"mikado",labelY:1.45},
     tokihiraStand:{eye:{gazePitch:.03},make:"roujin",pose:"walk",head:TOKI_HEAD,pal:PAL.fukamurasaki,kan:{},prop:"shaku",body:[.95,1.07],neck:[-.06,0],kyo:{color:0x2e1d38,edge:0x8a2f45,len:2.2},tachi:true,proxy:"tokihira",labelY:2.1},
     // 宣命の使い(四十代の官人)。小太りで丸顔、太い眉と口髭・あご髭、赤ら顔
-    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:1.35,faceW:1.08,taper:0,ramK:1.0,kidWarp:.94,chinK:1.15,jaw:1.12,nose:1.16,browK:1.22,wrinkles:.45,
+    shisha:{eye:{gazePitch:.08},make:"roujin",pose:"walk",head:young({seed:61,age:44,eboshi:false,thin:0,cheekFat:.7,faceW:1.0,taper:.06,ramK:.85,jaw:1.04,nose:1.1,browK:1.22,wrinkles:.45,
       beard:"hige",beardLen:.045,browHairs:330,skin:0xc48e6a,skinRed:0xba7660}),pal:PAL.hi,kan:{},prop:"senmyo",body:[1.15,.97],kyo:{color:0x3a1a16,edge:0xa0402c,len:1.5},proxy:"shisha",labelY:2.0,low:true},
     // 男君たち: 兄は角ばった顎に薄い口髭、弟は細面のまだ若い顔
     son1:{eye:{gazePitch:.05},make:"roujin",pose:"walk",head:young({seed:63,age:27,eboshi:true,eboH:.25,jaw:1.08,nose:1.06,browK:1.08,cran:[1.0,1.0,1.02],beard:"hige",beardLen:.012,thin:.2,taper:.09,faceW:.97,kidWarp:.95}),pal:PAL.moegi,prop:"none",body:[1.02,1.03],proxy:"son",labelY:2.05,low:true},
@@ -356,7 +357,7 @@ const SAIGEN_OKAGAMI=(()=>{
     ekichou:{eye:{gazePitch:.08,underEyeAmt:.25},make:"roujin",pose:"walk",head:{seed:29,age:70,eboshi:true,eboH:.22,beard:"long",beardLen:.06,hairC:0xcac4ba,brow:0xb8b1a6,thin:.35,taper:.12,faceW:.93,wrinkles:1,spots:4,smile:-.6,nose:1.12,browK:1.15},
       pal:PAL.asa,prop:"none",body:[1.0,.92],neck:[.16,0],proxy:"ekichou",labelY:1.9},
     // 船頭: 日に焼けたがっしりした男。幅の広い顔と鼻、無精髭
-    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.1,taper:0,ramK:1.0,kidWarp:.92,chinK:1.15,jaw:1.16,nose:1.2,
+    sendou:{eye:{gazePitch:.04},make:"roujin",pose:"walk",head:young({seed:73,age:45,eboshi:true,eboH:.17,skin:0x9c6a48,skinRed:0x94604a,beard:"stubble",stubAmt:.6,whiskers:220,faceW:1.04,taper:.03,ramK:.92,kidWarp:.96,chinK:1.05,jaw:1.08,nose:1.2,
       cheekFat:.5,browK:1.2,wrinkles:.6,thin:.15}),pal:PAL.kachi,prop:"none",body:[1.13,.95],proxy:null,labelY:1.9,low:true}
   };
   const PROXIES=["michizane","tokihira","mikado","hoou","shisha","son","son2","child","child2","ekichou"];

@@ -25,7 +25,7 @@
  頭部パラメータ（任意・既定は無効）: babyFace＝幼い子の顔を大きく滑らかな塊だけで作る（値は顔幅の倍率）、
  alarK＝鼻まわりの溝・陰を鼻の中心へ縮める倍率（小さな鼻用）、faceCurve＝目尻の外から耳へ顔を回り込ませる曲げの強さ（平らな顔を避ける。目・髭も追従）、
  cheekFill＝頬骨と下顎角の間のくぼみを埋める倍率（頬骨の下で輪郭が段になるのを防ぐ）、
- chinK＝顎の大きさ（1 未満で小さく上・後ろへ引く）・chinBack＝顎の後退量の追加、lowK＝女性の顔（softFace）の下顔の塊の大きさ。
+ chinK＝顎の大きさ（1 未満で小さく上・後ろへ引く）・chinBack＝顎の後退量の追加、lowK・lowW＝女性の顔（softFace）の下顔の塊の高さ・奥行きと幅。
  髭は顔の変形（kidWarp・taper・faceCurve）に追従する。
  TSURE_FIGURES.makeNyobo({pose, attire?, kasane?, quality?, seed?, headParams?}) -> Group   （枕草子: 清少納言・女房）
    pose: "gaze"（座って少し身をひねり遠く・やや上を見る。膝の上で閉じた檜扇を両手で持つ）| "fan"（座って開いた檜扇を右手で口元に掲げる）
@@ -442,8 +442,9 @@ function headSDF(P){
   if(P.softFace){// smooth adult female face masses (replaces the male bony set; nose, lids, eyes and lips are unchanged)
     fp.length=0;fp.push(K(sEll([0,.006,.050],[.063,.050,.039]),0),K(sEll([0,-.041,.056],[.040,.040,.037]),.035),K(sEll([0,-.046,.080],[.023,.020,.017]),.025),K(sEll([0,.056,.044],[.050,.038,.049]),.03),
       K(sEll([0,-.077+chU,.072-chB],[.0170*chK,.0140*chK,.0150*chK]),.03));
-    // P.lowK: size of the soft lower-face mass (jaw/chin pad): <1 a smaller, shorter, rounder lower face
-    if(P.lowK){const l=P.lowK;fp[1]=K(sEll([0,-.041+(1-l)*.012,.056-(1-l)*.006],[.040*l,.040*l,.037*l]),.035);}
+    // P.lowK: height/depth of the soft lower-face mass (jaw/chin pad): <1 a shorter lower face; P.lowW: its width (default 1,
+    // >1 keeps the jaw full instead of narrowing to the chin)
+    if(P.lowK||P.lowW){const l=P.lowK||1,w=P.lowW||1;fp[1]=K(sEll([0,-.041+(1-l)*.012,.056-(1-l)*.006],[.040*w,.040*l,.037*l]),.035);}
     for(const s of[-1,1])fp.push(K(sEll([s*.036,-.014,.066],[.022,.024,.020]),.03),K(sCap([s*.045,.040,.074],[s*.012,.042,.089],.0075),.02),K(sEll([s*.033,.002,.078],[.016,.011,.010]),.016),
       K(sEll([s*.050,.006,.058],[.016,.014,.018]),.025));}
   if(P.babyFace){// P.babyFace: a young child's face from a few large smooth masses (round face, full low cheeks, small chin and mouth,
