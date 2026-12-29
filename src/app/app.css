@@ -210,16 +210,20 @@ body.taiji-mode #worldStatusBar,body.utakai-mode #worldStatusBar,body.saigen-mod
 .er-hidden{display:none!important}
 /* 左上ぎりぎり: HP / ガード(スタミナ) / 残り体数 */
 #erStats{position:absolute;top:calc(env(safe-area-inset-top) + 7px);left:calc(env(safe-area-inset-left) + 9px);width:clamp(150px,40vw,224px)}
-#tjHpWrap{position:relative;height:15px;background:linear-gradient(180deg,#1a0c0c,#27110f);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
+#tjHpWrap{position:relative;height:18px;background:linear-gradient(180deg,#1a0c0c,#27110f);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
 #tjHpFill{height:100%;width:100%;background:linear-gradient(180deg,#d34b4b,#9c2222 60%,#7a1414);box-shadow:inset 0 1px 0 rgba(255,180,170,.4);transition:width .22s}
-#tjHpLabel{position:absolute;inset:0;font-size:9px;line-height:15px;text-align:center;color:#ffeee8;text-shadow:0 1px 2px #000;letter-spacing:.06em;opacity:.9}
-#tjGuardWrap{position:relative;height:8px;margin-top:3px;width:78%;background:linear-gradient(180deg,#0e1408,#161f0c);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+#tjHpLabel{position:absolute;inset:0;font-size:11px;line-height:18px;text-align:center;color:#ffeee8;text-shadow:0 1px 2px #000;letter-spacing:.06em;opacity:.9}
+#tjGuardWrap{position:relative;height:14px;margin-top:3px;width:78%;background:linear-gradient(180deg,#0e1408,#161f0c);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 #tjGuardFill{height:100%;width:100%;background:linear-gradient(180deg,#cfe06a,#86a02a);transition:width .12s}
-#tjGuardLabel{position:absolute;inset:0;font-size:7px;line-height:8px;text-align:center;color:#fff;text-shadow:0 1px 1px #000;letter-spacing:.12em;opacity:.65}
-#tjStaminaWrap,#tjPostureWrap{position:relative;height:7px;margin-top:3px;width:70%;background:linear-gradient(180deg,#10120e,#17120b);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.55)}
+#tjGuardLabel{position:absolute;inset:0;font-size:10px;line-height:14px;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;letter-spacing:.12em}
+#tjStaminaWrap,#tjPostureWrap{position:relative;height:14px;margin-top:3px;width:70%;background:linear-gradient(180deg,#10120e,#17120b);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.55)}
 #tjStaminaFill{height:100%;width:100%;background:linear-gradient(180deg,#6fe0aa,#2f9b72);transition:width .12s}
 #tjPostureFill{height:100%;width:0%;background:linear-gradient(180deg,#ffd16b,#b46a1f);transition:width .16s}
-#tjStaminaLabel,#tjPostureLabel{position:absolute;inset:0;font-size:6.5px;line-height:7px;text-align:center;color:#fff;text-shadow:0 1px 1px #000;letter-spacing:.12em;opacity:.72}
+#tjStaminaLabel,#tjPostureLabel{position:absolute;inset:0;font-size:10px;line-height:14px;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;letter-spacing:.12em}
+/* やめるボタンは体力表示と重ならない右上へ。親が操作を通さない層なので、ここだけ押せるようにする */
+#tjQuit{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);width:44px;height:44px;padding:0;pointer-events:auto;cursor:pointer;
+  border:1px solid rgba(201,162,63,.7);border-radius:8px;background:rgba(20,13,8,.82);color:#f3e4c4;font-size:17px;line-height:1}
+#tjQuit:focus-visible{outline:2px solid #ffe199;outline-offset:2px}
 #tjStaminaWrap.low #tjStaminaFill{background:linear-gradient(180deg,#d9a64f,#8d4c20)}
 #tjPostureWrap.break #tjPostureFill{background:linear-gradient(180deg,#fff4ad,#e74e2e)}
 #taijiRemainWrap{margin-top:4px;font-size:10px;color:#e7d2c2;text-shadow:0 1px 3px #000;letter-spacing:.06em}
@@ -1443,7 +1447,7 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
   .t-cat-btn{min-height:58px;flex:1 1 110px}
   .t-btn{min-width:120px;font-size:13px;padding:10px 12px}
   #codex{padding:10px}
-  .codex-scroll{width:100%;max-height:90vh;padding:18px 18px 20px}
+  .codex-scroll{width:100%;max-height:90vh;padding:18px 29px 20px} /* 左右の軸(端から21px)に本文を隠さない */
   .codex-head{align-items:center}
   .codex-head h2{font-size:20px;letter-spacing:.16em}
   .codex-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
@@ -2047,7 +2051,7 @@ body.renai-mode #topbar{display:flex!important}
 
 /* ===== 攻略対象選択ピッカー ===== */
 #renaiTargetPicker{position:fixed;inset:0;z-index:60;display:none;
-  background:radial-gradient(ellipse at 50% 20%,rgba(60,38,18,.55),rgba(10,7,4,.92));
+  background:radial-gradient(ellipse at 50% 20%,#2b1c0f,#0d0906); /* 後ろの操作帯が見出しに透けないよう不透明にする */
   overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 #renaiTargetPicker .rtp-inner{max-width:640px;margin:0 auto}

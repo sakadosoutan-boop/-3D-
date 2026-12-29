@@ -1263,16 +1263,20 @@ body.taiji-mode #worldStatusBar,body.utakai-mode #worldStatusBar,body.saigen-mod
 .er-hidden{display:none!important}
 /* 左上ぎりぎり: HP / ガード(スタミナ) / 残り体数 */
 #erStats{position:absolute;top:calc(env(safe-area-inset-top) + 7px);left:calc(env(safe-area-inset-left) + 9px);width:clamp(150px,40vw,224px)}
-#tjHpWrap{position:relative;height:15px;background:linear-gradient(180deg,#1a0c0c,#27110f);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
+#tjHpWrap{position:relative;height:18px;background:linear-gradient(180deg,#1a0c0c,#27110f);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
 #tjHpFill{height:100%;width:100%;background:linear-gradient(180deg,#d34b4b,#9c2222 60%,#7a1414);box-shadow:inset 0 1px 0 rgba(255,180,170,.4);transition:width .22s}
-#tjHpLabel{position:absolute;inset:0;font-size:9px;line-height:15px;text-align:center;color:#ffeee8;text-shadow:0 1px 2px #000;letter-spacing:.06em;opacity:.9}
-#tjGuardWrap{position:relative;height:8px;margin-top:3px;width:78%;background:linear-gradient(180deg,#0e1408,#161f0c);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+#tjHpLabel{position:absolute;inset:0;font-size:11px;line-height:18px;text-align:center;color:#ffeee8;text-shadow:0 1px 2px #000;letter-spacing:.06em;opacity:.9}
+#tjGuardWrap{position:relative;height:14px;margin-top:3px;width:78%;background:linear-gradient(180deg,#0e1408,#161f0c);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 #tjGuardFill{height:100%;width:100%;background:linear-gradient(180deg,#cfe06a,#86a02a);transition:width .12s}
-#tjGuardLabel{position:absolute;inset:0;font-size:7px;line-height:8px;text-align:center;color:#fff;text-shadow:0 1px 1px #000;letter-spacing:.12em;opacity:.65}
-#tjStaminaWrap,#tjPostureWrap{position:relative;height:7px;margin-top:3px;width:70%;background:linear-gradient(180deg,#10120e,#17120b);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.55)}
+#tjGuardLabel{position:absolute;inset:0;font-size:10px;line-height:14px;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;letter-spacing:.12em}
+#tjStaminaWrap,#tjPostureWrap{position:relative;height:14px;margin-top:3px;width:70%;background:linear-gradient(180deg,#10120e,#17120b);border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.55)}
 #tjStaminaFill{height:100%;width:100%;background:linear-gradient(180deg,#6fe0aa,#2f9b72);transition:width .12s}
 #tjPostureFill{height:100%;width:0%;background:linear-gradient(180deg,#ffd16b,#b46a1f);transition:width .16s}
-#tjStaminaLabel,#tjPostureLabel{position:absolute;inset:0;font-size:6.5px;line-height:7px;text-align:center;color:#fff;text-shadow:0 1px 1px #000;letter-spacing:.12em;opacity:.72}
+#tjStaminaLabel,#tjPostureLabel{position:absolute;inset:0;font-size:10px;line-height:14px;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;letter-spacing:.12em}
+/* やめるボタンは体力表示と重ならない右上へ。親が操作を通さない層なので、ここだけ押せるようにする */
+#tjQuit{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);width:44px;height:44px;padding:0;pointer-events:auto;cursor:pointer;
+  border:1px solid rgba(201,162,63,.7);border-radius:8px;background:rgba(20,13,8,.82);color:#f3e4c4;font-size:17px;line-height:1}
+#tjQuit:focus-visible{outline:2px solid #ffe199;outline-offset:2px}
 #tjStaminaWrap.low #tjStaminaFill{background:linear-gradient(180deg,#d9a64f,#8d4c20)}
 #tjPostureWrap.break #tjPostureFill{background:linear-gradient(180deg,#fff4ad,#e74e2e)}
 #taijiRemainWrap{margin-top:4px;font-size:10px;color:#e7d2c2;text-shadow:0 1px 3px #000;letter-spacing:.06em}
@@ -2496,7 +2500,7 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
   .t-cat-btn{min-height:58px;flex:1 1 110px}
   .t-btn{min-width:120px;font-size:13px;padding:10px 12px}
   #codex{padding:10px}
-  .codex-scroll{width:100%;max-height:90vh;padding:18px 18px 20px}
+  .codex-scroll{width:100%;max-height:90vh;padding:18px 29px 20px} /* 左右の軸(端から21px)に本文を隠さない */
   .codex-head{align-items:center}
   .codex-head h2{font-size:20px;letter-spacing:.16em}
   .codex-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
@@ -3100,7 +3104,7 @@ body.renai-mode #topbar{display:flex!important}
 
 /* ===== 攻略対象選択ピッカー ===== */
 #renaiTargetPicker{position:fixed;inset:0;z-index:60;display:none;
-  background:radial-gradient(ellipse at 50% 20%,rgba(60,38,18,.55),rgba(10,7,4,.92));
+  background:radial-gradient(ellipse at 50% 20%,#2b1c0f,#0d0906); /* 後ろの操作帯が見出しに透けないよう不透明にする */
   overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 #renaiTargetPicker .rtp-inner{max-width:640px;margin:0 auto}
@@ -4362,6 +4366,9 @@ html.map-kamakura #title #titleSubEntries .t-btn{background:rgba(26,34,44,.6)!im
 .sw-panel{position:fixed;z-index:65;top:calc(var(--topbar-h,52px) + 12px);right:14px;width:min(410px,calc(100vw - 28px));max-height:75vh;overflow:auto;padding:16px;box-sizing:border-box;border:1px solid #bca069;border-radius:10px;background:rgba(31,25,19,.98);color:#eee2c7;box-shadow:0 10px 35px #0009;font:14px/1.8 var(--sans,system-ui)}
 .sw-panel[hidden],.sw-hud[hidden]{display:none!important}.sw-panel header{display:flex;align-items:center;gap:12px}.sw-panel h2{font:18px var(--serif,serif);flex:1;margin:0}.sw-panel button,.sw-info-talk{min-height:44px;border:1px solid #a78d5c;background:#493523;border-radius:6px;color:#fff0d5;padding:9px 12px;font:inherit;text-align:left;cursor:pointer}.sw-body button{display:block;width:100%;margin:8px 0}.sw-panel button:disabled{opacity:.45;cursor:default}.sw-panel button:focus-visible,.sw-hud:focus-visible,.sw-info-talk:focus-visible{outline:3px solid #ffe199;outline-offset:3px}.sw-status{color:#edcd88;border-top:1px solid #8d7543;padding-top:10px;white-space:pre-line}.sw-status:empty{display:none}.sw-hud{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);z-index:41;width:min(560px,65vw);max-height:85px;overflow:auto;border:1px solid #ac955f;background:rgba(28,23,16,.91);color:#ecd9a9;border-radius:7px;padding:9px 13px;font:12px/1.5 var(--sans,system-ui);cursor:pointer}.sw-info-talk{margin-top:10px;width:100%}
 @media(max-width:640px){.sw-panel{top:calc(var(--topbar-h,52px) + 5px);max-height:68vh;padding:12px}.sw-hud{bottom:150px;width:60vw;font-size:10px;max-height:75px}.sw-panel h2{font-size:16px}}
+/* 通知(#toast)は「小さな約束」の札の上に積む */
+body:not(:has(#info.open)):has(#selectedWorldOpen:not([hidden])) #toast{bottom:188px}
+@media(max-width:640px){body:not(:has(#info.open)):has(#selectedWorldOpen:not([hidden])) #toast{bottom:234px}}
 /* APP_SELECTED_WORLD_CSS_EMBED_END */
 /* APP_SELECTED_VISUALS_CSS_EMBED_BEGIN (src/app/selected-visuals.css から自動生成。ここを直接編集しない) */
 .selected-rain-glass{position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;transition:opacity .35s ease;overflow:hidden}
@@ -6457,7 +6464,7 @@ const MAT={
  shuDark:M({map:TEX.shu,color:0xc6b3ab,roughness:.55}),  /* 同じ朱漆マップをやや暗く着色 */
  black:new THREE.MeshPhysicalMaterial({map:TEX.urushi,color:0xffffff,roughness:.5,metalness:.1,clearcoat:1.0,clearcoatRoughness:.18,envMapIntensity:.9}), /* [Phase1] 漆の濡れ光沢(clearcoat)＋梨地(金粉)の地肌 */
  kin:M({color:0xc9a23f,roughness:.28,metalness:1.0,envMapIntensity:1.15}), /* [Phase1] 金泥の輝き(IBL反射) */
- sand:M({map:TEX.sand,color:0xd6cfbe,roughness:1,metalness:0}),/* [白砂] 強い陽で白飛びしないよう乗算色で明度を落とし、砂粒と箒目のコントラストを残す */
+ sand:M({map:TEX.sand,color:0xaca289,roughness:1,metalness:0,envMapIntensity:.45}),/* [白砂] 強い陽で白飛びしないよう乗算色で明度を落とし、砂粒と箒目のコントラストを残す */
  stonePaving:M({map:TEX.stonePaving,roughness:.88}),
  grass:M({map:TEX.grass,roughness:1}),
  tatami:M({map:TEX.tatami,roughness:.9}),
@@ -12448,7 +12455,7 @@ const SEASONS={
   summer:{name:"夏",grass:0x5a7a38,leaf:0x3f6a2f,pine:0x35502e,pineDark:0x274020,
     show:{hasu:true,hotaru:true},sky:0xb0d4ea},
   autumn:{name:"秋",grass:0x9a8a4a,leaf:0xb5402a,maple:0xb5402a,pine:0x927a38,pineDark:0x6e5a28,
-    show:{susuki:true},leaves:true,sky:0xc8c0a0},                       // 松も紅葉色
+    show:{susuki:true},leaves:true,sky:0xb7cbdb},                       // 松も紅葉色
   winter:{name:"冬",grass:0xd8dce0,leaf:0x6a6a5a,maple:0xc4bcae,pine:0xc2caca,pineDark:0xa6afb0,
     show:{tsubaki:true,tsuru:true},snow:true,sky:0xc0c8d4}              // 松・紅葉に雪化粧(白み)
 };
@@ -12463,7 +12470,7 @@ function applySeason(key){
   MAT.grass.color.setHex(s.grass);
   if(MAT.grassGround)MAT.grassGround.color.setHex(s.grass);
   if(MAT.islandEarth)MAT.islandEarth.color.setHex(key==="winter"?0xd0d5d2:0xa3977d);
-  MAT.sand.color.setHex(key==="winter"?0xdce1e5:0xd6cfbe);
+  MAT.sand.color.setHex(key==="winter"?0xc3c9cf:0xaca289); /* 日なたの白砂が白飛びせず、箒目と影が読める明るさ */
   paintCourtSurface(key);
   if(COURT_EDGE_TUFT_MAT)COURT_EDGE_TUFT_MAT.color.setHex({spring:0x71834c,summer:0x526d38,autumn:0x958354,winter:0xb6bdba}[key]);
   if(window.POND_REED_MATERIAL)window.POND_REED_MATERIAL.color.setHex({spring:0x74865d,summer:0x5f8050,autumn:0x9b8660,winter:0xaba99a}[key]);
@@ -16563,9 +16570,9 @@ function drawMinimap(){
 ============================================================ */
 const TIMES={
  /* [情感強化] 追加の描画パス・影を増やさず、光の色温度と斜光角のみで時間帯の情感を出す(スマホ負荷ゼロ) */
- day:{sky:0xbcdbec,fog:0xccdfea,sunI:1.28,sunC:0xfff4e2,sunP:[54,90,52],hemi:.55,amb:.18,ambC:0xf1edff,moon:0,exp:1.06,int:.35}, /* 昼:わずかに暖色の陽と冷色の空色フィル */
- dawn:{sky:0xc6c2d4,fog:0xdcd9e6,sunI:.82,sunC:0xffcf9a,sunP:[98,26,18],hemi:.44,amb:.15,ambC:0x9aa2c2,moon:.06,exp:1.0,int:.42}, /* 朝:低い暖色の陽＋冷たい朝影(ゴールデンアワー) */
- dusk:{sky:0xe89a5c,fog:0xd88e58,sunI:.74,sunC:0xff8b42,sunP:[-88,16,26],hemi:.3,amb:.13,ambC:0x8f96be,moon:0,exp:.97,int:.5}, /* 夕:西へ長く差す黄金色の斜光＋青紫の陰(逢魔が時) */
+ day:{sky:0xbcdbec,fog:0xccdfea,sunI:1.62,sunC:0xfff0d6,sunP:[54,90,52],hemi:.30,amb:.08,ambC:0xf1edff,moon:0,exp:.98,int:.46}, /* 昼:わずかに暖色の陽と冷色の空色フィル */
+ dawn:{sky:0xc6c2d4,fog:0xdcd9e6,sunI:1.55,sunC:0xffcf9a,sunP:[98,26,18],hemi:.30,amb:.10,ambC:0x9aa2c2,moon:.06,exp:1.0,int:.42}, /* 朝:低い暖色の陽＋冷たい朝影(ゴールデンアワー) */
+ dusk:{sky:0xe89a5c,fog:0xd88e58,sunI:1.45,sunC:0xff8b42,sunP:[-88,16,26],hemi:.24,amb:.11,ambC:0x8f96be,moon:0,exp:.97,int:.5}, /* 夕:西へ長く差す黄金色の斜光＋青紫の陰(逢魔が時) */
  night:{sky:0x0b1322,fog:0x0e1728,sunI:0,sunC:0xffffff,sunP:[60,95,45],hemi:.14,amb:.062,ambC:0x8496bc,moon:.40,exp:.97,int:.34} /* 夜:冷たい月あかりの陰(篝火の暖色を引き立てる) */
 };
 const ambient=new THREE.AmbientLight(0xfff0dd,0.18);scene.add(ambient);
@@ -31009,6 +31016,7 @@ uniform float uStreaks;uniform float uStreakAz;uniform float uStreakSpan;uniform
 uniform vec3 uStreakLit;uniform vec3 uStreakShade;uniform float uStreakSeed;uniform float uStreakSpeed;uniform float uStreakCount;
 uniform float uArch;uniform vec3 uArchCol;uniform float uArchH;uniform float uArchW;uniform float uPurple;uniform vec3 uPurpleCol;
 uniform float uMoonHalo;uniform float uOvercast;uniform float uMoonCloud;
+uniform float uCirrusWarp;uniform float uPuffs;uniform float uPuffSize;uniform float uPuffTall;uniform float uPuffSeed;
 varying vec3 vWorldPos;
 ${GL_HASH}
 vec3 starLayer(vec3 d,float sc,float dens,float px,float gain){
@@ -31174,7 +31182,7 @@ void main(){
     float ci=0.0;
     if(uCirrus>0.001){
       vec2 wd=normalize(uWind+vec2(1e-4,0.0));
-      vec2 cq=vec2(dot(q,wd),dot(q,vec2(-wd.y,wd.x)))+w*vec2(1.6,3.4);
+      vec2 cq=vec2(dot(q,wd),dot(q,vec2(-wd.y,wd.x)))+w*vec2(1.6,3.4)*uCirrusWarp;
       float s1=texture2D(tNoise,vec2(cq.x*0.018,cq.y*0.15)).r;
       float s2c=texture2D(tNoise,vec2(cq.x*0.045,cq.y*0.40)+0.37).b;
       float s3=texture2D(tNoise,vec2(cq.x*0.11,cq.y*0.95)+0.71).r;
@@ -31196,6 +31204,45 @@ void main(){
     cc=mix(cc,horizonC,exp(-hp*6.0)*0.72);
     float ca=(1.0-exp(-tau))*uCOpacity*smoothstep(0.0,0.085,h)*step(0.002,D);
     col=mix(col,cc,ca);
+  }
+  /* 綿雲・入道雲: 底が平らで上がもこもこ盛り上がる積雲。方位と仰角の面に、遠い低い列から近い高い列の順に置く。
+     雲ごとに模様の座標が飛ぶため、境目で縮小画像が選ばれて縦筋が出ないよう原寸で読む(LOD 0) */
+  if(uPuffs>0.0005&&h>0.0){
+    float azP=atan(d.x,-d.z)*57.29578;float elP=asin(clamp(d.y,-1.0,1.0))*57.29578;
+    float sAz=atan(sd.x,-sd.z)*57.29578;float toSun=mod(sAz-azP+540.0,360.0)-180.0;
+    vec3 horizonP=mix(uHorizon,hazeC,clamp(uHaze*1.15,0.0,1.0));
+    for(int k=0;k<3;k++){
+      float fk=float(k);
+      float cells=floor(360.0/((20.0+16.0*fk)*uPuffSize)+0.5);float W=360.0/cells;
+      float x=(azP+uTime*uCSpeed*(0.012+0.016*fk))/W;float id0=floor(x)-1.0;
+      for(int j=0;j<3;j++){
+        float id=mod(id0+float(j),cells);float hs=id*3.17+fk*41.3+uPuffSeed*7.7;
+        if(nh11(hs)>uPuffs)continue;
+        float r1=nh11(hs+11.3),r2=nh11(hs+23.9),r3=nh11(hs+37.1);
+        float hw=W*(0.34+0.30*r1);
+        float u=((x-id0-float(j))-0.5+(r2-0.5)*0.36)*W/hw;
+        float ht=hw*(0.42+0.34*r3)*uPuffTall;
+        float base=2.6+fk*fk*4.4+fk*3.0+r1*(1.5+2.6*fk);
+        float v=(elP-base)/ht;
+        if(abs(u)>1.25||v<-0.35||v>2.1)continue;
+        vec2 pq=vec2(u*hw,elP-base)/(hw*2.5)+vec2(r2,r3)*7.0;
+        vec2 ld=normalize(vec2(clamp(toSun/40.0,-1.0,1.0),0.9))*0.030;
+        float n1=texture2DLodEXT(tNoise,pq,0.0).g,n2=texture2DLodEXT(tNoise,pq*2.7+0.37,0.0).g;
+        float n3=texture2DLodEXT(tNoise,pq*6.1+0.71,0.0).g;float n=n1*0.58+n2*0.28+n3*0.14;
+        float nL=texture2DLodEXT(tNoise,pq+ld,0.0).g*0.62+texture2DLodEXT(tNoise,(pq+ld*0.6)*2.7+0.37,0.0).g*0.38;
+        float lobe=texture2DLodEXT(tNoise,vec2(u*0.17+r1*5.0,r2),0.0).r;
+        float prof=sqrt(max(1.0-u*u,0.0))*(0.35+1.05*lobe);
+        float body=texture2DLodEXT(tNoise,pq*0.55+0.13,0.0).b;
+        float dn=prof-max(v,0.0)+(n-0.50)*0.46*(0.35+0.65*clamp(v*2.0,0.0,1.0))+(body-0.45)*0.42;
+        float a=smoothstep(0.0,0.24,dn)*smoothstep(-0.10,0.06,v+(n2-0.5)*0.16)*smoothstep(1.2,0.85,abs(u));
+        if(a<0.003)continue;
+        float lp=clamp(0.40+(n-nL)*0.95+(body-0.5)*0.30+0.62*clamp(v,0.0,1.0)+0.12*u*sign(toSun),0.0,1.0);
+        vec3 pc=mix(uCShade,uCCol*1.06,smoothstep(0.12,0.92,lp));
+        pc+=uSunCol*uSunInt*0.05*nhg(cosS,0.7)*(1.0-a)*sunVis;
+        pc=mix(pc,horizonP,clamp(exp(-max(elP,0.0)/7.0)*0.72,0.0,0.8));
+        col=mix(col,pc,a*uCOpacity*0.97);
+      }
+    }
   }
   /* 全天を覆う雲(雨雲・雪雲・薄曇り)。薄い時は日・月の光がにじむ */
   if(uOvercast>0.0005){
@@ -31280,7 +31327,7 @@ const SKY_DEFAULT={zenith:[0.06,0.15,0.42],horizon:[0.36,0.61,0.96],haze:0.4,haz
   moonDir:[-0.4,0.5,-0.6],moonColor:[1.5,1.45,1.35],moonPhase:0.5,moonVisible:0,moonSize:0.022,
   stars:0,milkyWay:0,cloudCover:0.25,cloudColor:[1.1,1.1,1.12],cloudShade:[0.55,0.6,0.7],cloudScale:1.0,cloudSpeed:1.0,cloudOpacity:1.0,
   cirrus:0,scales:0,wind:[1.0,0.3],belt:1.0,beltColor:[0.35,0.18,0.25],
-  streaks:0,arch:0,purple:0,moonHalo:0,overcast:0,sunDisc:1,moonCloud:1};
+  streaks:0,arch:0,purple:0,moonHalo:0,overcast:0,sunDisc:1,moonCloud:1,cirrusWarp:1,puffs:0,puffSize:1,puffTall:1,puffSeed:1};
 
 function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.radius||700;
   const U={uZenith:{value:new T.Color()},uHorizon:{value:new T.Color()},uGround:{value:new T.Color()},uHazeCol:{value:new T.Color()},uHaze:{value:0.4},
@@ -31292,9 +31339,10 @@ function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.rad
     uStreaks:{value:0},uStreakAz:{value:Math.PI/2},uStreakSpan:{value:60},uStreakEl:{value:6},uStreakElRange:{value:6},uStreakThick:{value:0.5},
     uStreakLit:{value:new T.Color(0.9,0.5,0.6)},uStreakShade:{value:new T.Color(0.2,0.2,0.3)},uStreakSeed:{value:1},uStreakSpeed:{value:0.02},uStreakCount:{value:4},
     uArch:{value:0},uArchCol:{value:new T.Color(1,1,1)},uArchH:{value:0.07},uArchW:{value:2},uPurple:{value:0},uPurpleCol:{value:new T.Color(0.5,0.3,0.5)},
-    uMoonHalo:{value:0},uOvercast:{value:0},uSunDisc:{value:1},uMoonCloud:{value:1}};
+    uMoonHalo:{value:0},uOvercast:{value:0},uSunDisc:{value:1},uMoonCloud:{value:1},
+    uCirrusWarp:{value:1},uPuffs:{value:0},uPuffSize:{value:1},uPuffTall:{value:1},uPuffSeed:{value:1}};
   const mat=res.own(new T.ShaderMaterial({uniforms:U,vertexShader:SKY_VS,fragmentShader:"#define SKYQ "+q+"\n"+SKY_FS,side:T.BackSide,depthWrite:false,depthTest:true,fog:false}));
-  mat.extensions={derivatives:true};
+  mat.extensions={derivatives:true,shaderTextureLOD:true};
   const geo=res.own(new T.SphereGeometry(radius,48,24));
   const mesh=new T.Mesh(geo,mat);mesh.name="TSURE_sky";mesh.renderOrder=-10;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;
   const state={};const _v=new T.Vector3();
@@ -31316,7 +31364,8 @@ function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.rad
     num("streakSpan","uStreakSpan");num("streakEl","uStreakEl");num("streakElRange","uStreakElRange");num("streakThick","uStreakThick");
     col("streakLit","uStreakLit");col("streakShade","uStreakShade");num("streakSeed","uStreakSeed");num("streakSpeed","uStreakSpeed");num("streakCount","uStreakCount");
     num("arch","uArch");col("archColor","uArchCol");if(typeof s.archHeight==="number"){U.uArchH.value=Math.max(0.05,s.archHeight)*Math.PI/180;state.archHeight=s.archHeight;}num("archWidth","uArchW");
-    num("purple","uPurple");col("purpleColor","uPurpleCol");num("moonHalo","uMoonHalo");num("overcast","uOvercast");num("sunDisc","uSunDisc");num("moonCloud","uMoonCloud");}
+    num("purple","uPurple");col("purpleColor","uPurpleCol");num("moonHalo","uMoonHalo");num("overcast","uOvercast");num("sunDisc","uSunDisc");num("moonCloud","uMoonCloud");
+    num("cirrusWarp","uCirrusWarp");num("puffs","uPuffs");num("puffSize","uPuffSize");num("puffTall","uPuffTall");num("puffSeed","uPuffSeed");}
   setState(SKY_DEFAULT);if(opts.state)setState(opts.state);
   function center(cam){if(!cam)return;_v.setFromMatrixPosition(cam.matrixWorld);if(mesh.parent&&mesh.parent.type!=="Scene"){mesh.parent.updateMatrixWorld();mesh.parent.worldToLocal(_v);}
     mesh.position.copy(_v);mesh.updateMatrixWorld(true);}
@@ -31476,7 +31525,7 @@ function buildPreset(name,s){const E=s.E;const L=h=>linearOf(h,E);
   p.streakThick=s.streakThick||0.5;p.streakLit=s.streakLit?LC(s.streakLit):[0.9,0.5,0.6];p.streakShade=s.streakShade?LC(s.streakShade):[0.2,0.2,0.3];
   p.streakSeed=s.streakSeed||1;p.streakSpeed=s.streakSpeed!==undefined?s.streakSpeed:0.02;p.streakCount=s.streakCount||4;
   p.arch=s.arch||0;p.archColor=s.archColor?LC(s.archColor):[1,1,1];p.archHeight=s.archHeight||4;p.archWidth=s.archWidth||2;
-  p.purple=s.purple||0;p.purpleColor=s.purpleColor?LC(s.purpleColor):[0.5,0.3,0.5];p.moonHalo=s.moonHalo||0;p.overcast=s.overcast||0;p.sunDisc=s.sunDisc!==undefined?s.sunDisc:1;p.moonCloud=s.moonCloud!==undefined?s.moonCloud:1;
+  p.purple=s.purple||0;p.purpleColor=s.purpleColor?LC(s.purpleColor):[0.5,0.3,0.5];p.moonHalo=s.moonHalo||0;p.overcast=s.overcast||0;p.cirrusWarp=1;p.puffs=s.puffs||0;p.puffSize=1;p.puffTall=1;p.puffSeed=1;p.sunDisc=s.sunDisc!==undefined?s.sunDisc:1;p.moonCloud=s.moonCloud!==undefined?s.moonCloud:1;
   p.hills.glow=s.hills.glow?parseInt(s.hills.glow.slice(1),16):p.hills.far;
   p.hills.moon=s.moonVisible?1:0;p.hills.moonDir=moonDir.slice();p.hills.haze=s.hills.haze||0;   // haze: 降る雪・雨で山が霞む量   // 京の山並み: 日が沈んでいる時は月の向きで淡く照らす
   return p;}
@@ -43530,6 +43579,7 @@ function animate(now){
     if(VISUAL_FINISH)VISUAL_FINISH.update(t);
     if(VISUAL_EXPERIENCE)VISUAL_EXPERIENCE.update(t);
     if(typeof ESTATE_HALL_DETAIL!=="undefined"&&ESTATE_HALL_DETAIL)ESTATE_HALL_DETAIL.update(t); // 枕草子の殿舎の細部（御簾の夜の灯・笠の雪・高画質の小部材）
+    if(typeof ESTATE_SKY!=="undefined"&&ESTATE_SKY)ESTATE_SKY.update(dt,t); // 季節・時刻・天気ごとの空と京の山並み
     if(typeof SELECTED_WORLD!=="undefined"&&SELECTED_WORLD)SELECTED_WORLD.update(dt,t);
     if(typeof SELECTED_VISUALS!=="undefined"&&SELECTED_VISUALS)SELECTED_VISUALS.update(dt,t);
     if(typeof SELECTED_PERFORMANCE!=="undefined"&&SELECTED_PERFORMANCE)SELECTED_PERFORMANCE.update(t);
@@ -47892,6 +47942,8 @@ if(APP.map==="kamakura"){
   (function(){
     /* 本ブロックはページ読み込み時に一度だけ実行されるため、二重注入チェックは不要 */
     document.documentElement.classList.add("map-kamakura");
+    const titleSub=document.querySelector("#title .t-sub");
+    if(titleSub)titleSub.textContent="鎌倉武士の館を　歩いて　見くらべて　覚える";
     const st=document.createElement("style");
     st.textContent="html.map-kamakura #minimapWrap,html.map-kamakura #btnQuizMode,"
       +"html.map-kamakura #btnTaikenMode,html.map-kamakura #btnMiniGameMode,"
@@ -49957,7 +50009,8 @@ VISUAL_EXPERIENCE=(()=>{
       ${mat===MAT.floor||mat===MAT.sunoko?"float estateJoint=1.0-smoothstep(.0,.012,min(fract(vEstateWorld.z/.30),1.0-fract(vEstateWorld.z/.30))*.30);diffuseColor.rgb*=1.0-estateJoint*.08*estateNear;":""}`);
   }));
   if(MAT.black){MAT.black.roughness=.24;MAT.black.envMapIntensity=.85;}
-  function season(key){lastSeason=key;progress=.5;setProgress(.5);}
+  // 秋は紅葉の盛りから始める。ほかの季節は途中から始め、つまみで進める。
+  function season(key){lastSeason=key;setProgress(key==="autumn"?.85:.5);}
   function setProgress(value){
     progress=THREE.MathUtils.clamp(Number(value)||0,0,1);
     const k=APP.season;
@@ -49975,7 +50028,7 @@ VISUAL_EXPERIENCE=(()=>{
       if(!maple){if(mesh.userData.estateLeaves)mesh.material=leafMat;return;}
       if(mesh.userData.estateLeaves){mesh.material=mapleMat;mesh.visible=k!=="winter";}
       const col=new THREE.Color(k==="autumn"?0x668d3c:(SEASONS[k].maple||SEASONS[k].leaf));
-      if(k==="autumn")col.lerp(new THREE.Color(0xd74222),THREE.MathUtils.clamp(progress*1.2+.045*(index%3-1),0,1));
+      if(k==="autumn")col.lerp(new THREE.Color(0xa81607),THREE.MathUtils.clamp(progress*1.2+.045*(index%3-1),0,1));
       mesh.material.color.copy(col);
       if(mesh.isInstancedMesh){for(let i=0;i<mesh.instanceMatrix.count;i++)mesh.setColorAt(i,new THREE.Color().setScalar(.87+.13*((i*7+index)%11)/10));mesh.instanceColor.needsUpdate=true;}
     });
@@ -52163,6 +52216,138 @@ var CREATURE_REFINEMENT=(()=>{
 })();
 /* APP_CREATURE_REFINEMENT_EMBED_END */
 CREATURE_REFINEMENT.applyWorld();
+/* APP_ESTATE_SKY_EMBED_BEGIN (src/app/estate-sky.js から自動生成。ここを直接編集しない) */
+/* 邸を歩くときの空。再現モードの空(TSURE_NATURE.makeSky)と京の山並みを、季節・時刻・天気ごとに描き分ける。
+   同じ季節と時刻でも訪れるたびに雲の姿が替わる。うろこ雲は「秋の昼」の四つの空のうち一つだけに置く。
+   使わない場面(再現・退治・常世・省電力・?clouds=0)では隠れ、従来の空へ戻る。追加の描画パスは無い。 */
+var ESTATE_SKY=(()=>{
+  const off={update(){},choose(){return null;},setVariant(){return false;},active:false,variants:{},rain:{},get current(){return null;}};
+  if(typeof TSURE_NATURE==="undefined"||!TSURE_NATURE.makeSky)return off;
+  const P=TSURE_NATURE.SKY_PRESETS,FADE=3.2,HEIAN=APP.map!=="kamakura";
+  const dirOf=(az,el)=>{const a=az*Math.PI/180,e=el*Math.PI/180;return [Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)];};
+  const unit=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l);};
+  const NONE={cloudCover:0,cirrus:0,scales:0,streaks:0,overcast:0,puffs:0};
+  /* light: 日ざしの強さ(雲が厚いほど弱い)。from: 雲の色だけを借りる元の空。dim: 全体の明るさ */
+  const V=(name,base,layers,opt={})=>({name,base,layers,...opt});
+  const HANA={from:"fuyuHiru"};
+  const variants={
+    spring:{
+      dawn:[V("春はあけぼの","akebonoRise",{streaks:.85}),V("霞のあさ","akebonoRise",{cirrus:.3,haze:.8},{light:.9})],
+      day:[V("春霞","springDay",{cirrus:.16,haze:.85}),V("綿雲","springDay",{puffs:.62,puffSize:.8,puffTall:.8,puffSeed:3,haze:.5}),V("花曇り","springDay",{overcast:.72,haze:.8},{...HANA,light:.62})],
+      dusk:[V("霞む夕","earlySummerDusk",{cirrus:.22,haze:.75}),V("横雲の夕","akiYuhi",{streaks:.8,streakEl:13,streakElRange:12,streakThick:.9,streakSpan:80,haze:.7})],
+      night:[V("朧月","natsuTsukiyo",{cirrus:.35,moonHalo:1,stars:.12,haze:.75}),V("春の星月夜","nightMoon",{stars:.55,haze:.55})]},
+    summer:{
+      dawn:[V("夏のあさ","akebonoRise",{puffs:.4,puffSize:.7,puffTall:.7,streaks:.4}),V("晴れゆくあさ","akebonoRise",{cirrus:.15})],
+      day:[V("夏雲","summerNoon",{puffs:.72,puffSize:1.25,puffTall:1.35,puffSeed:5}),V("青空","earlySummerDay",{puffs:.26,puffSize:.7,puffTall:.7,puffSeed:9}),V("薄雲","earlySummerDay",{overcast:.34,cirrus:.2},{from:"fuyuHiru",light:.86})],
+      dusk:[V("夕焼け雲","earlySummerDusk",{puffs:.7,puffSize:1.15,puffTall:1.2,puffSeed:2}),V("夏の夕","earlySummerDusk",{cirrus:.3})],
+      night:[V("月夜","natsuTsukiyo",{cirrus:.12}),V("星の多い夜","nightMoon",{stars:1,milkyWay:.45})]},
+    autumn:{
+      dawn:[V("朝霧","autumnDawnMist",{cirrus:.35}),V("晴れたあさ","fuyuShimoAsa",{cirrus:.2})],
+      day:[V("秋晴れ","autumnDay",{cirrus:.05}),V("すじ雲","autumnDay",{cirrus:.45}),V("わた雲","autumnDay",{puffs:.55,puffSize:.75,puffTall:.65,puffSeed:7}),V("うろこ雲","autumnDay",{scales:.45})],
+      dusk:[V("澄んだ夕焼け","akiYuhi",{cirrus:.3}),V("たなびく夕雲","akiYuhi",{streaks:.9,streakEl:11,streakElRange:10,streakThick:.8,streakSpan:75}),V("茜雲","autumnDuskToribe",{puffs:.55,puffSize:1,puffTall:.6,puffSeed:4,shafts:.1})],
+      night:[V("名月","natsuTsukiyo",{stars:.4,haze:.35}),V("雲間の月","nightMoon",{puffs:.6,puffSize:1.1,puffTall:.6,puffSeed:3,stars:.5})]},
+    winter:{
+      dawn:[V("霜のあさ","fuyuShimoAsa",{cirrus:.1}),V("雪曇りのあさ","fuyuYukiAsa",{overcast:1},{light:.6})],
+      day:[V("雪雲","fuyuHiru",{overcast:.85},{light:.68}),V("冬晴れ","winterDay",{cirrus:.1,haze:.4}),V("雲の切れ間","winterDay",{puffs:.85,puffSize:1.1,puffTall:.7,puffSeed:6},{light:.85})],
+      dusk:[V("冬の夕","akiYuhi",{cirrus:.15,haze:.35}),V("雪雲の夕","akiYuhi",{puffs:.85,puffSize:1.2,puffTall:.7,puffSeed:8},{light:.85})],
+      night:[V("冴えた星空","nightMoon",{stars:1,haze:.2}),V("薄雲の月","nightMoon",{cirrus:.4,stars:.4})]}
+  };
+  const rain={
+    dawn:V("雨のあさ","fuyuYukiAsa",{overcast:1},{dim:.62,light:.4}),day:V("雨空","fuyuYukiAsa",{overcast:1},{dim:.66,light:.38}),
+    dusk:V("雨の夕","fuyuYukiAsa",{overcast:1},{dim:.40,light:.35}),night:V("雨の夜","natsuAmeYoru",{overcast:1})};
+  const tintHex=(hex,k)=>{const c=new THREE.Color(hex);return c.multiplyScalar(k).getHex();};
+  function compose(v,time){
+    const base=P[v.base],from=v.from?P[v.from]:base,p={...base,...NONE,...v.layers};
+    p.cloudColor=from.cloudColor;p.cloudShade=from.cloudShade;
+    p.light=v.light===undefined?1:v.light;p.fog={...base.fog};p.hills={...base.hills};
+    if(time==="night"){p.sunDir=dirOf(255,-34);p.moonDir=MOON_SKY_DIRECTION.toArray();p.moonVisible=v===rain.night?0:.6;p.moonPhase=Math.acos(1-2*MOON_PHASE.frac)/(Math.PI*2);}
+    else{p.sunDir=unit(TIMES[time].sunP);p.moonVisible=0;}
+    p.cirrusWarp=.4;p.moonSize=.002; // 月の面は満ち欠けを持つ既存の月(moonMesh)が描く。空は光冠と雲の縁だけを受け持つ
+    if(v.layers.streakAz===undefined)p.streakAz=Math.atan2(p.sunDir[0],-p.sunDir[2])*180/Math.PI;
+    if(!(v.layers.streaks>0)&&time==="dusk")p.streakLit=[.9,.5,.4];
+    if(time==="dusk"&&v.layers.streaks>0){p.streakLit=[1,.47,.22];p.streakShade=[.19,.15,.25];p.streakCount=6;}
+    if(v.dim){for(const k of ["zenith","horizon","hazeColor","ground","cloudColor","cloudShade"])p[k]=p[k].map(n=>n*v.dim*v.dim);
+      p.fog.color=tintHex(p.fog.color,v.dim);for(const k of ["near","far","light","glow"])p.hills[k]=tintHex(p.hills[k],v.dim);}
+    p.hills.moonDir=p.moonDir;p.hills.moon=p.moonVisible;
+    return p;
+  }
+  let sky=null,ridges=null,hills=null,slot="",variant=null,shown=null,from=null,target=null,fade=1,active=false,light=1,ridgeSeason="";
+  const last={},moonDir=new THREE.Vector3(),fogColor=new THREE.Color();
+  function choose(season=APP.season,time=APP.time){
+    const list=(variants[season]||variants.spring)[time]||variants.spring.day,key=season+time;
+    // 自動検証では常に先頭の空にして、撮り比べを再現できるようにする。
+    let i=0;if(!navigator.webdriver){i=Math.floor(Math.random()*list.length);if(list.length>1&&i===last[key])i=(i+1)%list.length;}
+    last[key]=i;return list[i];
+  }
+  function build(){
+    const quality=IS_TOUCH?"low":"high";
+    sky=TSURE_NATURE.makeSky({radius:700,quality});sky.name="estate-sky";sky.userData.noAutoShadow=true;world.add(sky);
+    if(HEIAN){
+      ridges=TSURE_NATURE.makeKyotoRidges({center:[0,0],sides:["east","west","north"],quality:IS_TOUCH?"low":"medium"});
+      ridges.name="estate-kyoto-ridges";ridges.traverse(o=>{o.userData.noAutoShadow=true;o.castShadow=o.receiveShadow=false;});world.add(ridges);
+      hills=(VISUAL_FINISH.batches||[]).filter(m=>m.userData.finishBatch==="distant-hills");
+    }
+  }
+  function show(state){
+    shown=state;sky.userData.setState(state);fogColor.setHex(state.fog.color);light=state.light;
+    if(ridges)ridges.userData.setTint({...state.hills,sunDir:state.sunDir});
+  }
+  function begin(v){
+    variant=v;target=compose(v,APP.time);
+    if(!shown){fade=1;show(target);}else{from=shown;fade=0;}
+  }
+  function wanted(){
+    return !CLOUDS_PARAM_OFF&&!window.LOW_POWER?.active&&!APP.storyTokoyoSky&&APP.mode!=="taiji"&&APP.mode!=="saigen";
+  }
+  /* 影の計算範囲(180m四方)を、歩くときだけ見ている側の84m四方へ絞る。影の解像度と負荷を変えずに輪郭がはっきりする。
+     範囲は8m動くごとに影の画素の幅で刻んで移し、歩行中に影の縁がちらつかないようにする。俯瞰では元の範囲へ戻す。 */
+  const HALF=42,WIDE=90,centre=new THREE.Vector3(1e6,0,0),aim=new THREE.Vector3(),ray=new THREE.Vector3(),side=new THREE.Vector3(),lift=new THREE.Vector3();
+  let shadowHalf=WIDE;
+  function shadowRange(half){
+    if(shadowHalf===half&&sun.shadow.camera.right===half)return;
+    shadowHalf=half;const c=sun.shadow.camera;c.left=c.bottom=-half;c.right=c.top=half;c.updateProjectionMatrix();centre.x=1e6;
+  }
+  function focusShadow(near){
+    shadowRange(near?HALF:WIDE);
+    if(!near)centre.set(0,0,0);
+    else{
+      camera.getWorldDirection(aim).setY(0);aim.normalize().multiplyScalar(20).add(camera.position).setY(0);
+      if(aim.distanceTo(centre)>8){
+        const texel=HALF*2/sun.shadow.mapSize.width;
+        ray.copy(cur.sunP).normalize();side.set(0,1,0).cross(ray).normalize();lift.crossVectors(ray,side);
+        const a=aim.dot(side),b=aim.dot(lift);
+        centre.copy(aim).addScaledVector(side,Math.round(a/texel)*texel-a).addScaledVector(lift,Math.round(b/texel)*texel-b);
+      }
+    }
+    sun.target.position.copy(centre);sun.target.updateMatrixWorld();sun.position.copy(cur.sunP).add(centre);
+  }
+  function update(dt,t){
+    const on=wanted();
+    if(on&&!sky)build();
+    if(on!==active){
+      active=on;if(sky)sky.visible=on;if(ridges)ridges.visible=on;
+      if(!on){hills?.forEach(m=>{m.visible=VISUAL_FINISH.active;});shown=null;slot="";if(APP.mode!=="saigen")focusShadow(false);}
+    }
+    if(!on)return;
+    const wet=!!rainFall.visible,key=APP.season+"/"+APP.time+(wet?"/rain":"");
+    if(key!==slot){slot=key;begin(wet?rain[APP.time]:choose());}
+    if(fade<1){fade=REDUCED_MOTION?1:Math.min(1,fade+dt/FADE);show(fade>=1?target:TSURE_NATURE.blendPresets(from,target,fade*fade*(3-2*fade)));}
+    if(ridges&&ridgeSeason!==APP.season){ridgeSeason=APP.season;ridges.userData.setSeason(APP.season);}
+    hills?.forEach(m=>{m.visible=false;});
+    cloudDome.visible=false;sunMesh.visible=false; // 日の円盤と光は空の側で描く
+    sky.userData.update(REDUCED_MOTION?0:dt,undefined,camera);
+    if(moonMesh.visible)sky.userData.uniforms.uMoonDir.value.copy(moonDir.copy(moonMesh.position).sub(camera.position).normalize());
+    // 霧と空の際をなじませ、曇りや雨では日ざしを弱めて空からの柔らかい光へ回す。
+    if(scene.fog)scene.fog.color.copy(fogColor);
+    focusShadow(APP.view!=="ov");
+    sun.intensity=cur.sunI*light;hemi.intensity=cur.hemi*(1+(1-light)*.45);
+  }
+  return {update,choose,variants,rain,compose,
+    setVariant(name){const v=[...Object.values(variants).flatMap(s=>Object.values(s).flat()),...Object.values(rain)].find(n=>n.name===name);
+      if(!v||!sky)return false;slot=APP.season+"/"+APP.time+(rainFall.visible?"/rain":"");begin(v);fade=1;show(target);return true;},
+    get active(){return active;},get current(){return variant?variant.name:null;},get state(){return shown;},get sky(){return sky;},get ridges(){return ridges;},get fading(){return fade<1;}};
+})();
+/* APP_ESTATE_SKY_EMBED_END */
 /* APP_NIGHT_LIGHTING_EMBED_BEGIN (src/app/night-lighting.js から自動生成。ここを直接編集しない) */
 /* A fixed light budget keeps time-of-day changes from rebuilding point-light shaders. */
 var NIGHT_LIGHTING=(()=>{

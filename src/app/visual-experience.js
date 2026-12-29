@@ -282,7 +282,8 @@ VISUAL_EXPERIENCE=(()=>{
       ${mat===MAT.floor||mat===MAT.sunoko?"float estateJoint=1.0-smoothstep(.0,.012,min(fract(vEstateWorld.z/.30),1.0-fract(vEstateWorld.z/.30))*.30);diffuseColor.rgb*=1.0-estateJoint*.08*estateNear;":""}`);
   }));
   if(MAT.black){MAT.black.roughness=.24;MAT.black.envMapIntensity=.85;}
-  function season(key){lastSeason=key;progress=.5;setProgress(.5);}
+  // 秋は紅葉の盛りから始める。ほかの季節は途中から始め、つまみで進める。
+  function season(key){lastSeason=key;setProgress(key==="autumn"?.85:.5);}
   function setProgress(value){
     progress=THREE.MathUtils.clamp(Number(value)||0,0,1);
     const k=APP.season;
@@ -300,7 +301,7 @@ VISUAL_EXPERIENCE=(()=>{
       if(!maple){if(mesh.userData.estateLeaves)mesh.material=leafMat;return;}
       if(mesh.userData.estateLeaves){mesh.material=mapleMat;mesh.visible=k!=="winter";}
       const col=new THREE.Color(k==="autumn"?0x668d3c:(SEASONS[k].maple||SEASONS[k].leaf));
-      if(k==="autumn")col.lerp(new THREE.Color(0xd74222),THREE.MathUtils.clamp(progress*1.2+.045*(index%3-1),0,1));
+      if(k==="autumn")col.lerp(new THREE.Color(0xa81607),THREE.MathUtils.clamp(progress*1.2+.045*(index%3-1),0,1));
       mesh.material.color.copy(col);
       if(mesh.isInstancedMesh){for(let i=0;i<mesh.instanceMatrix.count;i++)mesh.setColorAt(i,new THREE.Color().setScalar(.87+.13*((i*7+index)%11)/10));mesh.instanceColor.needsUpdate=true;}
     });

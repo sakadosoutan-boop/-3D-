@@ -44,6 +44,8 @@ if(APP.map==="kamakura"){
   (function(){
     /* 本ブロックはページ読み込み時に一度だけ実行されるため、二重注入チェックは不要 */
     document.documentElement.classList.add("map-kamakura");
+    const titleSub=document.querySelector("#title .t-sub");
+    if(titleSub)titleSub.textContent="鎌倉武士の館を　歩いて　見くらべて　覚える";
     const st=document.createElement("style");
     st.textContent="html.map-kamakura #minimapWrap,html.map-kamakura #btnQuizMode,"
       +"html.map-kamakura #btnTaikenMode,html.map-kamakura #btnMiniGameMode,"
