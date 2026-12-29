@@ -1626,6 +1626,9 @@ body.saigen-mode #loadingScreen{z-index:44;pointer-events:none}
   #saigenHud .sg-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:12px;padding:6px 9px 7px}
   #saigenHud .sg-speaker{grid-column:1/-1;grid-row:1;margin-bottom:3px}
   #saigenHud .sg-panel .sg-honbun-wrap{grid-column:1;grid-row:2/5;min-width:0;height:calc(100vh - 140px);height:calc(100dvh - 140px);max-height:none}
+  /* 本文枠が画面に合わせて縮むときは、縦書きの折り返しも実際の内容領域に合わせる。 */
+  #saigenHud .sg-honbun-wrap{container-type:size}
+  #saigenHud .sg-honbun{height:100cqh}
   #saigenHud .sg-yaku-label{grid-column:2;grid-row:2;margin-top:0}
   #saigenHud .sg-panel .sg-yaku{grid-column:2;grid-row:3;align-self:start;max-height:none}
   #saigenHud .sg-note{grid-column:2;grid-row:4;align-self:start}

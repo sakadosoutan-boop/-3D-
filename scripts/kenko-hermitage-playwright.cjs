@@ -39,24 +39,44 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/kenko-herm
     await page.click('#kenkoVisitNight');const night=await page.evaluate(()=>{KENKO_HERMITAGE.frame(.016,16);return {lit:SAIGEN_TSUREZURE.S.lampCfg.on,intensity:interiorLight.intensity,finite:[...camera.position.toArray(),renderer.toneMappingExposure].every(Number.isFinite)};});assert(night.lit&&night.intensity>0&&night.finite);
     await page.screenshot({path:path.join(out,'interior-night.png')});
     const restore=await page.evaluate(()=>{
-      const owned=[],materials=new Set(),textures=new Set();KENKO_HERMITAGE.stage.traverse(o=>{
+      const owned=[],materials=new Set(),textures=new Map();KENKO_HERMITAGE.stage.traverse(o=>{
         if(o.isMesh&&o.geometry)owned.push(o.geometry);
-        for(const m of [].concat(o.material||[],o.customDepthMaterial||[])){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}
+        for(const m of [].concat(o.material||[],o.customDepthMaterial||[])){
+          materials.add(m);
+          for(const [key,texture] of Object.entries(m))if(texture?.isTexture&&!textures.has(texture)){
+            const names=[];for(let object=o;object;object=object.parent)if(object.name)names.unshift(object.name);
+            textures.set(texture,{object:names.join('/'),material:m.name||m.type,slot:key});
+          }
+        }
       });
+      const sharedTextures=new Set();world.traverse(o=>{
+        for(const m of [].concat(o.material||[],o.customDepthMaterial||[])){
+          for(const texture of Object.values(m))if(textures.has(texture))sharedTextures.add(texture);
+        }
+      });
+      // The estate retains the original wood map in the cache and renders a clone with a different repeat.
+      const estateWoodImage=ESTATE_HALL_DETAIL.materials.shiraki.map.image;
+      for(const texture of textures.keys())if(texture.image===estateWoodImage)sharedTextures.add(texture);
       const disposed=new Set(),disposedMaterials=new Set(),disposedTextures=new Set();
       for(const g of new Set(owned))g.addEventListener('dispose',()=>disposed.add(g));
-      for(const m of materials)m.addEventListener('dispose',()=>disposedMaterials.add(m));for(const t of textures)t.addEventListener('dispose',()=>disposedTextures.add(t));
+      for(const m of materials)m.addEventListener('dispose',()=>disposedMaterials.add(m));for(const t of textures.keys())t.addEventListener('dispose',()=>disposedTextures.add(t));
       KENKO_HERMITAGE.leave();const s=window.__kenkoSnapshot;
       return {active:KENKO_HERMITAGE.active,stage:scene.children.some(o=>o.name==='kenko-hermitage-visit'),hook:window.SAIGEN_ENV_HOOK===null,world:world.visible===s.world,
         position:JSON.stringify(player.pos.toArray())===JSON.stringify(s.position),camera:camera.near===s.near&&camera.far===s.far&&camera.fov===s.fov,
         lighting:JSON.stringify(interiorLight.position.toArray())===JSON.stringify(s.il),auto:AUTO_TIME._paused===s.auto,bg:!!SFX._backgroundPaused===s.bg,
         celestial:JSON.stringify([cloudDome,sunMesh,moonMesh,moonHalo,moonPhaseShadow].map(o=>o.visible))===JSON.stringify(s.celestial),
         floors:floorZones.length===s.floors&&WALK_SOLIDS.length===s.solids,ownedReleased:disposed.size===new Set(owned).size,
-        materialsReleased:disposedMaterials.size===materials.size,texturesReleased:disposedTextures.size===textures.size,
-        ownedCounts:{geometries:new Set(owned).size,materials:materials.size,textures:textures.size},
+        materialsReleased:disposedMaterials.size===materials.size,
+        unreleasedTextures:[...textures].filter(([texture])=>!sharedTextures.has(texture)&&!disposedTextures.has(texture)).map(([,source])=>source),
+        releasedSharedTextures:[...sharedTextures].filter(texture=>disposedTextures.has(texture)).map(texture=>textures.get(texture)),
+        ownedCounts:{geometries:new Set(owned).size,materials:materials.size,textures:textures.size-sharedTextures.size},
+        sharedTextureCount:sharedTextures.size,
         background:scene.background===s.background&&scene.environment===s.environment,hud:document.getElementById('kenkoVisitHud').hidden,loops:Object.keys(SAIGEN_TSUREZURE.S.loops).length};
     });
-    assert(!restore.active&&!restore.stage&&restore.hook&&restore.world&&restore.position&&restore.camera&&restore.lighting&&restore.auto&&restore.bg&&restore.celestial&&restore.floors&&restore.ownedReleased&&restore.materialsReleased&&restore.texturesReleased&&restore.background&&restore.hud&&restore.loops===0,JSON.stringify(restore));
+    assert(!restore.active&&!restore.stage&&restore.hook&&restore.world&&restore.position&&restore.camera&&restore.lighting&&restore.auto&&restore.bg&&restore.celestial&&restore.floors&&restore.ownedReleased&&restore.materialsReleased&&restore.background&&restore.hud&&restore.loops===0,JSON.stringify(restore));
+    assert(restore.ownedCounts.textures>0&&restore.sharedTextureCount>0,JSON.stringify(restore));
+    assert.deepEqual(restore.unreleasedTextures,[],'All textures owned by the visit must be released');
+    assert.deepEqual(restore.releasedSharedTextures,[],'Textures still used by the estate must survive leaving the visit');
     seasonal.restored=await page.evaluate(async()=>{window.__kenkoSeasonalToasts=[];koyomiWalkShownKeys.clear();koyomiWalkCheck();await new Promise(r=>setTimeout(r,950));return KOYOMI_WALK_STATUS.active&&window.__kenkoSeasonalToasts.length>0;});assert(seasonal.restored,'Returning to the Heian estate must permit its seasonal guidance again');
     const modes=await page.evaluate(async()=>{
       const results=[];

@@ -1,8 +1,17 @@
 # 引き継ぎ資料（最新） — 寝殿造り3D探訪
 
-最終更新: 2026-10-17（今回の引き継ぎを追記、旧章は元の記録を保持）
+最終更新: 2026-12-29（今回の引き継ぎを追記、旧章は元の記録を保持）
 正本: GitHub `origin/main`
 現在の確認済み main: 公開直前に `git fetch origin` して更新すること
+
+## 2026-12-29 第2ストーリーの体験版
+
+専用ブランチ `codex/river-gate-demo-20261018`、統合基準は `2a99e2d`。`src/river-gate-demo/` に正本、`demos/river-gate.html` にThree r128を含めた独立HTMLを生成する。元の第1作を短編用に分岐させない。表紙の入口だけ `src/app/river-gate-entry.js` をmanifestへ追加。詳細は [体験版](../RIVER_GATE_DEMO.md)、接続は [共有仕様](../plans/RIVER_GATE_DEMO_CONTRACT.md)。
+
+- 手動騎乗の往復、柱/井戸/結び紐の調査、物語外の原典ノート、六人の配置と条件を読む三巡の防衛。核心は同じ館の過去と未来と、館主が引き留めた最後の二人を門から外へ出す反転。
+- 防衛の第三巡は `retreatReady`（内側の里人の支度）、`gateOrder=ready`。旧試作の外の親子を迎える `familyArrived/families` は使わない。準備前の開門も即成功にはしない。
+- `build:app` → `build:story` → `build:river-gate-demo` を直列に実行。`test:river-gate-demo` を全 `npm test` の末尾へ追加。buildは本体先頭の既存MIT Three r128のみ抽出し、版・サイズ・ライセンスを確認。
+- この試作のmain/Pagesへの反映はまだ行っていない。前回公開済みの武家屋敷追加とは分ける。iPhone/iPad実機性能も未計測。
 
 ## 2026-10-14の継続作業
 
