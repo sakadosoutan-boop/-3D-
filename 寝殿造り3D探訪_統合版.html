@@ -52339,7 +52339,7 @@ var ESTATE_SKY=(()=>{
     if(moonMesh.visible)sky.userData.uniforms.uMoonDir.value.copy(moonDir.copy(moonMesh.position).sub(camera.position).normalize());
     // 霧と空の際をなじませ、曇りや雨では日ざしを弱めて空からの柔らかい光へ回す。
     if(scene.fog)scene.fog.color.copy(fogColor);
-    focusShadow(APP.view!=="ov");
+    focusShadow(APP.view!=="ov"&&APP.mode!=="title"); // 題字の画面では、再現モードの遠い舞台に残った視点を追わない
     sun.intensity=cur.sunI*light;hemi.intensity=cur.hemi*(1+(1-light)*.45);
   }
   return {update,choose,variants,rain,compose,
