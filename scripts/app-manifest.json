@@ -378,5 +378,12 @@
     "kind": "markers-exist",
     "begin": "/* APP_KENKO_HERMITAGE_EMBED_BEGIN (src/app/kenko-hermitage.js から自動生成。ここを直接編集しない) */",
     "end": "/* APP_KENKO_HERMITAGE_EMBED_END */"
+  },
+  {
+    "name": "river-gate-entry",
+    "src": "src/app/river-gate-entry.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_RIVER_GATE_ENTRY_EMBED_BEGIN (src/app/river-gate-entry.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_RIVER_GATE_ENTRY_EMBED_END */"
   }
 ]
