@@ -32,6 +32,7 @@
 | `src/app/okagami-figures.js` | 大鏡の素材（冠・頭巾・束帯の裾・飾太刀・梅・水面・苫屋形の川舟・しがらみ・明石の駅家・巻物）。人物は TSURE_FIGURES を使い、体格・顔・装束の描き分けは saigen-okagami.js の FIGS。編集後 `npm run build:app` |
 | `src/app/estate-sky.js` | 散策などの空・京の山並み・影の計算範囲。季節×時刻ごとに2〜4種の空を持ち、訪れるたびに替わる（自動検証では先頭に固定）。うろこ雲は秋の昼の1種だけ。再現・退治・常世・省電力では隠れる。検証は `npm run test:estate-sky`。 |
 | `src/app/estate-light.js` | 散策の光と水。池の水鏡（MAT.water に映りを重ねる。池の見える範囲だけを1回描く）、篝火の炎・火の粉・照り返し、雨脚・池の輪・軒の雫、柱や庭石の足元の陰、小型端末での金と漆の映り。画質の段階で軽くし、低画質・省電力・再現・退治では水鏡と雨を止める。`?mirror=0` で水鏡だけ停止。検証は `npm run test:estate-light`。 |
+| `src/app/estate-trees.js` | 散策の樹と草。松・楓・桜・梅を TSURE_TREES の樹に替え（1本ずつ遅延生成、元の樹はレイヤー9に隠して当たり判定に残す）、汀の草・下草・薄を細い葉の株にする。遠い樹は葉の数と細い枝を減らす。画質「低」以下・省電力では元の樹に戻す。`?trees=0` で樹だけ停止。検証は `npm run test:estate-trees`。 |
 | `scripts/saigen-okagami-playwright.js` | 大鏡の回帰テスト（全19場・全ショットの早送り、代替形状への落ち込み検出、後始末）。`OKAGAMI_SHOTS=<dir>` で各絵を保存 |
 | `scripts/build-story.js` | 章JSONからHTML内 `STORY_EMBED` を同期/確認 |
 | `scripts/build-app.js` | manifest(scripts/app-manifest.json)駆動で src/app/ の全ブロックをHTMLへ同期/確認/初回抽出 |

@@ -95,6 +95,7 @@ const {chromium}=require('playwright');
     });
     assert.ok(Object.values(quality).every(Boolean),JSON.stringify(quality));passed.push('eco hides added detail and high quality restores it');
 
+    await page.evaluate(()=>{ESTATE_TREES.buildAll();ESTATE_TREES.update(.05,0);}); // 樹は一本ずつ作られるので、先に作り終える
     const resources=[];
     for(let cycle=0;cycle<2;cycle++)for(const season of ['spring','summer','autumn','winter']){
       resources.push(await page.evaluate(season=>{applySeason(season);for(const time of ['dawn','day','dusk','night']){setTime(time);backlogDraw();}
