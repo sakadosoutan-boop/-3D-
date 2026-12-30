@@ -133,11 +133,13 @@ var RG_DEFENSE=(()=>{
     read.append(letterLabel,letter,help);columns.append(read,controls);
     const status=el('p','rgd-status'),track=el('progress','rgd-progress');track.max=DURATION;track.setAttribute('aria-label','実行の経過');
     const live=el('p','rgd-live');live.setAttribute('aria-live','polite');
-    const report=el('section','rgd-report');report.setAttribute('aria-live','polite');
+    const report=el('section','rgd-report');report.setAttribute('aria-live','polite');report.tabIndex=-1;
     const actions=el('nav','rgd-actions');actions.setAttribute('aria-label','防衛の進行');
     const run=el('button','rgd-primary','この計画で実行'),retry=el('button',null,'この巡を計画し直す'),next=el('button','rgd-primary','次の書状へ');
     for(const b of [run,retry,next]){b.type='button';actions.append(b);}
-    root.append(header,fiction,lead,columns,status,track,live,report,actions);host.append(root);
+    const content=el('div','rgd-content');
+    content.append(fiction,lead,columns,status,track,live,report);
+    root.append(header,content,actions);host.append(root);
     let disposed=false,notified=false,lastLive='',lastPayload='',lastPhase='',transferFrom='gate';
     const zoneNames={gate:'門',bridge:'橋',yard:'退避の庭'};
     function publish(force){const p=sim.payload(),key=JSON.stringify(p);if(force||key!==lastPayload){world.updateDefense(p);lastPayload=key;}}
@@ -145,39 +147,65 @@ var RG_DEFENSE=(()=>{
     function selectField(label,values,value,change){
       const field=el('label','rgd-field'),span=el('span',null,label),select=el('select');for(const [key,text]of values){const o=el('option',null,text);o.value=key;select.append(o);}select.value=value;select.onchange=()=>change(select.value);field.append(span,select);return field;
     }
+    function refreshControl(selector){
+      render();
+      controls.querySelector(selector)?.focus({preventScroll:true});
+    }
     function renderPlan(){
       const r=ROUNDS[s.round-1];letter.replaceChildren();r.clauses.forEach((text,i)=>{
-        const b=button(text,()=>{sim.plan({evidence:[i]});render();letter.querySelectorAll('.rgd-clause')[i]?.focus();});b.className='rgd-clause';b.setAttribute('aria-pressed',String(s.evidence.includes(i)));b.disabled=s.phase!=='plan';
+        const b=button(text,()=>{sim.plan({evidence:[i]});render();letter.querySelectorAll('.rgd-clause')[i]?.focus({preventScroll:true});});b.className='rgd-clause';b.setAttribute('aria-pressed',String(s.evidence.includes(i)));b.disabled=s.phase!=='plan';
         const end=r.letter.indexOf(text)+text.length,next=i+1<r.clauses.length?r.letter.indexOf(r.clauses[i+1],end):r.letter.length;
         letter.append(b,document.createTextNode(r.letter.slice(end,next)));
       });
-      controls.replaceChildren(el('h3',null,'六人を配置する'));
-      controls.append(el('p','rgd-small','門は開閉と敵への備え、橋は伝令と退路、庭は里人の誘導。移す元を選び、行き先へ一人ずつ送れます。'));
-      const transfer=selectField('移す元',Object.entries(zoneNames),transferFrom,v=>{transferFrom=v;render();});transfer.querySelector('select').disabled=s.phase!=='plan';controls.append(transfer);
-      const zones=el('div','rgd-units');for(const key of Object.keys(zoneNames)){
-        const row=el('div','rgd-unit'),count=el('strong',null,zoneNames[key]+' '+s.units[key]+'人');
-        const move=button('ここへ一人',()=>{const units={...s.units};if(units[transferFrom]<1||key===transferFrom)return;units[transferFrom]--;units[key]++;sim.plan({units});publish();render();});
-        move.disabled=s.phase!=='plan'||key===transferFrom||s.units[transferFrom]<1;move.setAttribute('aria-label',zoneNames[transferFrom]+'から'+zoneNames[key]+'へ一人移す');row.append(count,move);zones.append(row);
+      const canPlan=s.phase==='plan',allocation=el('div','rgd-allocation');
+      const balance=button('均等に配置',()=>{
+        sim.plan({units:{gate:2,bridge:2,yard:2}});publish();refreshControl('.rgd-balance');
+      });
+      balance.className='rgd-balance';balance.disabled=!canPlan;
+      allocation.append(el('h3',null,'六人を配置する'),balance);
+      controls.replaceChildren(allocation,el('p','rgd-small','門は開閉と守り、橋は伝令と退路、庭は里人の誘導。移す元を押してから、行き先の「ここへ一人」を押す。'));
+      const zones=el('div','rgd-units');for(const [key,name] of Object.entries(zoneNames)){
+        const zone=el('div','rgd-unit');
+        const source=button(name+' '+s.units[key]+'人',()=>{transferFrom=key;refreshControl(`.rgd-source[data-zone="${key}"]`);});
+        source.className='rgd-source';source.dataset.zone=key;
+        source.setAttribute('aria-pressed',String(key===transferFrom));source.setAttribute('aria-label','移す元：'+name+' '+s.units[key]+'人');
+        source.disabled=!canPlan;
+        const move=button('ここへ一人',()=>{
+          const units={...s.units};if(units[transferFrom]<1||key===transferFrom)return;
+          units[transferFrom]--;units[key]++;sim.plan({units});publish();
+          if(units[transferFrom]>0)refreshControl(`.rgd-move[data-zone="${key}"]`);
+          else refreshControl(`.rgd-source[data-zone="${transferFrom}"]`);
+        });
+        move.className='rgd-move';move.dataset.zone=key;
+        move.disabled=!canPlan||key===transferFrom||s.units[transferFrom]<1;
+        move.setAttribute('aria-label',zoneNames[transferFrom]+'から'+name+'へ一人移す');
+        zone.append(source,move);zones.append(zone);
       }controls.append(zones);
       controls.append(selectField('門を動かす担当',[['gate','門を守る者'],['messenger','帰ってくる使者'],['yard','庭で誘導する者']],s.gateActor,v=>{sim.plan({gateActor:v});render();}));
-      const orders=s.round===3?[['','開門する時を選ぶ'],['ready','内の二人の支度が整ったら開けて出す'],['now','支度を待たず今すぐ開ける'],['closed','閉じたままにする']]:[['messenger','使者が帰ったら開ける'],['now','今すぐ開ける'],['closed','閉じたままにする']];
-      controls.append(selectField('開門の取り決め',orders,s.gateOrder,v=>{sim.plan({gateOrder:v});render();}));
+      const orders=s.round===3?[['ready','内の二人の支度が整ったら開けて出す'],['now','支度を待たず今すぐ開ける'],['closed','閉じたままにする']]:[['messenger','使者が帰ったら開ける'],['now','今すぐ開ける'],['closed','閉じたままにする']];
+      const orderField=el('fieldset','rgd-orders'),orderButtons=el('div','rgd-order-buttons');
+      orderField.append(el('legend',null,'開門の取り決め'),orderButtons);
+      for(const [key,label] of orders){
+        const choice=button(label,()=>{sim.plan({gateOrder:key});refreshControl(`[data-order="${key}"]`);});
+        choice.className='rgd-order';choice.dataset.order=key;choice.disabled=!canPlan;
+        choice.setAttribute('aria-pressed',String(s.gateOrder===key));orderButtons.append(choice);
+      }
+      controls.append(orderField);
       controls.querySelectorAll('select').forEach(n=>n.disabled=s.phase!=='plan');
-      const chosen=s.evidence[0];read.setAttribute('aria-label','書状と段階的な支援');
+      read.setAttribute('aria-label','書状と段階的な支援');
       helpButton.disabled=s.phase!=='plan'||s.support>=3;helpButton.textContent=['語注を読む','部分ヒントを読む','訳を読む','訳まで表示中'][s.support];
       helpText.replaceChildren();for(let i=0;i<s.support;i++)helpText.append(el('p',null,[r.notes,r.hint,r.translation][i]));
-      const evidence=el('p','rgd-small',chosen==null?'根拠はまだ選んでいません。':'選んだ根拠：「'+r.clauses[chosen]+'」');letter.append(evidence);
     }
     function render(){
       const changed=lastPhase!==s.phase;lastPhase=s.phase;
       alternate.hidden=!(s.phase==='result'&&s.round===3&&s.gateOrder==='closed');
       if(disposed)return;const r=ROUNDS[s.round-1];root.dataset.phase=s.phase;heading.textContent=r.title;phase.textContent={plan:'計画中・時間停止',run:'実行中',result:'報告・時間停止',complete:'報告'}[s.phase]||'';
       lead.textContent=r.lead;renderPlan();
-      run.hidden=s.phase!=='plan';run.disabled=!s.evidence.length||!s.gateOrder;retry.hidden=s.phase!=='result';next.hidden=s.phase!=='result';next.disabled=!s.outcome?.ok;next.textContent=s.round===3?'六人のその後へ':'次の書状へ';
+      run.hidden=s.phase!=='plan';run.disabled=!s.evidence.length||!s.gateOrder;retry.hidden=s.phase!=='result';next.hidden=s.phase!=='result'||!s.outcome?.ok;next.textContent=s.round===3?'六人のその後へ':'次の書状へ';
       track.hidden=s.phase!=='run';report.hidden=s.phase!=='result';report.replaceChildren();
       if(s.outcome){report.append(el('h3',null,s.outcome.ok?'道がつながった':'書状と戦況を見直す'),el('p',null,s.outcome.summary));for(const text of s.outcome.notes)report.append(el('p','rgd-feedback',text));report.append(el('p','rgd-basis','本文の根拠：'+s.outcome.basis));}
       updateHUD();
-      if(changed)root.scrollTop=s.phase==='result'?root.scrollHeight:0;
+      if(changed){content.scrollTop=0;if(s.phase==='result')report.focus({preventScroll:true});}
     }
     function updateHUD(){
       track.value=s.elapsed;status.textContent='退避 '+s.evacuated+' / '+TOTAL+'人　門：'+(s.gateOpen?'開いている':'閉じている')+'　敵の接近 '+Math.round(s.threat*100)+'%　配置：門'+s.units.gate+'・橋'+s.units.bridge+'・庭'+s.units.yard;
@@ -191,13 +219,13 @@ var RG_DEFENSE=(()=>{
       root.hidden=true;
       onFinish({...sim.result(),gateOpened:false,reason:'四人は橋を渡った。庭の二人は、支度を終えても門を通れなかった。',retryFinal(){
         if(!sim.retry())return;
-        world.show('defense');world.focusCamera(camera,'defense');root.hidden=false;publish(true);render();root.scrollTop=0;
+        world.show('defense');world.focusCamera(camera,'defense');root.hidden=false;publish(true);render();letter.querySelector('button')?.focus();
       }});
     });
     actions.append(alternate);
     next.onclick=()=>{if(!sim.advance())return;if(s.phase==='complete'){root.hidden=true;publish();if(!notified){notified=true;onFinish?.(sim.result());}}else{publish();render();letter.querySelector('button')?.focus();}};
     return {state:s,start(){if(disposed)return;notified=false;lastPhase='';transferFrom='gate';sim.start();root.hidden=false;world.show('defense');world.focusCamera?.(camera,'defense');publish(true);render();letter.querySelector('button')?.focus();},
-      frame(dt){if(disposed||!s.active||s.paused||s.phase!=='run')return;sim.frame(dt);publish();if(s.phase!==lastPhase){lastPhase=s.phase;render();}else updateHUD();},
+      frame(dt){if(disposed||!s.active||s.paused||s.phase!=='run')return;sim.frame(dt);publish();if(s.phase!==lastPhase)render();else updateHUD();},
       pause(v){sim.pause(v);root.setAttribute('data-paused',String(!!v));},stop(){sim.stop();root.hidden=true;},dispose(){if(disposed)return;sim.stop();root.remove();disposed=true;}};
   }
   return {create,createSimulation,rounds:ROUNDS.map(copy),duration:DURATION};

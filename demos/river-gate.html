@@ -13,29 +13,62 @@
 .rgd-panel[data-phase=run] .rgd-header{display:none}
 @media(max-height:500px){.rgd-panel[data-phase=run] .rgd-live{display:none}#raceHUD{top:65px;width:180px}body:has(#raceHUD:not([hidden])) #objective{display:none}}
 @media(max-width:650px){#storyPanel:has([data-clue]){max-height:44dvh}#storyPanel:has([data-clue]) .options{display:flex;flex-wrap:wrap;gap:4px}#storyPanel:has([data-clue]) button{padding:5px 7px;font-size:12px}}
+/* Keep the road clear above the thumb controls. */
+body[data-phase^="ride"] #objective{display:none}
+#raceHUD{top:86px;pointer-events:none}
+#rideControls button{min-height:58px;font:600 14px sans-serif;padding:6px;box-shadow:0 2px 5px #0c242766}
+#rideControls [data-control=throttle]{background:#236252;border:2px solid #bfe0bb;font-size:17px}
+#rideControls [data-control=throttle][aria-pressed=true]{background:#943c27;border-color:#f0c490}
+#rideControls button[data-held=true]{background:#cc7134;box-shadow:inset 0 2px 6px #49200a77}
+#rideControls .steer button{min-width:clamp(56px,16vw,80px);min-height:68px;font-size:22px}
+#rideControls .gait{display:grid;grid-template-columns:repeat(2,clamp(72px,19vw,99px));gap:8px}
+#rideControls [data-control=throttle]{grid-column:2;grid-row:2}
+#rideControls [data-control=sprint]{grid-column:1;grid-row:2}
+#rideControls .steer{gap:4px}
+#keyHelp{pointer-events:none}
+@media(max-width:650px),(max-height:500px){
+ #raceHUD{top:64px;padding:6px 10px;width:min(355px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+ #raceHUD[hidden]{display:none}
+ #raceHUD .raceStats,#raceHint{grid-column:1/-1;margin:0}
+ #raceHUD label{margin:0}
+ #raceHUD .raceStats strong{font-size:15px}
+ #raceHint{font-size:11px}
+ #topbar button{min-height:44px;font-size:12px}
+ #rideControls{bottom:max(12px,env(safe-area-inset-bottom))}
+ #rideControls button{font-size:13px}
+ #rideControls .gait{grid-template-columns:repeat(2,clamp(68px,19vw,85px))}
+}
+@media(max-height:500px){#raceHUD{width:210px;top:60px}#rideControls button{min-height:48px}#rideControls .gait{gap:5px}}
+@media(max-width:350px){#rideControls .gait{gap:4px}#rideControls .steer button{min-width:52px}}
 
 /* Scoped UI for the independent river-gate demo. */
-.rgd-panel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(860px,calc(100% - 24px));max-height:calc(100% - 12px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:16px 18px;color:#f4ead5;background:rgba(22,29,29,.96);border:1px solid #beaa75;border-radius:12px;box-shadow:0 12px 50px #0008;pointer-events:auto;font-family:inherit;font-size:15px;line-height:1.65;scrollbar-gutter:stable}
+.rgd-panel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(860px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:12px 16px;color:#f4ead5;background:rgba(22,29,29,.96);border:1px solid #beaa75;border-radius:12px;box-shadow:0 12px 50px #0008;pointer-events:auto;font-family:inherit;font-size:15px;line-height:1.55}
+.rgd-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px;scroll-padding-block:6px}
 .rgd-panel[hidden],.rgd-panel [hidden]{display:none!important}
 .rgd-panel *{box-sizing:border-box}
-.rgd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rgd-header{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;flex-shrink:0;padding:0 4px 4px}
 .rgd-panel h2{font-size:19px;margin:0}.rgd-panel h3{font-size:15px;margin:4px 0 8px}.rgd-panel p{margin:8px 0}
 .rgd-phase{font-size:12px;color:#f5dc9d;border:1px solid #837955;border-radius:5px;padding:3px 7px}
 .rgd-fiction{font-size:12px;color:#d4c8ae}.rgd-lead{font-size:14px}
-.rgd-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:12px}.rgd-columns>*{min-width:0}
+.rgd-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:8px}.rgd-columns>*{min-width:0}
 .rgd-letter{padding:10px;background:#f3e7c9;color:#292c25;border-radius:6px;line-height:1.9}
 .rgd-panel button,.rgd-panel select{font:inherit;font-size:14px;color:#fff7e5;background:#394c49;border:1px solid #8b9c8e;border-radius:6px;padding:8px 11px;min-height:44px;max-width:100%;touch-action:manipulation}
 .rgd-panel button{cursor:pointer;white-space:normal}.rgd-panel button:disabled{cursor:default;opacity:.5}.rgd-panel button:focus-visible,.rgd-panel select:focus-visible{outline:3px solid #ffdc79;outline-offset:3px}
 .rgd-panel .rgd-clause{display:inline;color:#292c25;background:transparent;border:1px solid transparent;border-radius:3px;font-family:serif;font-size:17px;line-height:1.9;padding:2px 3px;min-height:44px;text-align:left}
 .rgd-panel .rgd-clause[aria-pressed=true]{background:#dfcb88;border-color:#70571f;box-shadow:inset 0 -2px #70571f}.rgd-panel .rgd-clause:disabled{opacity:1}
 .rgd-help{margin-top:8px}.rgd-help-text p{font-size:13px;padding:7px 9px;background:#ffffff0b;border-left:2px solid #a29b78;white-space:pre-wrap}
-.rgd-small{font-size:12px;line-height:1.65}.rgd-field{display:grid;gap:4px;margin:10px 0}.rgd-field>span{font-size:13px}.rgd-field select{width:100%}
-.rgd-units{display:grid;gap:6px}.rgd-unit{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #fff2;padding:3px 0}.rgd-unit strong{font-size:14px}.rgd-unit button{font-size:12px;padding:7px 10px}
+.rgd-small{font-size:12px;line-height:1.5}.rgd-field{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}.rgd-field>span{font-size:13px}.rgd-field select{width:100%}
+.rgd-allocation{display:flex;align-items:center;justify-content:space-between;gap:6px}.rgd-panel .rgd-balance{font-size:13px;padding:5px 9px}
+.rgd-units,.rgd-order-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rgd-unit{display:grid;gap:4px;min-width:0}
+.rgd-panel .rgd-unit button,.rgd-panel .rgd-order{font-size:13px;padding:5px;line-height:1.35}
+.rgd-panel .rgd-source[aria-pressed=true],.rgd-panel .rgd-order[aria-pressed=true]{color:#241c10;background:#efd58f;border-color:#f4e2b2;font-weight:700;box-shadow:inset 0 -2px #70571f}
+.rgd-orders{min-width:0;border:0;padding:0;margin:0 0 4px}.rgd-orders legend{font-size:13px;padding:0;margin-bottom:4px}
 .rgd-status{font-weight:600;font-size:14px;color:#f7dfa0;border-top:1px solid #ab9e6e;padding-top:10px}.rgd-progress{width:100%;height:12px;accent-color:#cbb36c}.rgd-live{font-size:13px;min-height:2em}
 .rgd-report{border-top:1px solid #a79566;margin-top:8px;padding-top:10px;white-space:pre-wrap}.rgd-feedback{color:#ffe2ad}.rgd-basis{padding:10px;background:#344441;font-size:14px}
-.rgd-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px;padding-bottom:2px}.rgd-panel .rgd-primary{background:#655027;border-color:#d5bd80;font-weight:700}
-.rgd-panel[data-phase=run] .rgd-columns,.rgd-panel[data-phase=run] .rgd-lead,.rgd-panel[data-phase=run] .rgd-fiction,.rgd-panel[data-phase=run] .rgd-actions{display:none}
-@media(max-width:600px){.rgd-panel{bottom:8px;width:calc(100% - 16px);padding:12px;max-height:calc(100% - 12px);font-size:14px}.rgd-columns{grid-template-columns:1fr;gap:12px}.rgd-header h2{font-size:17px}.rgd-actions{justify-content:stretch}.rgd-actions button{flex:1 1 145px}.rgd-panel .rgd-clause{font-size:17px}.rgd-field select{font-size:15px}}
+.rgd-actions{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap;flex-shrink:0;margin-top:6px;padding:6px 4px 0;border-top:1px solid #ab9e6e}.rgd-panel .rgd-primary{background:#655027;border-color:#d5bd80;font-weight:700}
+.rgd-panel[data-phase=run] .rgd-actions,.rgd-panel:not([data-phase=plan]) :is(.rgd-columns,.rgd-lead,.rgd-fiction),.rgd-panel:not([data-phase=run]) .rgd-live,.rgd-panel[data-phase=plan] .rgd-status{display:none}
+@media(max-width:600px){.rgd-panel{bottom:8px;width:calc(100% - 16px);padding:8px;max-height:calc(100% - 16px);font-size:14px}.rgd-columns{grid-template-columns:1fr;gap:8px}.rgd-header h2{font-size:17px}.rgd-actions{justify-content:stretch}.rgd-actions button{flex:1 1 120px;font-size:13px;padding:6px}.rgd-panel .rgd-clause{font-size:17px}.rgd-field select{font-size:15px}}
 @media(orientation:landscape) and (max-height:500px){.rgd-panel{bottom:6px;max-height:calc(100% - 12px);padding:10px 14px}.rgd-header h2{font-size:17px}.rgd-fiction{margin:3px 0}.rgd-columns{gap:14px}.rgd-panel .rgd-clause{font-size:16px}}
 </style>
 </head>
@@ -46,7 +79,7 @@
 <aside id="raceHUD" hidden><div class="raceStats"><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label>道のり <progress id="distance" max="1" value="0"></progress></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
 <main id="storyPanel" class="paper"></main>
 <section id="defenseHost" aria-label="館の防衛" hidden></section>
-<div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ曲がる">◀</button><button data-control="right" aria-label="右へ曲がる">▶</button></div><div class="gait"><button data-control="brake">減速</button><button data-control="jump">跳ぶ</button><button data-control="throttle">加速</button><button data-control="sprint">駆ける</button></div></div>
+<div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ寄る">◀</button><button data-control="right" aria-label="右へ寄る">▶</button></div><div class="gait"><button data-control="brake">ブレーキ</button><button data-control="jump">跳ぶ</button><button data-control="throttle" aria-pressed="false">走る</button><button data-control="sprint">ダッシュ</button></div></div>
 <div id="keyHelp" hidden>W / ↑ 加速　S / ↓ 減速　A・D / ←・→ 操舵　Space 跳ぶ　Shift 駆ける</div>
 <dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
 <dialog id="notebookDialog" class="paper"><div class="dialogTitle"><span class="eyebrow">物語の外で読む・原典ノート</span><button id="closeNotebookBtn" aria-label="原典ノートを閉じる">閉じる</button></div><div id="notebookBody"></div></dialog>
@@ -226,6 +259,8 @@ var RG_RACE=(function(){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const finite=(v,fallback)=>Number.isFinite(v)?v:fallback;
   const controls=()=>({throttle:0,brake:0,steer:0,jump:false,sprint:false});
+  const halfWidth=point=>finite(point.width,5.6)*.5;
+  const laneLimit=point=>halfWidth(point)+(point.width<4?-.55:.55);
 
   function create({world,camera,onFinish,onHUD}){
     if(!world||!world.horse||!world.rival||typeof world.sampleRoute!=="function"||!camera)
@@ -236,10 +271,10 @@ var RG_RACE=(function(){
     const state={active:false,finished:false,paused:false,distance:0,speed:0,stamina:1,time:0,
       collisions:0,direction:"outbound",rivalDistance:0,lateral:0,heading:0,jumpHeight:0,relaxed:false};
     let ctl=controls(),jumpRequested=false,jumpVelocity=0,hitObstacles=new Set(),rivalFinishTime=Infinity;
-    let hint="",hintUntil=0,finishedEmitted=false,disposed=false;
+    let hint="",hintUntil=0,finishedEmitted=false,disposed=false,lateralRate=0;
     const look=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),desiredLook=new THREE.Vector3();
     const routeScratch=()=>({position:new THREE.Vector3(),tangent:new THREE.Vector3(),normal:new THREE.Vector3(),width:0});
-    const oldRoute=routeScratch(),newRoute=routeScratch(),rivalRoute=routeScratch(),aheadRoute=routeScratch();
+    const oldRoute=routeScratch(),newRoute=routeScratch(),rivalRoute=routeScratch(),aheadRoute=routeScratch(),behindRoute=routeScratch();
 
     function sign(){return state.direction==="outbound"?1:-1;}
     function routeS(progress){return sign()>0?progress:length-progress;}
@@ -287,11 +322,15 @@ var RG_RACE=(function(){
       const yaw=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       setPose(rival,lane,yaw,dt,state.rivalDistance>=length?0:state.relaxed?6.6:8.0,jump,0,p);
     }
-    function cameraFollow(dt,immediate){
-      const headingX=Math.sin(state.heading),headingZ=Math.cos(state.heading);
+    function cameraFollow(point,dt,immediate){
       const portrait=camera.aspect<.85, trailing=portrait?8:6.4;
-      desiredCamera.set(horse.position.x-headingX*trailing,horse.position.y+(portrait?5.5:4.1),horse.position.z-headingZ*trailing);
-      desiredLook.set(horse.position.x+headingX*8,horse.position.y+1.45,horse.position.z+headingZ*8);
+      const behind=sample(state.distance-trailing,behindRoute),forward=forwardAt(behind),right=rightAt(point);
+      const lead=9+state.speed*.3,ahead=sample(state.distance+lead,aheadRoute);
+      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.32;
+      desiredCamera.set(behind.position.x-forward.x*overStart+right.x*side,
+        point.position.y+(portrait?5.5:4.1),behind.position.z-forward.z*overStart+right.z*side);
+      const overFinish=Math.max(0,state.distance+lead-length),endForward=forwardAt(ahead);
+      desiredLook.set(ahead.position.x+endForward.x*overFinish,ahead.position.y+1.45,ahead.position.z+endForward.z*overFinish);
       if(immediate){camera.position.copy(desiredCamera);look.copy(desiredLook);}
       else{const follow=1-Math.exp(-4.5*dt),aim=1-Math.exp(-6*dt);
         camera.position.lerp(desiredCamera,follow);
@@ -311,11 +350,7 @@ var RG_RACE=(function(){
         if(ahead>0&&ahead<nearest){nearest=ahead;next=obstacle;}
       }
       if(next&&nearest<15)return next.type==="log"?"丸太が近い。左右に避けるか跳ぼう":"岩が近い。道の空いた側へ操舵しよう";
-      const ahead=sample(Math.min(length,state.distance+16),aheadRoute),right=rightAt(point);
-      const bend=ahead.tangent.x*direction*right.x+ahead.tangent.z*direction*right.z;
-      if(bend>.10)return "右へ曲がる道。舵を合わせよう";
-      if(bend<-.10)return "左へ曲がる道。舵を合わせよう";
-      if(state.speed<.5)return "加速して出発。舵で道の中央を保とう";
+      if(state.speed<.5)return "加速して出発。左右で走る位置を変えよう";
       return ctl.sprint&&state.stamina>.15?"駆けている。馬の息にも気を配ろう":"道を見て速度と進路を調整しよう";
     }
     function hud(point){
@@ -353,11 +388,11 @@ var RG_RACE=(function(){
       state.active=true;state.finished=false;state.paused=false;state.distance=0;state.speed=0;state.stamina=1;
       state.time=0;state.collisions=0;state.direction=config.direction==="return"?"return":"outbound";
       state.rivalDistance=0;state.lateral=0;state.jumpHeight=0;state.relaxed=!!config.relaxed;
-      ctl=controls();jumpRequested=false;jumpVelocity=0;hitObstacles.clear();rivalFinishTime=Infinity;
+      ctl=controls();jumpRequested=false;jumpVelocity=0;lateralRate=0;hitObstacles.clear();rivalFinishTime=Infinity;
       finishedEmitted=false;hint="";hintUntil=0;
       const p=sample(0,oldRoute),f=forwardAt(p);state.heading=Math.atan2(f.x,f.z);
       horse.visible=true;rival.visible=true;horse.userData.breath=0;
-      setPose(horse,0,state.heading,0,0,0,0,p);updateRival(0);cameraFollow(0,true);hud(p);
+      setPose(horse,0,state.heading,0,0,0,0,p);updateRival(0);cameraFollow(p,0,true);hud(p);
       return true;
     }
     function input(next){
@@ -386,34 +421,39 @@ var RG_RACE=(function(){
       state.stamina=clamp(state.stamina+(sprinting?-.105:state.relaxed?.060:.044)*dt,0,1);
       const cap=sprinting?14.5:10.8;
       state.speed=clamp(state.speed+(ctl.throttle*(sprinting?5.2:4.0)-ctl.brake*9.0-1.1-state.speed*.08)*dt,0,cap);
-      state.heading-=ctl.steer*(.50+.75*clamp(state.speed/10,0,1))*dt;
-      const oldProgress=state.distance,oldLateral=state.lateral,point=sample(oldProgress,oldRoute),f=forwardAt(point),r=rightAt(point);
-      // Keep the road ahead even after a long press or a sharp bend at the bridge.
-      const roadYaw=Math.atan2(f.x,f.z),delta=state.heading-roadYaw;
-      let offset=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.68,.68);
-      if(!ctl.steer&&(state.relaxed||Math.abs(state.lateral)>point.width*.35)){
-        offset+=(-state.lateral*.13-offset)*(1-Math.exp(-dt*3));
+      const oldProgress=state.distance,oldLateral=state.lateral;
+      state.distance=Math.min(length,state.distance+state.speed*dt);
+      const newPoint=sample(state.distance,newRoute),half=halfWidth(newPoint),limit=laneLimit(newPoint);
+      // Begin easing inward before the road narrows to the bridge deck.
+      let targetLimit=limit;
+      for(let ahead=2;ahead<=6;ahead+=2){
+        sample(state.distance+ahead,aheadRoute);
+        targetLimit=Math.min(targetLimit,laneLimit(aheadRoute)+ahead*.30);
       }
-      state.heading=roadYaw+offset;
-      const headingX=Math.sin(state.heading),headingZ=Math.cos(state.heading);
-      const along=Math.max(0,headingX*f.x+headingZ*f.z),across=headingX*r.x+headingZ*r.z;
-      state.distance=Math.min(length,state.distance+state.speed*along*dt);
-      state.lateral+=state.speed*across*dt;
-      const newPoint=sample(state.distance,newRoute),half=finite(newPoint.width,5)*.5;
-      state.lateral=clamp(state.lateral,-half-.55,half+.55);
+      const targetLane=clamp(oldLateral+ctl.steer*1.25,-targetLimit,targetLimit);
+      const grip=clamp(state.speed/4,0,1);
+      const targetRate=(targetLane-oldLateral)*2.8*grip;
+      lateralRate+=(targetRate-lateralRate)*(1-Math.exp(-dt*12));
+      const lateral=oldLateral+lateralRate*grip*dt;
+      state.lateral=clamp(lateral,-limit,limit);
+      if(state.lateral!==lateral)lateralRate=0;
+      const along=state.distance-oldProgress,across=state.lateral-oldLateral;
+      const slope=along>0?clamp(across/along,-.48,.48):0;
+      const f=forwardAt(newPoint),r=rightAt(newPoint);
+      state.heading=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       const excess=Math.max(0,Math.abs(state.lateral)-half*.72);
       if(excess>0)state.speed=Math.min(state.speed,Math.max(2.4,8.1-excess*4.4));
       collide(oldProgress,state.distance,oldLateral,state.lateral);
       horse.userData.breath=1-state.stamina;
       setPose(horse,state.lateral,state.heading,dt,state.speed,state.jumpHeight,
-        clamp(ctl.steer*.13+across*.06,-.20,.20),newPoint);
-      updateRival(dt);cameraFollow(dt,false);hud(newPoint);
+        slope*.32,newPoint);
+      updateRival(dt);cameraFollow(newPoint,dt,false);hud(newPoint);
       if(state.distance>=length)finish();
     }
     function pause(on){
       if(!state.active)return;
       state.paused=!!on;
-      if(on){ctl=controls();jumpRequested=false;}
+      if(on){ctl=controls();jumpRequested=false;lateralRate=0;}
     }
     function stop(){
       state.active=false;state.paused=false;ctl=controls();jumpRequested=false;
@@ -562,11 +602,13 @@ var RG_DEFENSE=(()=>{
     read.append(letterLabel,letter,help);columns.append(read,controls);
     const status=el('p','rgd-status'),track=el('progress','rgd-progress');track.max=DURATION;track.setAttribute('aria-label','実行の経過');
     const live=el('p','rgd-live');live.setAttribute('aria-live','polite');
-    const report=el('section','rgd-report');report.setAttribute('aria-live','polite');
+    const report=el('section','rgd-report');report.setAttribute('aria-live','polite');report.tabIndex=-1;
     const actions=el('nav','rgd-actions');actions.setAttribute('aria-label','防衛の進行');
     const run=el('button','rgd-primary','この計画で実行'),retry=el('button',null,'この巡を計画し直す'),next=el('button','rgd-primary','次の書状へ');
     for(const b of [run,retry,next]){b.type='button';actions.append(b);}
-    root.append(header,fiction,lead,columns,status,track,live,report,actions);host.append(root);
+    const content=el('div','rgd-content');
+    content.append(fiction,lead,columns,status,track,live,report);
+    root.append(header,content,actions);host.append(root);
     let disposed=false,notified=false,lastLive='',lastPayload='',lastPhase='',transferFrom='gate';
     const zoneNames={gate:'門',bridge:'橋',yard:'退避の庭'};
     function publish(force){const p=sim.payload(),key=JSON.stringify(p);if(force||key!==lastPayload){world.updateDefense(p);lastPayload=key;}}
@@ -574,28 +616,54 @@ var RG_DEFENSE=(()=>{
     function selectField(label,values,value,change){
       const field=el('label','rgd-field'),span=el('span',null,label),select=el('select');for(const [key,text]of values){const o=el('option',null,text);o.value=key;select.append(o);}select.value=value;select.onchange=()=>change(select.value);field.append(span,select);return field;
     }
+    function refreshControl(attribute,value){
+      render();
+      controls.querySelector(`[${attribute}="${value}"]`)?.focus({preventScroll:true});
+    }
     function renderPlan(){
       const r=ROUNDS[s.round-1];letter.replaceChildren();r.clauses.forEach((text,i)=>{
         const b=button(text,()=>{sim.plan({evidence:[i]});render();letter.querySelectorAll('.rgd-clause')[i]?.focus();});b.className='rgd-clause';b.setAttribute('aria-pressed',String(s.evidence.includes(i)));b.disabled=s.phase!=='plan';
         const end=r.letter.indexOf(text)+text.length,next=i+1<r.clauses.length?r.letter.indexOf(r.clauses[i+1],end):r.letter.length;
         letter.append(b,document.createTextNode(r.letter.slice(end,next)));
       });
-      controls.replaceChildren(el('h3',null,'六人を配置する'));
-      controls.append(el('p','rgd-small','門は開閉と敵への備え、橋は伝令と退路、庭は里人の誘導。移す元を選び、行き先へ一人ずつ送れます。'));
-      const transfer=selectField('移す元',Object.entries(zoneNames),transferFrom,v=>{transferFrom=v;render();});transfer.querySelector('select').disabled=s.phase!=='plan';controls.append(transfer);
-      const zones=el('div','rgd-units');for(const key of Object.keys(zoneNames)){
-        const row=el('div','rgd-unit'),count=el('strong',null,zoneNames[key]+' '+s.units[key]+'人');
-        const move=button('ここへ一人',()=>{const units={...s.units};if(units[transferFrom]<1||key===transferFrom)return;units[transferFrom]--;units[key]++;sim.plan({units});publish();render();});
-        move.disabled=s.phase!=='plan'||key===transferFrom||s.units[transferFrom]<1;move.setAttribute('aria-label',zoneNames[transferFrom]+'から'+zoneNames[key]+'へ一人移す');row.append(count,move);zones.append(row);
+      const canPlan=s.phase==='plan',allocation=el('div','rgd-allocation');
+      const balance=button('均等に配置',()=>{
+        sim.plan({units:{gate:2,bridge:2,yard:2}});publish();refreshControl('data-balance','true');
+      });
+      balance.className='rgd-balance';balance.dataset.balance='true';balance.disabled=!canPlan;
+      allocation.append(el('h3',null,'六人を配置する'),balance);
+      controls.replaceChildren(allocation,el('p','rgd-small','門は開閉と守り、橋は伝令と退路、庭は里人の誘導。移す元を押してから、行き先の「ここへ一人」を押す。'));
+      const zones=el('div','rgd-units');for(const [key,name] of Object.entries(zoneNames)){
+        const zone=el('div','rgd-unit');
+        const source=button(name+' '+s.units[key]+'人',()=>{transferFrom=key;refreshControl('data-source',key);});
+        source.className='rgd-source';source.dataset.zone=key;source.dataset.source=key;
+        source.setAttribute('aria-pressed',String(key===transferFrom));source.setAttribute('aria-label','移す元：'+name+' '+s.units[key]+'人');
+        source.disabled=!canPlan;
+        const move=button('ここへ一人',()=>{
+          const units={...s.units};if(units[transferFrom]<1||key===transferFrom)return;
+          units[transferFrom]--;units[key]++;sim.plan({units});publish();
+          if(units[transferFrom]>0)refreshControl('data-move',key);
+          else refreshControl('data-source',transferFrom);
+        });
+        move.className='rgd-move';move.dataset.zone=key;move.dataset.move=key;
+        move.disabled=!canPlan||key===transferFrom||s.units[transferFrom]<1;
+        move.setAttribute('aria-label',zoneNames[transferFrom]+'から'+name+'へ一人移す');
+        zone.append(source,move);zones.append(zone);
       }controls.append(zones);
       controls.append(selectField('門を動かす担当',[['gate','門を守る者'],['messenger','帰ってくる使者'],['yard','庭で誘導する者']],s.gateActor,v=>{sim.plan({gateActor:v});render();}));
-      const orders=s.round===3?[['','開門する時を選ぶ'],['ready','内の二人の支度が整ったら開けて出す'],['now','支度を待たず今すぐ開ける'],['closed','閉じたままにする']]:[['messenger','使者が帰ったら開ける'],['now','今すぐ開ける'],['closed','閉じたままにする']];
-      controls.append(selectField('開門の取り決め',orders,s.gateOrder,v=>{sim.plan({gateOrder:v});render();}));
+      const orders=s.round===3?[['ready','内の二人の支度が整ったら開けて出す'],['now','支度を待たず今すぐ開ける'],['closed','閉じたままにする']]:[['messenger','使者が帰ったら開ける'],['now','今すぐ開ける'],['closed','閉じたままにする']];
+      const orderField=el('fieldset','rgd-orders'),orderButtons=el('div','rgd-order-buttons');
+      orderField.append(el('legend',null,'開門の取り決め'),orderButtons);
+      for(const [key,label] of orders){
+        const choice=button(label,()=>{sim.plan({gateOrder:key});refreshControl('data-order',key);});
+        choice.className='rgd-order';choice.dataset.order=key;choice.disabled=!canPlan;
+        choice.setAttribute('aria-pressed',String(s.gateOrder===key));orderButtons.append(choice);
+      }
+      controls.append(orderField);
       controls.querySelectorAll('select').forEach(n=>n.disabled=s.phase!=='plan');
-      const chosen=s.evidence[0];read.setAttribute('aria-label','書状と段階的な支援');
+      read.setAttribute('aria-label','書状と段階的な支援');
       helpButton.disabled=s.phase!=='plan'||s.support>=3;helpButton.textContent=['語注を読む','部分ヒントを読む','訳を読む','訳まで表示中'][s.support];
       helpText.replaceChildren();for(let i=0;i<s.support;i++)helpText.append(el('p',null,[r.notes,r.hint,r.translation][i]));
-      const evidence=el('p','rgd-small',chosen==null?'根拠はまだ選んでいません。':'選んだ根拠：「'+r.clauses[chosen]+'」');letter.append(evidence);
     }
     function render(){
       const changed=lastPhase!==s.phase;lastPhase=s.phase;
@@ -606,7 +674,7 @@ var RG_DEFENSE=(()=>{
       track.hidden=s.phase!=='run';report.hidden=s.phase!=='result';report.replaceChildren();
       if(s.outcome){report.append(el('h3',null,s.outcome.ok?'道がつながった':'書状と戦況を見直す'),el('p',null,s.outcome.summary));for(const text of s.outcome.notes)report.append(el('p','rgd-feedback',text));report.append(el('p','rgd-basis','本文の根拠：'+s.outcome.basis));}
       updateHUD();
-      if(changed)root.scrollTop=s.phase==='result'?root.scrollHeight:0;
+      if(changed){content.scrollTop=0;if(s.phase==='result')report.focus({preventScroll:true});}
     }
     function updateHUD(){
       track.value=s.elapsed;status.textContent='退避 '+s.evacuated+' / '+TOTAL+'人　門：'+(s.gateOpen?'開いている':'閉じている')+'　敵の接近 '+Math.round(s.threat*100)+'%　配置：門'+s.units.gate+'・橋'+s.units.bridge+'・庭'+s.units.yard;
@@ -620,13 +688,13 @@ var RG_DEFENSE=(()=>{
       root.hidden=true;
       onFinish({...sim.result(),gateOpened:false,reason:'四人は橋を渡った。庭の二人は、支度を終えても門を通れなかった。',retryFinal(){
         if(!sim.retry())return;
-        world.show('defense');world.focusCamera(camera,'defense');root.hidden=false;publish(true);render();root.scrollTop=0;
+        world.show('defense');world.focusCamera(camera,'defense');root.hidden=false;publish(true);render();letter.querySelector('button')?.focus();
       }});
     });
     actions.append(alternate);
     next.onclick=()=>{if(!sim.advance())return;if(s.phase==='complete'){root.hidden=true;publish();if(!notified){notified=true;onFinish?.(sim.result());}}else{publish();render();letter.querySelector('button')?.focus();}};
     return {state:s,start(){if(disposed)return;notified=false;lastPhase='';transferFrom='gate';sim.start();root.hidden=false;world.show('defense');world.focusCamera?.(camera,'defense');publish(true);render();letter.querySelector('button')?.focus();},
-      frame(dt){if(disposed||!s.active||s.paused||s.phase!=='run')return;sim.frame(dt);publish();if(s.phase!==lastPhase){lastPhase=s.phase;render();}else updateHUD();},
+      frame(dt){if(disposed||!s.active||s.paused||s.phase!=='run')return;sim.frame(dt);publish();if(s.phase!==lastPhase)render();else updateHUD();},
       pause(v){sim.pause(v);root.setAttribute('data-paused',String(!!v));},stop(){sim.stop();root.hidden=true;},dispose(){if(disposed)return;sim.stop();root.remove();disposed=true;}};
   }
   return {create,createSimulation,rounds:ROUNDS.map(copy),duration:DURATION};
@@ -649,15 +717,23 @@ var RG_DEMO=(function(){
   function clearPanel(){panel.replaceChildren();panel.scrollTop=0;panel.hidden=false;}
   function objective(text){$("objective").textContent=text;}
   function riding(){return state.phase==="ride-out"||state.phase==="ride-back";}
-  function resetInput(){keys.clear();pointers.clear();Object.assign(controls,{throttle:0,brake:0,steer:0,jump:false,sprint:false});document.querySelectorAll("[data-control]").forEach(b=>b.dataset.held="false");if(race)race.input(controls);}
+  let cruise=false, stopping=false, drag=null;
+  const runButton=rideControls.querySelector('[data-control="throttle"]');
+  function setCruise(on){
+    stopping=cruise&&!on;cruise=on;
+    runButton.setAttribute("aria-pressed",String(on));
+    runButton.textContent=on?"止まる":"走る";
+  }
+  function resetInput(){drag=null;setCruise(false);stopping=false;keys.clear();pointers.clear();Object.assign(controls,{throttle:0,brake:0,steer:0,jump:false,sprint:false});document.querySelectorAll("[data-control]").forEach(b=>b.dataset.held="false");if(race)race.input(controls);}
   function syncInput(){
     const touch=new Set(pointers.values()),has=(name,...codes)=>touch.has(name)||codes.some(k=>keys.has(k));
-    Object.assign(controls,{throttle:has("throttle","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight")?1:0,brake:has("brake","KeyS","ArrowDown")?1:0,
-      steer:(has("right","KeyD","ArrowRight")?1:0)-(has("left","KeyA","ArrowLeft")?1:0),jump:has("jump","Space"),sprint:has("sprint","ShiftLeft","ShiftRight")});
+    if(has("keyboard","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight"))stopping=false;
+    Object.assign(controls,{throttle:cruise||has("keyboard","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight")?1:0,brake:stopping||has("brake","KeyS","ArrowDown")?1:0,
+      steer:drag?drag.value:(has("right","KeyD","ArrowRight")?1:0)-(has("left","KeyA","ArrowLeft")?1:0),jump:has("jump","Space"),sprint:has("sprint","ShiftLeft","ShiftRight")});
     document.querySelectorAll("[data-control]").forEach(b=>{b.dataset.held=String(has(b.dataset.control));});
     if(!state.paused&&riding())race.input(controls);
   }
-  function phase(name,text){resetInput();state.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
+  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
   function setPaused(on){state.paused=!!on;resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
   function showDialogue(lines,done){
     dialogueIndex=0;dialogueEnd=done;
@@ -728,13 +804,13 @@ var RG_DEMO=(function(){
     });
   }
   function formatTime(seconds){const s=Math.floor(seconds);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-  function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.hint;}
+  function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.speed<.5&&!cruise?"「走る」で出発。カーブは自動、左右で回避":data.hint;}
   function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
   function step(dt){
     if(disposed)return;dt=Math.min(.08,Math.max(0,dt));
     const era=world.root.userData.era;
     if(era!==eraSeen){eraSeen=era;const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;}
-    if(!state.paused){time+=dt;if(riding())race.frame(dt,time);if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
+    if(!state.paused){time+=dt;if(riding()&&(race.state.time>0||controls.throttle))race.frame(dt,time);if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
   }
   function loop(now){if(disposed)return;step(last?Math.min((now-last)/1000,.05):0);last=now;raf=requestAnimationFrame(loop);}
   function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
@@ -756,11 +832,33 @@ var RG_DEMO=(function(){
     $("notebookBtn").addEventListener("click",()=>openNotebook(false));$("closeNotebookBtn").addEventListener("click",closeNotebook);
     $("pauseDialog").addEventListener("cancel",e=>{e.preventDefault();closePause();});$("notebookDialog").addEventListener("cancel",e=>{e.preventDefault();if(!requiredNotebook)closeNotebook();});
     document.querySelectorAll("[data-control]").forEach(b=>{
-      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
+      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();if(b===runButton)setCruise(!cruise);
+        if(b.dataset.control==="brake")setCruise(false);
+        pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
+      b.addEventListener("pointermove",e=>{
+        if(!pointers.has(e.pointerId)||!b.closest(".steer"))return;
+        const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest(".steer button");
+        pointers.set(e.pointerId,dest?.dataset.control||"");syncInput();
+      });
       const release=e=>{if(pointers.delete(e.pointerId))syncInput();};["pointerup","pointercancel","lostpointercapture"].forEach(type=>b.addEventListener(type,release));
     });
+    runButton.addEventListener("click",e=>{if(e.detail===0&&riding()&&!state.paused){setCruise(!cruise);syncInput();}});
+    const road=renderer.domElement;
+    road.addEventListener("pointerdown",e=>{
+      if(!riding()||state.paused||drag)return;
+      drag={id:e.pointerId,x:e.clientX,value:0};road.setPointerCapture(e.pointerId);
+    });
+    road.addEventListener("pointermove",e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x;
+      drag.value=Math.sign(dx)*Math.min(1,Math.max(0,Math.abs(dx)-5)/44);
+      drag.x=e.clientX-Math.max(-49,Math.min(49,dx));syncInput();
+    });
+    for(const type of ["lostpointercapture","pointerup","pointercancel"])road.addEventListener(type,e=>{
+      if(drag?.id===e.pointerId){drag=null;syncInput();}
+    });
     const gameKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft","ShiftRight"]);
-    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();keys.add(e.code);syncInput();});
+    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
     addEventListener("keyup",e=>{if(gameKeys.has(e.code)){keys.delete(e.code);syncInput();}});
     addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"))pauseMenu();});
     addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();start();raf=requestAnimationFrame(loop);

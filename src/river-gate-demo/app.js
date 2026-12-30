@@ -12,15 +12,23 @@ var RG_DEMO=(function(){
   function clearPanel(){panel.replaceChildren();panel.scrollTop=0;panel.hidden=false;}
   function objective(text){$("objective").textContent=text;}
   function riding(){return state.phase==="ride-out"||state.phase==="ride-back";}
-  function resetInput(){keys.clear();pointers.clear();Object.assign(controls,{throttle:0,brake:0,steer:0,jump:false,sprint:false});document.querySelectorAll("[data-control]").forEach(b=>b.dataset.held="false");if(race)race.input(controls);}
+  let cruise=false, stopping=false, drag=null;
+  const runButton=rideControls.querySelector('[data-control="throttle"]');
+  function setCruise(on){
+    stopping=cruise&&!on;cruise=on;
+    runButton.setAttribute("aria-pressed",String(on));
+    runButton.textContent=on?"止まる":"走る";
+  }
+  function resetInput(){drag=null;setCruise(false);stopping=false;keys.clear();pointers.clear();Object.assign(controls,{throttle:0,brake:0,steer:0,jump:false,sprint:false});document.querySelectorAll("[data-control]").forEach(b=>b.dataset.held="false");if(race)race.input(controls);}
   function syncInput(){
     const touch=new Set(pointers.values()),has=(name,...codes)=>touch.has(name)||codes.some(k=>keys.has(k));
-    Object.assign(controls,{throttle:has("throttle","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight")?1:0,brake:has("brake","KeyS","ArrowDown")?1:0,
-      steer:(has("right","KeyD","ArrowRight")?1:0)-(has("left","KeyA","ArrowLeft")?1:0),jump:has("jump","Space"),sprint:has("sprint","ShiftLeft","ShiftRight")});
+    if(has("keyboard","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight"))stopping=false;
+    Object.assign(controls,{throttle:cruise||has("keyboard","KeyW","ArrowUp")||has("sprint","ShiftLeft","ShiftRight")?1:0,brake:stopping||has("brake","KeyS","ArrowDown")?1:0,
+      steer:drag?drag.value:(has("right","KeyD","ArrowRight")?1:0)-(has("left","KeyA","ArrowLeft")?1:0),jump:has("jump","Space"),sprint:has("sprint","ShiftLeft","ShiftRight")});
     document.querySelectorAll("[data-control]").forEach(b=>{b.dataset.held=String(has(b.dataset.control));});
     if(!state.paused&&riding())race.input(controls);
   }
-  function phase(name,text){resetInput();state.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
+  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
   function setPaused(on){state.paused=!!on;resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
   function showDialogue(lines,done){
     dialogueIndex=0;dialogueEnd=done;
@@ -91,13 +99,13 @@ var RG_DEMO=(function(){
     });
   }
   function formatTime(seconds){const s=Math.floor(seconds);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-  function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.hint;}
+  function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.speed<.5&&!cruise?"「走る」で出発。カーブは自動、左右で回避":data.hint;}
   function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
   function step(dt){
     if(disposed)return;dt=Math.min(.08,Math.max(0,dt));
     const era=world.root.userData.era;
     if(era!==eraSeen){eraSeen=era;const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;}
-    if(!state.paused){time+=dt;if(riding())race.frame(dt,time);if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
+    if(!state.paused){time+=dt;if(riding()&&(race.state.time>0||controls.throttle))race.frame(dt,time);if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
   }
   function loop(now){if(disposed)return;step(last?Math.min((now-last)/1000,.05):0);last=now;raf=requestAnimationFrame(loop);}
   function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
@@ -119,11 +127,33 @@ var RG_DEMO=(function(){
     $("notebookBtn").addEventListener("click",()=>openNotebook(false));$("closeNotebookBtn").addEventListener("click",closeNotebook);
     $("pauseDialog").addEventListener("cancel",e=>{e.preventDefault();closePause();});$("notebookDialog").addEventListener("cancel",e=>{e.preventDefault();if(!requiredNotebook)closeNotebook();});
     document.querySelectorAll("[data-control]").forEach(b=>{
-      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
+      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();if(b===runButton)setCruise(!cruise);
+        if(b.dataset.control==="brake")setCruise(false);
+        pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
+      b.addEventListener("pointermove",e=>{
+        if(!pointers.has(e.pointerId)||!b.closest(".steer"))return;
+        const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest(".steer button");
+        pointers.set(e.pointerId,dest?.dataset.control||"");syncInput();
+      });
       const release=e=>{if(pointers.delete(e.pointerId))syncInput();};["pointerup","pointercancel","lostpointercapture"].forEach(type=>b.addEventListener(type,release));
     });
+    runButton.addEventListener("click",e=>{if(e.detail===0&&riding()&&!state.paused){setCruise(!cruise);syncInput();}});
+    const road=renderer.domElement;
+    road.addEventListener("pointerdown",e=>{
+      if(!riding()||state.paused||drag)return;
+      drag={id:e.pointerId,x:e.clientX,value:0};road.setPointerCapture(e.pointerId);
+    });
+    road.addEventListener("pointermove",e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x;
+      drag.value=Math.sign(dx)*Math.min(1,Math.max(0,Math.abs(dx)-5)/44);
+      drag.x=e.clientX-Math.max(-49,Math.min(49,dx));syncInput();
+    });
+    for(const type of ["lostpointercapture","pointerup","pointercancel"])road.addEventListener(type,e=>{
+      if(drag?.id===e.pointerId){drag=null;syncInput();}
+    });
     const gameKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft","ShiftRight"]);
-    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();keys.add(e.code);syncInput();});
+    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
     addEventListener("keyup",e=>{if(gameKeys.has(e.code)){keys.delete(e.code);syncInput();}});
     addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"))pauseMenu();});
     addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();start();raf=requestAnimationFrame(loop);

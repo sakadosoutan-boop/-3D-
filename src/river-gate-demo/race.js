@@ -4,6 +4,8 @@ var RG_RACE=(function(){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const finite=(v,fallback)=>Number.isFinite(v)?v:fallback;
   const controls=()=>({throttle:0,brake:0,steer:0,jump:false,sprint:false});
+  const halfWidth=point=>finite(point.width,5.6)*.5;
+  const laneLimit=point=>halfWidth(point)+(point.width<4?-.55:.55);
 
   function create({world,camera,onFinish,onHUD}){
     if(!world||!world.horse||!world.rival||typeof world.sampleRoute!=="function"||!camera)
@@ -14,10 +16,10 @@ var RG_RACE=(function(){
     const state={active:false,finished:false,paused:false,distance:0,speed:0,stamina:1,time:0,
       collisions:0,direction:"outbound",rivalDistance:0,lateral:0,heading:0,jumpHeight:0,relaxed:false};
     let ctl=controls(),jumpRequested=false,jumpVelocity=0,hitObstacles=new Set(),rivalFinishTime=Infinity;
-    let hint="",hintUntil=0,finishedEmitted=false,disposed=false;
+    let hint="",hintUntil=0,finishedEmitted=false,disposed=false,lateralRate=0;
     const look=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),desiredLook=new THREE.Vector3();
     const routeScratch=()=>({position:new THREE.Vector3(),tangent:new THREE.Vector3(),normal:new THREE.Vector3(),width:0});
-    const oldRoute=routeScratch(),newRoute=routeScratch(),rivalRoute=routeScratch(),aheadRoute=routeScratch();
+    const oldRoute=routeScratch(),newRoute=routeScratch(),rivalRoute=routeScratch(),aheadRoute=routeScratch(),behindRoute=routeScratch();
 
     function sign(){return state.direction==="outbound"?1:-1;}
     function routeS(progress){return sign()>0?progress:length-progress;}
@@ -65,11 +67,15 @@ var RG_RACE=(function(){
       const yaw=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       setPose(rival,lane,yaw,dt,state.rivalDistance>=length?0:state.relaxed?6.6:8.0,jump,0,p);
     }
-    function cameraFollow(dt,immediate){
-      const headingX=Math.sin(state.heading),headingZ=Math.cos(state.heading);
+    function cameraFollow(point,dt,immediate){
       const portrait=camera.aspect<.85, trailing=portrait?8:6.4;
-      desiredCamera.set(horse.position.x-headingX*trailing,horse.position.y+(portrait?5.5:4.1),horse.position.z-headingZ*trailing);
-      desiredLook.set(horse.position.x+headingX*8,horse.position.y+1.45,horse.position.z+headingZ*8);
+      const behind=sample(state.distance-trailing,behindRoute),forward=forwardAt(behind),right=rightAt(point);
+      const lead=9+state.speed*.3,ahead=sample(state.distance+lead,aheadRoute);
+      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.32;
+      desiredCamera.set(behind.position.x-forward.x*overStart+right.x*side,
+        point.position.y+(portrait?5.5:4.1),behind.position.z-forward.z*overStart+right.z*side);
+      const overFinish=Math.max(0,state.distance+lead-length),endForward=forwardAt(ahead);
+      desiredLook.set(ahead.position.x+endForward.x*overFinish,ahead.position.y+1.45,ahead.position.z+endForward.z*overFinish);
       if(immediate){camera.position.copy(desiredCamera);look.copy(desiredLook);}
       else{const follow=1-Math.exp(-4.5*dt),aim=1-Math.exp(-6*dt);
         camera.position.lerp(desiredCamera,follow);
@@ -89,11 +95,7 @@ var RG_RACE=(function(){
         if(ahead>0&&ahead<nearest){nearest=ahead;next=obstacle;}
       }
       if(next&&nearest<15)return next.type==="log"?"丸太が近い。左右に避けるか跳ぼう":"岩が近い。道の空いた側へ操舵しよう";
-      const ahead=sample(Math.min(length,state.distance+16),aheadRoute),right=rightAt(point);
-      const bend=ahead.tangent.x*direction*right.x+ahead.tangent.z*direction*right.z;
-      if(bend>.10)return "右へ曲がる道。舵を合わせよう";
-      if(bend<-.10)return "左へ曲がる道。舵を合わせよう";
-      if(state.speed<.5)return "加速して出発。舵で道の中央を保とう";
+      if(state.speed<.5)return "加速して出発。左右で走る位置を変えよう";
       return ctl.sprint&&state.stamina>.15?"駆けている。馬の息にも気を配ろう":"道を見て速度と進路を調整しよう";
     }
     function hud(point){
@@ -131,11 +133,11 @@ var RG_RACE=(function(){
       state.active=true;state.finished=false;state.paused=false;state.distance=0;state.speed=0;state.stamina=1;
       state.time=0;state.collisions=0;state.direction=config.direction==="return"?"return":"outbound";
       state.rivalDistance=0;state.lateral=0;state.jumpHeight=0;state.relaxed=!!config.relaxed;
-      ctl=controls();jumpRequested=false;jumpVelocity=0;hitObstacles.clear();rivalFinishTime=Infinity;
+      ctl=controls();jumpRequested=false;jumpVelocity=0;lateralRate=0;hitObstacles.clear();rivalFinishTime=Infinity;
       finishedEmitted=false;hint="";hintUntil=0;
       const p=sample(0,oldRoute),f=forwardAt(p);state.heading=Math.atan2(f.x,f.z);
       horse.visible=true;rival.visible=true;horse.userData.breath=0;
-      setPose(horse,0,state.heading,0,0,0,0,p);updateRival(0);cameraFollow(0,true);hud(p);
+      setPose(horse,0,state.heading,0,0,0,0,p);updateRival(0);cameraFollow(p,0,true);hud(p);
       return true;
     }
     function input(next){
@@ -164,34 +166,39 @@ var RG_RACE=(function(){
       state.stamina=clamp(state.stamina+(sprinting?-.105:state.relaxed?.060:.044)*dt,0,1);
       const cap=sprinting?14.5:10.8;
       state.speed=clamp(state.speed+(ctl.throttle*(sprinting?5.2:4.0)-ctl.brake*9.0-1.1-state.speed*.08)*dt,0,cap);
-      state.heading-=ctl.steer*(.50+.75*clamp(state.speed/10,0,1))*dt;
-      const oldProgress=state.distance,oldLateral=state.lateral,point=sample(oldProgress,oldRoute),f=forwardAt(point),r=rightAt(point);
-      // Keep the road ahead even after a long press or a sharp bend at the bridge.
-      const roadYaw=Math.atan2(f.x,f.z),delta=state.heading-roadYaw;
-      let offset=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.68,.68);
-      if(!ctl.steer&&(state.relaxed||Math.abs(state.lateral)>point.width*.35)){
-        offset+=(-state.lateral*.13-offset)*(1-Math.exp(-dt*3));
+      const oldProgress=state.distance,oldLateral=state.lateral;
+      state.distance=Math.min(length,state.distance+state.speed*dt);
+      const newPoint=sample(state.distance,newRoute),half=halfWidth(newPoint),limit=laneLimit(newPoint);
+      // Begin easing inward before the road narrows to the bridge deck.
+      let targetLimit=limit;
+      for(let ahead=2;ahead<=6;ahead+=2){
+        sample(state.distance+ahead,aheadRoute);
+        targetLimit=Math.min(targetLimit,laneLimit(aheadRoute)+ahead*.30);
       }
-      state.heading=roadYaw+offset;
-      const headingX=Math.sin(state.heading),headingZ=Math.cos(state.heading);
-      const along=Math.max(0,headingX*f.x+headingZ*f.z),across=headingX*r.x+headingZ*r.z;
-      state.distance=Math.min(length,state.distance+state.speed*along*dt);
-      state.lateral+=state.speed*across*dt;
-      const newPoint=sample(state.distance,newRoute),half=finite(newPoint.width,5)*.5;
-      state.lateral=clamp(state.lateral,-half-.55,half+.55);
+      const targetLane=clamp(oldLateral+ctl.steer*1.25,-targetLimit,targetLimit);
+      const grip=clamp(state.speed/4,0,1);
+      const targetRate=(targetLane-oldLateral)*2.8*grip;
+      lateralRate+=(targetRate-lateralRate)*(1-Math.exp(-dt*12));
+      const lateral=oldLateral+lateralRate*grip*dt;
+      state.lateral=clamp(lateral,-limit,limit);
+      if(state.lateral!==lateral)lateralRate=0;
+      const along=state.distance-oldProgress,across=state.lateral-oldLateral;
+      const slope=along>0?clamp(across/along,-.48,.48):0;
+      const f=forwardAt(newPoint),r=rightAt(newPoint);
+      state.heading=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       const excess=Math.max(0,Math.abs(state.lateral)-half*.72);
       if(excess>0)state.speed=Math.min(state.speed,Math.max(2.4,8.1-excess*4.4));
       collide(oldProgress,state.distance,oldLateral,state.lateral);
       horse.userData.breath=1-state.stamina;
       setPose(horse,state.lateral,state.heading,dt,state.speed,state.jumpHeight,
-        clamp(ctl.steer*.13+across*.06,-.20,.20),newPoint);
-      updateRival(dt);cameraFollow(dt,false);hud(newPoint);
+        slope*.32,newPoint);
+      updateRival(dt);cameraFollow(newPoint,dt,false);hud(newPoint);
       if(state.distance>=length)finish();
     }
     function pause(on){
       if(!state.active)return;
       state.paused=!!on;
-      if(on){ctl=controls();jumpRequested=false;}
+      if(on){ctl=controls();jumpRequested=false;lateralRate=0;}
     }
     function stop(){
       state.active=false;state.paused=false;ctl=controls();jumpRequested=false;

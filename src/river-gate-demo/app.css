@@ -6,3 +6,30 @@
 .rgd-panel[data-phase=run] .rgd-header{display:none}
 @media(max-height:500px){.rgd-panel[data-phase=run] .rgd-live{display:none}#raceHUD{top:65px;width:180px}body:has(#raceHUD:not([hidden])) #objective{display:none}}
 @media(max-width:650px){#storyPanel:has([data-clue]){max-height:44dvh}#storyPanel:has([data-clue]) .options{display:flex;flex-wrap:wrap;gap:4px}#storyPanel:has([data-clue]) button{padding:5px 7px;font-size:12px}}
+/* Keep the road clear above the thumb controls. */
+body[data-phase^="ride"] #objective{display:none}
+#raceHUD{top:86px;pointer-events:none}
+#rideControls button{min-height:58px;font:600 14px sans-serif;padding:6px;box-shadow:0 2px 5px #0c242766}
+#rideControls [data-control=throttle]{background:#236252;border:2px solid #bfe0bb;font-size:17px}
+#rideControls [data-control=throttle][aria-pressed=true]{background:#943c27;border-color:#f0c490}
+#rideControls button[data-held=true]{background:#cc7134;box-shadow:inset 0 2px 6px #49200a77}
+#rideControls .steer button{min-width:clamp(56px,16vw,80px);min-height:68px;font-size:22px}
+#rideControls .gait{display:grid;grid-template-columns:repeat(2,clamp(72px,19vw,99px));gap:8px}
+#rideControls [data-control=throttle]{grid-column:2;grid-row:2}
+#rideControls [data-control=sprint]{grid-column:1;grid-row:2}
+#rideControls .steer{gap:4px}
+#keyHelp{pointer-events:none}
+@media(max-width:650px),(max-height:500px){
+ #raceHUD{top:64px;padding:6px 10px;width:min(355px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+ #raceHUD[hidden]{display:none}
+ #raceHUD .raceStats,#raceHint{grid-column:1/-1;margin:0}
+ #raceHUD label{margin:0}
+ #raceHUD .raceStats strong{font-size:15px}
+ #raceHint{font-size:11px}
+ #topbar button{min-height:44px;font-size:12px}
+ #rideControls{bottom:max(12px,env(safe-area-inset-bottom))}
+ #rideControls button{font-size:13px}
+ #rideControls .gait{grid-template-columns:repeat(2,clamp(68px,19vw,85px))}
+}
+@media(max-height:500px){#raceHUD{width:210px;top:60px}#rideControls button{min-height:48px}#rideControls .gait{gap:5px}}
+@media(max-width:350px){#rideControls .gait{gap:4px}#rideControls .steer button{min-width:52px}}

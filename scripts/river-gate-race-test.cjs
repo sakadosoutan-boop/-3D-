@@ -16,16 +16,16 @@ const Race=context.RG_RACE;
 const tally=[];
 function check(condition,name){assert.ok(condition,name);tally.push(name);}
 function actor(){return {position:new Vec3(),rotation:{y:0},visible:false,userData:{calls:0,animate(){this.calls++;}}};}
-function setup({curved=false,obstacles=[]}={}){
+function setup({curved=false,bridge=false,obstacles=[]}={}){
   const world={routeLength:120,horse:actor(),rival:actor(),obstacles,sampleAllocations:0,
     sampleRoute(s,out){
-      const x=curved?4*Math.sin(s/24):0,dx=curved?Math.cos(s/24)/6:0,n=Math.hypot(dx,1);
+      const x=curved?5*Math.sin(s/6):0,dx=curved?5*Math.cos(s/6)/6:0,n=Math.hypot(dx,1);
       const result=out||{position:new Vec3(),tangent:new Vec3(),normal:new Vec3(),width:5};
       if(!out)world.sampleAllocations++;
       result.position.set(x,0,-s);
       result.tangent.set(dx/n,0,-1/n);
       result.normal.set(-result.tangent.z,0,result.tangent.x);
-      result.width=5;
+      result.width=bridge&&s>=56&&s<=64?3.8:5;
       return result;
     }};
   const camera={position:new Vec3(),lookAtCalls:0,lookAt(v){this.lookAtCalls++;this.target=new Vec3().copy(v);}};
@@ -66,11 +66,37 @@ function drive(race,condition,max=500){let frames=0;while(!condition()&&frames++
   const d=race.state.distance;race.input({brake:1,throttle:0,steer:0});for(let i=0;i<12;i++)race.frame(.08,i*.08);
   check(race.state.speed<7&&race.state.distance>=d,'brake slows horse');race.dispose();
 }
-{
-  const {race}=setup({curved:true});race.start({direction:'outbound',relaxed:false});
-  race.input({throttle:1,steer:0});drive(race,()=>race.state.distance>55,280);
-  check(Math.abs(race.state.lateral)>1.2&&race.state.speed<10.8,'unsteered curve leads onto slowing shoulder');
-  race.dispose();
+for(const direction of ['outbound','return']){
+  for(const relaxed of [false,true]){
+    const {race,world,camera}=setup({curved:true,bridge:true});
+    race.start({direction,relaxed});race.input({throttle:1});
+    drive(race,()=>race.state.distance>25);
+    check(Math.abs(race.state.lateral)<.01&&race.state.speed>=10.7,'neutral steering follows the winding road at speed');
+    race.input({steer:1});drive(race,()=>race.state.lateral>1.4);
+    race.input({steer:0});drive(race,()=>race.state.distance>40);
+    const settled=race.state.lateral;
+    drive(race,()=>race.state.distance>45);
+    const sign=direction==='outbound'?1:-1,s=sign>0?race.state.distance:120-race.state.distance;
+    const road=world.sampleRoute(s).tangent;
+    const alignment=sign*(road.x*Math.sin(race.state.heading)+road.z*Math.cos(race.state.heading));
+    check(Math.abs(settled-race.state.lateral)<.02&&alignment>.999&&settled>1.4,
+      'released steering keeps the chosen lane and faces along the road');
+    race.input({steer:1});
+    let railClear=true,bridgeFrames=0,cameraAhead=true,aimStep=0;
+    for(let i=0;i<200&&race.state.distance<66;i++){
+      const previousAim=camera.target;
+      race.frame(.08);
+      aimStep=Math.max(aimStep,Math.hypot(camera.target.x-previousAim.x,camera.target.z-previousAim.z));
+      cameraAhead=cameraAhead&&sign*(world.horse.position.z-camera.target.z)>2;
+      if(race.state.distance>=56&&race.state.distance<=64){
+        bridgeFrames++;
+        railClear=railClear&&Math.abs(race.state.lateral)<=1.35;
+      }
+    }
+    check(race.state.distance>=66&&bridgeFrames>0&&railClear,'held steering keeps the horse within the bridge rails');
+    check(cameraAhead&&aimStep<1.4,'camera looks ahead without jerking through the winding bridge approach');
+    race.dispose();
+  }
 }
 {
   const {race}=setup();race.start({direction:'outbound',relaxed:false});

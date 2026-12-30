@@ -18,7 +18,7 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
     for(let i=0;i<15&&await page.evaluate(()=>RG_DEMO.state.phase==="intro");i++)await page.locator("#storyPanel .primary").click();
     check(await page.evaluate(()=>RG_DEMO.state.phase==="ride-out"),"intro leads to outbound ride");
     const zero=await page.evaluate(()=>RG_DEMO.race.state.distance);await page.waitForTimeout(350);
-    check(Math.abs(await page.evaluate(()=>RG_DEMO.race.state.distance)-zero)<.01,"horse stays still without acceleration");
+    check(Math.abs(await page.evaluate(()=>RG_DEMO.race.state.distance)-zero)<.01&&await page.evaluate(()=>RG_DEMO.race.state.rivalDistance===0&&RG_DEMO.race.state.time===0),"horse stays still without acceleration");
     await page.keyboard.down("w");await page.waitForTimeout(650);await page.keyboard.up("w");
     check(await page.evaluate(()=>RG_DEMO.race.state.distance>.1&&RG_DEMO.race.state.speed>0),"real keyboard accelerates the horse");
     await page.locator("#pauseBtn").click();const paused=await page.evaluate(()=>({distance:RG_DEMO.race.state.distance,time:RG_DEMO.race.state.time}));
@@ -72,16 +72,16 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
       await page.locator(".rgd-clause").nth(evidence).click();
       if(round===1){await defense.getByRole("button",{name:"語注を読む",exact:true}).click();await defense.getByRole("button",{name:"部分ヒントを読む",exact:true}).click();await defense.getByRole("button",{name:"訳を読む",exact:true}).click();}
       if(round===3){
-        const order=defense.locator("select").last();
-        check(await order.inputValue()==="","last gate order requires a decision");
-        await order.selectOption("closed");
+        const order=defense.locator(".rgd-order[aria-pressed=true]");
+        check(await order.count()===0,"last gate order requires a decision");
+        await defense.locator("[data-order=closed]").click();
         await defense.getByText("この計画で実行",{exact:true}).click();
         await page.evaluate(()=>{for(let i=0;i<160;i++)RG_DEMO.defense.frame(.05);});
         await defense.getByText("閉門した未来を見る").click();
         check(await page.evaluate(()=>RG_DEMO.state.outcome.rescued===4&&RG_DEMO.world.root.userData.era==="future"),"closed gate leaves two inside");
         for(let i=0;i<12&&!await page.getByText("三巡目からやり直す").count();i++)await page.locator("#storyPanel .primary").first().click();
         await page.getByText("三巡目からやり直す").click();
-        await order.selectOption("ready");
+        await defense.locator("[data-order=ready]").click();
         await page.screenshot({path:path.join(out,"03-defense-planning.png")});
       }
       await defense.getByRole("button",{name:"この計画で実行",exact:true}).click();
@@ -116,6 +116,15 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
       await page.getByRole("button",{name:"霧の道へ",exact:true}).click();
       for(let i=0;i<15&&await page.evaluate(()=>RG_DEMO.state.phase==="intro");i++)await page.locator("#storyPanel .primary").click();
       if(view.width===390){
+        const runButton=page.locator("[data-control=throttle]");
+        await runButton.tap();
+        await page.waitForFunction(()=>RG_DEMO.race.state.speed>1);
+        check(await runButton.innerText()==="止まる","one tap maintains speed without holding");
+        await page.mouse.move(180,390);await page.mouse.down();await page.mouse.move(245,390);
+        await page.waitForFunction(()=>RG_DEMO.race.state.lateral>.15);
+        await page.mouse.up();await runButton.tap();
+        await page.waitForFunction(()=>RG_DEMO.race.state.speed===0);
+        check(await runButton.innerText()==="走る","drag steering and tap stop");
         const session=await page.context().newCDPSession(page),r=await page.locator('[data-control="right"]').boundingBox(),a=await page.locator('[data-control="sprint"]').boundingBox();
         await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1},{x:a.x+a.width/2,y:a.y+a.height/2,id:2}]});
         await page.waitForTimeout(200);
@@ -133,12 +142,12 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
         const node=page.locator(selector).first();await node.scrollIntoViewIfNeeded();
         check(await node.evaluate(n=>{const r=n.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.height>=42&&r.top>=0&&r.bottom<=innerHeight&&(at===n||n.contains(at));}),view.width+"px "+selector+" can be reached and hit");
       }
-      await page.locator(".rgd-panel").evaluate(n=>n.scrollTop=0);await page.screenshot({path:path.join(out,"09-defense-"+view.width+".png")});
-      await defense.getByRole("button",{name:"門から橋へ一人移す",exact:true}).click();await defense.getByRole("button",{name:"門から退避の庭へ一人移す",exact:true}).click();
+      await page.locator(".rgd-content").evaluate(n=>n.scrollTop=0);await page.screenshot({path:path.join(out,"09-defense-"+view.width+".png")});
+      await defense.locator(".rgd-balance").tap();
       for(let round=1;round<=3;round++){
         const evidence=await page.evaluate(r=>RG_DEFENSE.rounds[r-1].evidence,round);await page.locator(".rgd-clause").nth(evidence).click();
         if(round===3){
-          await defense.locator("select").last().selectOption("ready");
+          await defense.locator("[data-order=ready]").click();
           for(const name of ["語注を読む","部分ヒントを読む","訳を読む"])await defense.getByRole("button",{name,exact:true}).click();
           check(await page.locator(".rgd-help-text p").count()===3,view.width+"px final order exposes all three levels of reading support");
         }
