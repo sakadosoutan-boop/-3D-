@@ -1,0 +1,38 @@
+body:is([data-phase=grid],[data-phase=finish]) #objective{display:none}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel{
+  background:linear-gradient(135deg,#142e35fa,#172b30f2);color:#fff3d8;border:1px solid #daba7c;
+  padding:clamp(15px,2vw,30px);width:min(415px,39vw);box-shadow:0 14px 42px #00171c4d;max-height:calc(100dvh - 94px)
+}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel h1{font:700 clamp(30px,4vw,50px)/1.2 "Yu Mincho",serif;letter-spacing:.08em}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel .tag{background:#cd9b5a12;color:#ffdc99;letter-spacing:.17em;padding:5px 9px}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel button{background:#203f46;color:#fff3d8;border-color:#b49c6a88;min-width:108px}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel button.primary{background:#b94927;color:white;border-color:#ffb373}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel .subtle{margin:9px 0 0}
+#raceSignal,#raceSplit{position:absolute;z-index:4;top:30%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:#fff8d9;text-shadow:0 2px 5px #181b18;font:bold 80px/1 serif;white-space:nowrap}
+#raceSplit{top:23%;font:bold 17px/1.4 sans-serif;border-bottom:2px solid #f7c167;background:#122b32df;padding:4px 12px}
+#raceSplit[data-hit=true]{border-color:coral}
+@media(orientation:portrait){
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel{width:calc(100% - 20px);left:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:none;max-height:46dvh}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel p{line-height:1.45;font-size:13px;margin-bottom:5px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .actions{margin-top:7px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel h1{margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel{width:44vw;max-height:calc(100dvh - 70px);padding:10px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel :is(p,.tag,h1){margin:0 0 4px;line-height:1.3}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .actions{margin-top:5px;gap:4px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel button{padding:4px;font-size:12px;min-width:90px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .lead{display:none}
+ #raceSplit{top:26%;font-size:12px}
+}
+body[data-phase=replay] #objective{display:none}
+#replayBar:not([hidden]){position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 13px;background:#122b32eb;color:#ffe3a8;border-radius:8px;white-space:nowrap}
+#replayBar select{font:16px sans-serif;padding:6px;min-height:44px}
+#raceRank{color:#ffda83;white-space:nowrap}
+#raceHUD .raceStats{gap:6px;font-variant-numeric:tabular-nums}
+.routeBar{position:relative;flex:1;display:flex}
+.routeBar i{position:absolute;border-radius:50%;width:8px;height:8px;background:#98deff;transform:translate(-50%,-3px)}
+.routeBar #leader{background:#ffbe60;transform:translate(-50%,4px)}
+#toGo{white-space:nowrap}
+@media(max-width:365px){#raceHUD .raceStats{font-size:10px}#raceHUD .raceStats strong{font-size:11px}#raceHint{font-size:11px}}
+@media(orientation:landscape) and (max-height:510px){#raceHUD .raceStats{font-size:10px}}

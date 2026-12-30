@@ -56,14 +56,367 @@ var RG_WORLD=(function(){
     box(savedProps,lightWood,1.6,.15,.6,6,.52,5,'repaired-bench');for(sign=-1;sign<=1;sign+=2)box(savedProps,wood,.12,.45,.45,6+sign*.6,.225,5);ellipsoid(savedProps,material(0xa87754),5.7,.79,5,.16,.22,.16,'water-jar');
     function person(parent,name,clothing,height){var p=group(parent,name),body=group(p,'body',0,0,0),scale=height||1;p.scale.setScalar(scale);var legL=group(body,'leg-left',-.13,.75,0),legR=group(body,'leg-right',.13,.75,0);[legL,legR].forEach(function(l){ellipsoid(l,clothing,0,-.25,0,.135,.30,.14);beam(l,clothing,[0,-.43,0],[0,-.69,.02],.07);ellipsoid(l,darkWood,0,-.70,.09,.105,.065,.18);});ellipsoid(body,clothing,0,1.03,0,.31,.39,.18,'upper-garment');box(body,darkWood,.59,.08,.37,0,.90,0,'belt');beam(body,skin,[0,1.29,0],[0,1.43,0],.09);ellipsoid(body,skin,0,1.53,.015,.14,.19,.13,'head');ellipsoid(body,darkWood,0,1.65,-.025,.15,.095,.13,'hair');for(sign=-1;sign<=1;sign+=2){beam(body,clothing,[sign*.24,1.23,0],[sign*.36,.91,.11],.115);beam(body,skin,[sign*.36,.91,.11],[sign*.32,.80,.16],.055);}p.userData.legs=[legL,legR];return p;}
     var residents=group(pastProps,'residents');var worker=person(residents,'stable-worker',cloth);worker.position.set(-8,0,-1.8);worker.rotation.y=-.8;var cook=person(residents,'water-carrier',rust);cook.position.set(-5.6,0,1);cook.rotation.y=.8;
-    function horseModel(name,coatColor,riderMat){var h=group(root,name),coat=material(coatColor),muzzle=material(0x948477),mane=material(0x3e3932),hoof=material(0x504a40),leather=material(0x5b4738),body=group(h,'horse-body',0,0,0);ellipsoid(body,coat,0,1.31,-.05,.47,.56,.91,'barrel');var chest=ellipsoid(body,coat,0,1.42,.53,.43,.52,.48,'chest');ellipsoid(body,coat,0,1.39,-.64,.46,.49,.43,'haunches');
-      var legs=[];for(var front=0;front<2;front++)for(sign=-1;sign<=1;sign+=2){var lg=group(body,(front?'fore':'hind')+'-leg',sign*.30,1.34,front?.57:-.62);ellipsoid(lg,coat,0,-.22,0,.15,.32,.18);beam(lg,coat,[0,-.34,0],[0,-.70,front?.04:.13],.095,.066);ellipsoid(lg,coat,0,-.69,front?.04:.13,.078,.105,.08,'knee');beam(lg,coat,[0,-.70,front?.04:.13],[0,-1.16,.03],.058,.048);ellipsoid(lg,hoof,0,-1.235,.075,.09,.105,.135,'hoof');legs.push(lg);}
-      var neck=group(body,'neck-pivot',0,1.48,.55);ellipsoid(neck,coat,0,.35,.22,.30,.58,.34,'neck-base');var ng=ellipsoid(neck,coat,0,.67,.37,.22,.50,.27,'tapered-neck');ng.rotation.x=.35;var head=group(neck,'head-pivot',0,.94,.47);ellipsoid(head,coat,0,0,.12,.22,.29,.34,'skull');ellipsoid(head,coat,0,-.15,.35,.19,.19,.37,'nasal-bridge');var nose=ellipsoid(head,muzzle,0,-.24,.59,.20,.14,.17,'muzzle');for(sign=-1;sign<=1;sign+=2){ellipsoid(head,coat,sign*.14,.31,-.02,.065,.21,.08,'ear');ellipsoid(head,muzzle,sign*.14,.32,.04,.030,.13,.015,'ear-inner');ellipsoid(head,material(0x261f1b),sign*.195,.035,.27,.032,.035,.047,'eye');ellipsoid(head,material(0xb8a48b),sign*.202,.072,.26,.023,.012,.044,'brow');ellipsoid(head,darkWood,sign*.145,-.22,.71,.034,.026,.017,'nostril');beam(head,leather,[sign*.21,.16,.11],[sign*.19,-.24,.48],.018);beam(head,leather,[sign*.19,-.24,.48],[sign*.19,-.23,.63],.018);}beam(head,leather,[-.18,-.17,.63],[.18,-.17,.63],.025,'noseband');
-      for(i=0;i<10;i++)ellipsoid(neck,mane,0,.05+i*.105,.01+i*.035,.045,.12,.13,'mane-lock');var tail=group(body,'tail-root',0,1.5,-.91);beam(tail,mane,[0,0,0],[.05,-.70,-.28],.09,.045);ellipsoid(tail,mane,.05,-.72,-.29,.10,.25,.10,'tail-tip');
-      ellipsoid(body,riderMat,0,1.75,-.08,.48,.095,.56,'saddle-cloth');ellipsoid(body,leather,0,1.84,-.08,.36,.075,.36,'saddle-seat');for(sign=-1;sign<=1;sign+=2){ellipsoid(body,wood,0,1.96,sign*.28-.08,.35,.13,.08,'saddle-bow');var strap=beam(body,leather,[sign*.37,1.8,-.08],[sign*.48,.89,.05],.026);var stirrup=mesh(body,geo('stirrup',function(){return new T.TorusGeometry(.10,.022,5,12);}),iron,sign*.49,.86,.07);stirrup.rotation.y=Math.PI/2;stirrup.scale.y=.75;}
-      var rider=group(body,'rider-pelvis',0,1.89,-.08);ellipsoid(rider,riderMat,0,.06,0,.27,.15,.25,'seated-hips');var torso=group(rider,'rider-torso');ellipsoid(torso,riderMat,0,.36,0,.28,.35,.18,'jacket');box(torso,darkWood,.52,.07,.34,0,.13,0,'sash');beam(torso,skin,[0,.58,0],[0,.71,.015],.09);ellipsoid(torso,skin,0,.83,.025,.14,.18,.13,'rider-head');ellipsoid(torso,darkWood,0,.94,-.015,.145,.085,.13,'rider-hair');mesh(torso,coneGeo,darkWood,0,1.09,-.015,.12,.30,.10,'soft-cap');for(sign=-1;sign<=1;sign+=2){beam(rider,riderMat,[sign*.17,.04,.08],[sign*.46,-.36,.24],.14,.105);beam(rider,riderMat,[sign*.46,-.36,.24],[sign*.49,-.91,.14],.09,.06);ellipsoid(rider,darkWood,sign*.49,-.96,.22,.09,.065,.16,'riding-foot');beam(torso,riderMat,[sign*.23,.54,0],[sign*.31,.31,.22],.105,.08);beam(torso,riderMat,[sign*.31,.31,.22],[sign*.20,.27,.48],.075,.055);ellipsoid(torso,skin,sign*.20,.27,.48,.06,.06,.07,'rein-hand');beam(body,leather,[sign*.2,2.16,.40],[sign*.18,2.13,1.55],.014,null,'reins');}
-      h.userData.animate=function(dt,speed,jump,lean,time){var gait=Math.min(1,Math.abs(speed)/4),phase=time*(4+Math.abs(speed)*.65),breath=Math.max(0,Math.min(1,h.userData.breath||0));body.position.y=Math.sin(phase*2)*.035*gait;body.rotation.z=-lean*.10;for(var k=0;k<4;k++)legs[k].rotation.x=Math.sin(phase+(k===0||k===3?0:Math.PI))*.48*gait+(jump?.35:0);neck.rotation.x=Math.sin(phase)*.025*gait;torso.rotation.x=-gait*.10+Math.sin(phase*2)*.025*gait;tail.rotation.z=Math.sin(time*2)*.12;chest.scale.x=.43*(1+Math.sin(time*(2.5+breath*3))*.012*breath);nose.scale.x=.20*(1+Math.sin(time*(2.5+breath*3))*.025*breath);};
-      h.userData.parts={body:body,head:head,neck:neck,rider:rider,legs:legs,tail:tail};return h;
+    function horseModel(name,coatColor,riderMat){
+      var h=group(root,name),body=group(h,'horse-body');
+      var coat=material(coatColor,{roughness:.76});
+      var lightCoat=material(coat.color.clone().lerp(new T.Color(0xffe1bb),.17).getHex());
+      var darkCoat=material(coat.color.clone().multiplyScalar(.68).getHex());
+      var muzzle=material(0x766660),mane=material(0x352924),hairLight=material(0x4c3b32);
+      var hoof=material(0x413936,{roughness:.62}),shoe=material(0x393b3c,{metalness:.48});
+      var leather=material(0x503227),trim=material(0x895038),braid=material(0xc3a271);
+      var brass=material(0xa9864b,{roughness:.41,metalness:.57});
+      var horseSphere=geo('horse-muscle',function(){return new T.SphereGeometry(1,16,11);});
+      var hoofGeo=geo('horse-hoof',function(){return new T.CylinderGeometry(.76,1,1,14);});
+      var ringGeo=geo('horse-tack-ring',function(){return new T.TorusGeometry(1,.16,6,16);});
+      function muscle(parent,mat,x,y,z,sx,sy,sz,label,tilt){
+        var shape=mesh(parent,Math.max(sx,sy,sz)<.13?sphereGeo:horseSphere,mat,x,y,z,sx,sy,sz,label);
+        shape.rotation.x=tilt||0;
+        return shape;
+      }
+      function ring(parent,mat,x,y,z,r,label){
+        var item=mesh(parent,ringGeo,mat,x,y,z,r,r,r,label);
+        item.rotation.y=Math.PI/2;
+        return item;
+      }
+
+      muscle(body,coat,0,1.36,-.10,.425,.43,.82,'ribcage',-.05);
+      muscle(body,coat,0,1.44,-.64,.405,.39,.49,'croup',-.16);
+      muscle(body,darkCoat,0,1.11,-.22,.295,.22,.53,'underbody');
+      var chest=muscle(body,coat,0,1.40,.46,.375,.455,.44,'brisket',.20);
+      muscle(body,coat,0,1.69,.26,.25,.22,.51,'withers',.09);
+      var neck=group(body,'neck-pivot',0,1.49,.46);
+      muscle(neck,coat,0,.34,.18,.268,.56,.31,'neck-base',.50);
+      muscle(neck,coat,0,.62,.35,.187,.43,.225,'poll-to-throat',.50);
+      muscle(neck,lightCoat,0,.44,.31,.20,.38,.187,'throatlatch',.53);
+      var head=group(neck,'head-pivot',0,.89,.48);
+      muscle(head,coat,0,-.03,.10,.181,.212,.26,'skull',.18);
+      muscle(head,coat,0,-.17,.31,.146,.148,.31,'nasal-bridge',-.55);
+      var nose=muscle(head,muzzle,0,-.267,.521,.154,.095,.116,'muzzle');
+      muscle(head,darkCoat,0,-.309,.398,.114,.041,.144,'lower-jaw',-.20);
+      var bridleBits=[],ears=[];
+      for(var side=-1;side<=1;side+=2){
+        var ear=group(head,'ear-pivot',side*.104,.135,-.035);
+        muscle(ear,coat,0,.121,0,.050,.155,.071,'ear',.15);
+        muscle(ear,darkCoat,0,.125,.043,.025,.102,.027,'ear-inner',.13);
+        ear.rotation.z=-side*.18;
+        ears.push(ear);
+        muscle(head,lightCoat,side*.118,-.113,.07,.069,.147,.149,'cheekbone',.30);
+        muscle(head,material(0x241712),side*.160,.019,.235,.032,.043,.051,'eye-socket',.38);
+        muscle(head,material(0x130f0c,{roughness:.12}),side*.178,.023,.245,.025,.028,.033,'eye');
+        muscle(head,material(0xeee0c6),side*.196,.032,.253,.006,.008,.006,'eye-glint');
+        muscle(head,darkCoat,side*.119,-.253,.586,.027,.018,.019,'nostril',.28);
+        beam(head,leather,[side*.156,.125,.075],[side*.168,-.252,.405],.014,.012,'cheekpiece');
+        beam(head,trim,[side*.156,.112,.075],[side*.152,.065,.229],.014,.011,'browband');
+        ring(head,brass,side*.15,-.265,.425,.033,'bit-ring');
+        bridleBits.push(new T.Vector3(side*.15,-.265,.425));
+      }
+      beam(head,trim,[-.140,-.200,.469],[.140,-.200,.469],.018,.018,'noseband');
+      muscle(head,mane,.014,.133,.095,.071,.092,.136,'forelock',.32);
+      var locks=[];
+      for(var j=0;j<7;j++){
+        var lock=group(neck,'mane-lock',.045,.13+j*.109,-.095+j*.051);
+        muscle(lock,j%3===0?hairLight:mane,.023,-.045,-.02,.073,.135,.097,'mane-hair',.35);
+        locks.push(lock);
+      }
+      var tail=group(body,'tail-root',0,1.54,-.975),tailLinks=[];
+      var linkParent=tail;
+      for(j=0;j<5;j++){
+        var link=group(linkParent,'tail-lock',0,j?-.115:0,j?-.115:0);
+        var thickness=.101-j*.013;
+        beam(link,mane,[0,.018,.018],[0,-.147,-.147],thickness,thickness*.86,'tail-hair');
+        muscle(link,mane,0,0,0,thickness,thickness,thickness,'tail-base');
+        muscle(link,hairLight,.035,-.076,-.086,thickness*.49,.105,.143,'tail-strand',.67);
+        tailLinks.push(link);
+        linkParent=link;
+      }
+
+      var legs=[];
+      var rig=[];
+      for(var index=0;index<4;index++){
+        var front=index>=2,left=index%2===0?-1:1;
+        var localHip=new T.Vector3(left*(front?.278:.291),front?1.399:1.427,front?.485:-.615);
+        var leg=group(body,(front?'fore':'hind')+(left<0?'-left':'-right'));
+        var upper=group(leg,front?'shoulder':'hip');
+        var lower=group(leg,front?'knee':'hock');
+        var pastern=group(leg,'fetlock');
+        var foot=group(leg,'hoof-pivot');
+        var upperLength=front?.680:.741,lowerLength=front?.750:.720;
+        muscle(upper,coat,0,-(front?.175:.165),front?-.015:-.018,front?.129:.183,front?.313:.34,front?.152:.202,'proximal-muscle',front?.14:-.27);
+        beam(upper,coat,[0,-.235,0],[0,-upperLength,0],front?.090:.104,.062,'upper-limb');
+        muscle(lower,front?coat:darkCoat,0,0,0,.082,.102,.088,'joint');
+        beam(lower,darkCoat,[0,-.012,0],[0,-lowerLength,0],.060,.046,'cannon-bone');
+        muscle(pastern,darkCoat,0,0,0,.061,.068,.060,'fetlock-joint');
+        beam(pastern,darkCoat,[0,0,0],[0,-.157,0],.050,.057,'pastern');
+        mesh(foot,hoofGeo,hoof,0,.065,.025,.075,.117,.102,'hoof-wall');
+        mesh(foot,hoofGeo,shoe,0,.014,.025,.076,.026,.106,'horseshoe');
+        legs.push(leg);
+        rig.push({front:front,hip:localHip,upper:upper,lower:lower,pastern:pastern,foot:foot,
+          upperLength:upperLength,lowerLength:lowerLength,anchor:new T.Vector3(),launch:new T.Vector3(),
+          last:new T.Vector3(),planted:false,lifting:false});
+      }
+
+      function blanket(side,mat,width,height,depth,x,y,z,rotation,label){
+        var clothPiece=muscle(body,mat,side*x,y,z,width,height,depth,label,rotation);
+        clothPiece.rotation.z=side*.35;
+      }
+      muscle(body,braid,0,1.75,-.11,.432,.096,.558,'blanket-border');
+      muscle(body,riderMat,0,1.77,-.108,.415,.092,.529,'saddle-blanket');
+      muscle(body,leather,0,1.85,-.102,.305,.086,.427,'saddle-seat',.04);
+      muscle(body,trim,0,1.90,-.455,.305,.095,.094,'raised-cantle',-.20);
+      muscle(body,trim,0,1.92,.222,.275,.084,.092,'saddle-pommel',.12);
+      var rider=group(body,'rider-pelvis',0,1.91,-.15);
+      muscle(rider,riderMat,0,.052,0,.238,.145,.193,'rider-hips');
+      var torso=group(rider,'rider-torso');
+      muscle(torso,riderMat,0,.337,.015,.255,.313,.158,'riding-coat');
+      muscle(torso,leather,0,.127,0,.239,.051,.163,'riders-belt');
+      beam(torso,braid,[0,.212,-.136],[0,.524,-.112],.013,.009,'back-seam');
+      beam(torso,riderMat,[-.17,.515,-.093],[.17,.515,-.093],.023,.023,'shoulder-yoke');
+      var riderHead=group(torso,'rider-head-pivot',0,.615,.034);
+      muscle(riderHead,skin,0,.018,.005,.078,.097,.072,'rider-neck');
+      muscle(riderHead,skin,0,.142,.022,.117,.151,.111,'rider-face');
+      muscle(riderHead,darkWood,0,.178,-.037,.124,.129,.084,'hair-and-nape');
+      muscle(riderHead,leather,0,.259,-.015,.136,.082,.135,'leather-riding-cap',.28);
+      muscle(riderHead,trim,0,.225,.086,.131,.024,.075,'cap-brim');
+      var silk=material(0xe6cc94),ink=material(0x251d19),lip=material(0x7a4432);
+      for(var side of [-1,1]){
+        muscle(riderHead,skin,side*.112,.14,.006,.023,.038,.021,'ear');
+        muscle(riderHead,ink,side*.05,.154,.121,.017,.009,.008,'eye');
+        beam(riderHead,ink,[side*.026,.176,.122],[side*.076,.181,.107],.005,.006);
+        muscle(riderHead,darkWood,side*.102,.184,.043,.015,.061,.023,'temple');
+        beam(torso,silk,[side*.108,.59,.031],[-side*.088,.37,.163],.026,.017);
+        beam(torso,leather,[side*.18,.513,-.09],[side*.085,.16,-.155],.018,.01);
+      }
+      muscle(riderHead,skin,0,.126,.13,.017,.032,.02,'nose');
+      muscle(riderHead,lip,0,.087,.119,.027,.005,.006,'mouth');
+      muscle(riderHead,darkWood,0,.314,-.044,.082,.096,.076,'cap-crown',-.5);
+      muscle(torso,braid,0,.39,-.143,.087,.088,.014,'crest');
+      muscle(torso,riderMat,0,.39,-.155,.066,.067,.01,'crest-center');
+      for(var n=0;n<3;n++)muscle(torso,silk,Math.sin(n*2.094)*.031,.39+Math.cos(n*2.094)*.031,-.165,.016,.026,.007,'petal').rotation.z=-n*2.094;
+      var arms=[],boots=[];
+      function adjustable(parent,mat,radius,label){
+        return mesh(parent,cylGeo,mat,0,0,0,radius,1,radius,label);
+      }
+      function armSection(parent,mat,radius,label){
+        var section=group(parent,label);
+        muscle(section,mat,0,-.5,0,radius,.60,radius,label+'-sleeve');
+        return section;
+      }
+      for(side=-1;side<=1;side+=2){
+        blanket(side,braid,.074,.218,.475,.359,1.61,-.153,.11,'blanket-hem');
+        blanket(side,riderMat,.069,.194,.451,.371,1.634,-.155,.11,'blanket-skirt');
+        blanket(side,leather,.050,.185,.266,.409,1.654,-.111,.14,'saddle-flap');
+        beam(body,leather,[side*.337,1.823,-.123],[side*.427,.987,.106],.022,.017,'stirrup-leather');
+        beam(body,trim,[side*.372,1.655,.175],[side*.409,1.487,.162],.024,.023,'girth-billet');
+        var stirrup=ring(body,brass,side*.446,.982,.113,.094,'stirrup');
+        stirrup.scale.y=.104;
+        box(body,brass,.087,.026,.151,side*.447,.905,.106,'stirrup-tread');
+        var boot=group(body,'rider-foot',side*.445,.984,.136);
+        muscle(boot,leather,0,-.019,.049,.075,.068,.122,'boot-vamp',.07);
+        muscle(boot,darkWood,0,-.057,.038,.073,.022,.126,'boot-sole');
+        boots.push({side:side,foot:boot,thigh:armSection(body,riderMat,.102,'rider-thigh'),
+          shin:armSection(body,leather,.071,'rider-shin')});
+        var hand=group(body,'rein-hand');
+        muscle(hand,skin,0,0,0,.055,.051,.063,'rider-knuckles',.12);
+        arms.push({side:side,hand:hand,upper:armSection(body,riderMat,.079,'upper-arm'),
+          lower:armSection(body,riderMat,.061,'forearm'),
+          front:adjustable(body,trim,.014,'rein-to-bit'),back:adjustable(body,trim,.014,'rein-to-hand')});
+      }
+
+      var down=new T.Vector3(0,-1,0),rotation=new T.Quaternion(),bodyInverseRotation=new T.Quaternion(),inverse=new T.Matrix4();
+      var a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3();
+      var axis=new T.Vector3(),bend=new T.Vector3(),span=new T.Vector3();
+      var prevRoot=new T.Vector3(),velocity=new T.Vector3(),goal=new T.Vector3(),toe=new T.Vector3();
+      var torsoFrame=new T.Matrix4(),headFrame=new T.Matrix4();
+      var phase=0,pace=0,lastTime=-1,airborne=false,lastHeight=0,landingLoad=0,bodyJumpPitch=0;
+      var walkOffsets=[0,.50,.75,.25],trotOffsets=[0,.50,.50,0],gallopOffsets=[0,.13,.54,.39];
+      var clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,fullTurn=Math.PI*2;
+      function smooth(t){return t*t*(3-2*t);}
+      function aim(object,start,end,scale){
+        span.subVectors(end,start);
+        var length=span.length();
+        object.position.copy(start);
+        object.quaternion.setFromUnitVectors(down,span.divideScalar(length||1));
+        if(scale)object.scale.y=length;
+      }
+      function connect(object,start,end){
+        span.subVectors(end,start);
+        var length=span.length();
+        object.position.copy(start).addScaledVector(span,.5);
+        object.quaternion.setFromUnitVectors(up,span.divideScalar(length||1));
+        object.scale.y=length;
+      }
+      function solveLeg(limb,toeLocal,fold,plant){
+        // Sole, fetlock and shoulder targets use the same body coordinate frame.
+        var hoofAngle=plant?0:fold*(limb.front?-1.02:.71);
+        rotation.setFromAxisAngle(axis.set(1,0,0),hoofAngle);
+        a.set(0,.157,-.033).applyQuaternion(rotation).add(toeLocal);
+        d.subVectors(a,limb.hip);
+        var distance=d.length(),u=limb.upperLength,v=limb.lowerLength;
+        d.divideScalar(distance||1);
+        var reach=clamp(distance,.20,u+v-.005);
+        var projection=(u*u-v*v+reach*reach)/(2*reach);
+        bend.set(0,0,limb.front?-1:1).addScaledVector(d,limb.front?d.z:-d.z).normalize();
+        b.copy(limb.hip).addScaledVector(d,projection).addScaledVector(bend,Math.sqrt(Math.max(0,u*u-projection*projection)));
+        // Preserve the sole lock under lateral motion and bridge approaches.
+        c.copy(limb.hip).addScaledVector(d,reach);
+        aim(limb.upper,limb.hip,b,false);
+        aim(limb.lower,b,c,false);
+        aim(limb.pastern,c,toeLocal,true);
+        limb.pastern.scale.y/=.157;
+        limb.foot.position.copy(toeLocal);
+        limb.foot.quaternion.copy(rotation);
+        if(plant)limb.foot.quaternion.premultiply(bodyInverseRotation);
+      }
+      function alignment(){
+        body.updateMatrix();
+        bodyInverseRotation.copy(body.quaternion).invert();
+        inverse.multiplyMatrices(h.matrix,body.matrix).invert();
+        torso.updateMatrix();
+        rider.updateMatrix();
+        torsoFrame.multiplyMatrices(rider.matrix,torso.matrix);
+        neck.updateMatrix();
+        head.updateMatrix();
+        headFrame.multiplyMatrices(neck.matrix,head.matrix);
+      }
+      function poseRider(rise,drive,jumpBlend,wave){
+        rider.position.set(0,1.91+rise,-.15+drive*.077);
+        torso.rotation.x=.12+drive*.63+jumpBlend*.24+wave*.042*drive;
+        torso.rotation.z=-body.rotation.z*.55;
+        riderHead.rotation.x=-torso.rotation.x*.57;
+      }
+      function moveRider(drive,jumpBlend,wave){
+        for(var k=0;k<arms.length;k++){
+          var arm=arms[k],boot=boots[k],s=arm.side;
+          a.set(s*.188,.505,.033).applyMatrix4(torsoFrame);
+          b.set(s*.273,.315,.154).applyMatrix4(torsoFrame);
+          b.z-=.085*drive;
+          c.set(s*.191,1.997+.07*drive+jumpBlend*.145,.346+drive*.289+jumpBlend*.145+wave*.027);
+          arm.hand.position.copy(c);
+          aim(arm.upper,a,b,true);
+          aim(arm.lower,b,c,true);
+          a.copy(bridleBits[k]).applyMatrix4(headFrame);
+          b.copy(a).lerp(c,.52);
+          b.y-=.038-drive*.023;
+          b.x+=s*.051;
+          connect(arm.front,a,b);
+          connect(arm.back,b,c);
+          a.set(s*.153,.045,.025).add(rider.position);
+          b.set(s*.436,1.412+drive*.066,.233+drive*.229+jumpBlend*.071);
+          c.copy(boot.foot.position);
+          aim(boot.thigh,a,b,true);
+          aim(boot.shin,b,c,true);
+          boot.foot.rotation.x=.10+drive*.20;
+        }
+      }
+      function animate(dt,speed,jump,lean,time){
+        speed=Math.abs(speed);
+        var reset=time<lastTime||lastTime<0||h.position.distanceToSquared(prevRoot)>9;
+        var jumping=jump>.001;
+        velocity.set(0,0,0);
+        if(!reset&&dt>0){
+          velocity.subVectors(h.position,prevRoot).multiplyScalar(1/dt);
+          velocity.y=0;
+          velocity.clampLength(0,Math.max(1,speed*1.35));
+        }
+        if(reset){phase=0;pace=speed;airborne=false;lastHeight=0;landingLoad=0;bodyJumpPitch=0;}
+        pace+= (speed-pace)*(1-Math.exp(-dt*10));
+        var walkToTrot=smooth(clamp((pace-2.2)/2.8,0,1));
+        var trotToGallop=smooth(clamp((pace-5)/3,0,1));
+        var activity=smooth(clamp(pace/1.35,0,1));
+        var frequency=Math.min(2.55,pace/mix(mix(1.65,2.53,walkToTrot),mix(3.9,5.75,clamp((pace-8)/6.5,0,1)),trotToGallop));
+        var duty=mix(mix(.67,.46,walkToTrot),.17,trotToGallop);
+        if(!jumping&&airborne){
+          // Restore the stride with the lead fore hoof bearing the landing.
+          phase=mix(mix(walkOffsets[2],trotOffsets[2],walkToTrot),gallopOffsets[2],trotToGallop)+.014;
+          landingLoad=1;
+        }else phase=(phase+dt*frequency)%1;
+        landingLoad*=Math.exp(-dt*12);
+        h.userData.stride=phase;
+        var p=phase*fullTurn,roll=Math.sin(p),wave=Math.sin(p-.27);
+        var breath=clamp(h.userData.breath||0,0,1);
+        var breathing=Math.sin(time*(2.5+breath*3))*(.19+breath*.81);
+        var jumpBlend=jumping?smooth(clamp(jump/.48,0,1)):0;
+        var rising=jump>lastHeight;
+        var targetPitch=jumping?clamp(-(jump-lastHeight)/Math.max(dt,.001)*.052,-.27,.24)*(.58+jumpBlend*.42):0;
+        bodyJumpPitch+=(targetPitch-bodyJumpPitch)*(1-Math.exp(-dt*19));
+        body.position.y=(Math.cos(p*2)*.018*(1-trotToGallop)+(wave*.079-.022)*trotToGallop)*activity*(1-jumpBlend)-.101*landingLoad;
+        body.rotation.set((Math.sin(p+.26)*.098*trotToGallop+Math.sin(p*2)*.013*(1-trotToGallop))*activity*(1-jumpBlend)+bodyJumpPitch,0,-lean*.23+roll*.034*activity);
+        neck.rotation.x=(Math.cos(p-.64)*.124*trotToGallop+Math.sin(p)*.035*(1-trotToGallop))*activity-bodyJumpPitch*.50+landingLoad*.065;
+        neck.rotation.y=lean*.16+roll*.038*activity;
+        head.rotation.x=-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
+        chest.scale.x=.375*(1+breathing*.021);
+        nose.scale.x=.154*(1+breathing*.042);
+        for(var k=0;k<ears.length;k++)ears[k].rotation.x=.075*Math.sin(time*3.35+k*1.4)-trotToGallop*.13;
+        for(k=0;k<locks.length;k++){
+          locks[k].rotation.x=-trotToGallop*.28+Math.sin(p-k*.40)*activity*.30;
+          locks[k].rotation.z=.10+Math.sin(p-k*.25)*activity*.23;
+        }
+        tail.rotation.y=lean*.42+.15*Math.sin(time*2.5)+roll*.17*activity;
+        for(k=0;k<tailLinks.length;k++){
+          tailLinks[k].rotation.x=(k===0?.52:.09)*trotToGallop+Math.sin(p-k*.47)*activity*(k===0?.24:.14);
+          tailLinks[k].rotation.y=Math.sin(time*3-k*.53)*(.07+k*.012)+Math.sin(p-k*.49)*activity*.10;
+        }
+        poseRider(.025*activity+(.135+wave*.056)*trotToGallop+jumpBlend*.24,trotToGallop,jumpBlend,wave);
+        h.updateMatrix();
+        alignment();
+
+        for(k=0;k<rig.length;k++){
+          var limb=rig[k],offset=mix(mix(walkOffsets[k],trotOffsets[k],walkToTrot),gallopOffsets[k],trotToGallop);
+          var localPhase=(phase+1-offset)%1;
+          var standing=speed<.10,contact=!jumping&&(standing||localPhase<duty);
+          var reach=Math.min(.61,speed*duty/(2*Math.max(.25,frequency)))*activity;
+          var rest=limb.hip.z+(limb.front?.105:-.075);
+          var fold=0;
+          if(jumping){
+            var tuck=limb.front?(rising?1:.68):rising?.39:.86;
+            var landing=jumpBlend*tuck;
+            goal.set(limb.hip.x,.031+jumpBlend*(limb.front?.58:.45)*tuck,
+              rest+landing*(limb.front?(rising?-.27:.47):rising?-.52:.30)).applyMatrix4(h.matrix);
+            fold=landing;
+            limb.lifting=false;
+          }else if(standing){
+            goal.set(limb.hip.x,.031,rest).applyMatrix4(h.matrix);
+            limb.anchor.copy(goal);
+            limb.lifting=false;
+          }else if(contact){
+            if(reset||!limb.planted){
+              // Plant in world space so the supporting hoof stays fixed through a turn.
+              var plantReach=reach*(1-2*localPhase/duty);
+              limb.anchor.set(limb.hip.x,.031,rest+plantReach).applyMatrix4(h.matrix);
+              if(!reset&&h.userData.onHoof)h.userData.onHoof(k,speed,limb.anchor);
+            }
+            limb.lifting=false;
+            goal.copy(limb.anchor);
+            goal.y=mix(goal.y,h.position.y+.031,clamp((Math.abs(goal.y-h.position.y-.031)-.04)/.09,0,1));
+          }else{
+            var swing=clamp((localPhase-duty)/(1-duty),0,1),blend=smooth(swing);
+            if(!limb.lifting){
+              limb.launch.copy(limb.last);
+              if(reset||airborne)limb.launch.set(limb.hip.x,.031,rest-reach).applyMatrix4(h.matrix);
+              limb.lifting=true;
+            }
+            goal.set(limb.hip.x,.031,rest+reach).applyMatrix4(h.matrix);
+            goal.addScaledVector(velocity,(1-swing)*(1-duty)/Math.max(.25,frequency));
+            goal.lerp(limb.launch,1-blend);
+            var lift=Math.sin(Math.PI*swing);
+            fold=lift*activity;
+            goal.y+=lift*lift*(mix(mix(.17,.34,walkToTrot),limb.front?.68:.56,trotToGallop))*activity;
+          }
+          limb.last.copy(goal);
+          toe.copy(goal).applyMatrix4(inverse);
+          solveLeg(limb,toe,fold,contact);
+          limb.planted=contact;
+        }
+        moveRider(trotToGallop,jumpBlend,wave);
+        prevRoot.copy(h.position);
+        lastHeight=jump;
+        lastTime=time;
+        airborne=jumping;
+      }
+      h.userData.parts={body:body,head:head,neck:neck,rider:rider,legs:legs,tail:tail};
+      h.userData.animate=animate;
+      animate(0,0,0,0,0);
+      return h;
     }
     var horse=horseModel('your-horse',0x89715b,rust),rival=horseModel('ito-horse',0x5f5c53,indigo);horse.position.copy(sampleRoute(0).position);rival.position.copy(sampleRoute(3).position);
     var obstacles=[{s:routeLength*.19,lateral:-.75,width:2.1,height:.48,type:'log'},{s:routeLength*.42,lateral:1.4,width:1.25,height:.65,type:'rock'},{s:routeLength*.65,lateral:.3,width:2.2,height:.48,type:'log'},{s:routeLength*.79,lateral:-1.5,width:1.1,height:.58,type:'rock'}];obstacles.forEach(function(o){var p=sampleRoute(o.s),g=group(land,'obstacle-'+o.type,p.position.x+p.normal.x*o.lateral,p.position.y,p.position.z+p.normal.z*o.lateral);g.rotation.y=Math.atan2(p.tangent.x,p.tangent.z);if(o.type==='log'){beam(g,trunk,[-o.width/2,o.height/2,0],[o.width/2,o.height/2,0],o.height/2);for(var k=0;k<3;k++)beam(g,darkWood,[-o.width/2+.2+k*.65,o.height*.65,-.16],[-o.width/2+.2+k*.65,o.height*.8,.16],.025);}else{mesh(g,treeGeo,stone,0,o.height*.45,0,o.width*.5,o.height*.55,.50);}});

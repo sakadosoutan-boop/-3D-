@@ -16,8 +16,8 @@ const Race=context.RG_RACE;
 const tally=[];
 function check(condition,name){assert.ok(condition,name);tally.push(name);}
 function actor(){return {position:new Vec3(),rotation:{y:0},visible:false,userData:{calls:0,animate(){this.calls++;}}};}
-function setup({curved=false,bridge=false,obstacles=[]}={}){
-  const world={routeLength:120,horse:actor(),rival:actor(),obstacles,sampleAllocations:0,
+function setup({curved=false,bridge=false,obstacles=[],length=120}={}){
+  const world={routeLength:length,horse:actor(),rival:actor(),obstacles,sampleAllocations:0,
     sampleRoute(s,out){
       const x=curved?5*Math.sin(s/6):0,dx=curved?5*Math.cos(s/6)/6:0,n=Math.hypot(dx,1);
       const result=out||{position:new Vec3(),tangent:new Vec3(),normal:new Vec3(),width:5};
@@ -119,7 +119,9 @@ for(const direction of ['outbound','return']){
   drive(race,()=>race.state.distance>34);
   race.input({jump:true});race.frame(.08);race.input({jump:false});
   drive(race,()=>race.state.distance>42);
-  check(race.state.collisions===0,'timed jump clears low log');race.dispose();
+  check(race.state.collisions===0,'timed jump clears low log');
+  check(race.state.perfect===1&&race.state.combo===1&&race.state.boost>1.5,'timed jump earns one clean-pass boost');
+  race.dispose();
 }
 {
   const {world,race}=setup({obstacles:[{s:80,lateral:0,width:1.5,height:.7,type:'rock'}]});
@@ -167,6 +169,65 @@ for(const direction of ['outbound','return']){
   check(finishes.length===1,'finish never repeats');
   race.start({direction:'return',relaxed:false});
   check(race.state.distance===0&&!race.state.finished&&race.state.collisions===0,'restart resets race state');
+  race.dispose();
+}
+{
+  const {race,finishes}=setup({length:370});
+  race.start({relaxed:false});race.input({throttle:1});
+  drive(race,()=>race.state.finished,1000);
+  check(finishes[0].rank===2&&race.state.time<38,'cruising alone yields a close standard-mode loss');
+  race.start({relaxed:false});race.input({throttle:1,sprint:true});
+  drive(race,()=>race.state.finished,1000);
+  check(finishes[1].rank===1&&race.state.time<finishes[0].time,'sprinting can beat the standard rival');
+  race.dispose();
+}
+{
+  const {race}=setup({length:600});
+  race.start();race.input({throttle:1,sprint:true});
+  let smooth=true,usableRecovery=true;
+  drive(race,()=>race.state.time>=8.5);
+  for(let frame=0;frame<125;frame++){
+    const {speed,stamina}=race.state;
+    race.frame(.08);
+    smooth=smooth&&speed-race.state.speed<=.201;
+    if(race.state.time>9.2)usableRecovery=usableRecovery&&race.state.stamina>=stamina;
+  }
+  check(smooth&&usableRecovery&&race.state.stamina>.20&&race.state.speed<11.4,
+    'held sprint tapers smoothly and stays disengaged through stamina recovery');
+  race.input({sprint:false});race.frame(.08);
+  race.input({sprint:true});drive(race,()=>race.state.speed>13,35);
+  check(race.state.speed>13,'sprint can resume after releasing and recovering');
+  race.dispose();
+}
+{
+  const log={s:40,lateral:0,width:1.5,height:.35,type:'log'};
+  const rock={s:70,lateral:1.6,width:1.5,height:.55,type:'rock'};
+  const {race,huds}=setup({obstacles:[log,rock]});
+  race.start();race.input({throttle:1,steer:1});
+  drive(race,()=>race.state.lateral>1.38);
+  race.input({steer:0});drive(race,()=>race.state.distance>42);
+  check(race.state.perfect===1&&huds.at(-1).boost>0&&race.state.collisions===0,'close lateral evasion earns a boost');
+  drive(race,()=>race.state.distance>72);
+  check(race.state.collisions===1&&race.state.perfect===1&&race.state.combo===0&&race.state.boost===0,
+    'a collision breaks the combo and boost but keeps earned clean passes');
+  race.start();
+  check(race.state.perfect===0&&race.state.combo===0&&race.state.boost===0&&race.state.draft===0,
+    'restart clears bonus state');
+  race.dispose();
+}
+{
+  const {race}=setup({length:370});
+  race.start();race.input({throttle:1,steer:-.45});
+  drive(race,()=>race.state.lateral<-.95);
+  race.input({steer:0});
+  let strongestDraft=0;
+  for(let i=0;i<200;i++){
+    race.frame(.08);
+    strongestDraft=Math.max(strongestDraft,race.state.draft);
+  }
+  check(strongestDraft>.5&&race.state.draft<=1,'following the rival in its lane builds draft');
+  race.input({steer:1});drive(race,()=>race.state.lateral>1.4);
+  check(race.state.draft<.15,'leaving the slipstream clears draft');
   race.dispose();
 }
 console.log(`river-gate-race: ${tally.length} checks passed`);

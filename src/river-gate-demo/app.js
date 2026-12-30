@@ -3,8 +3,11 @@ var RG_DEMO=(function(){
   "use strict";
   const $=id=>document.getElementById(id);
   const state={phase:"intro",paused:false,clues:[],notebookAnswered:false,relaxed:false,rides:[],outcome:null};
+  let replay,lastResult,fx,course,solo=false,countdown=0,openTime=0,prevHit=0,prevClean=0,noticeUntil=0;
+  const signal=$("raceSignal"),split=$("raceSplit"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,world,race,defense,sun,eraSeen=null,last=0,time=0,dialogueIndex=0,dialogueEnd=null;
   let modal=null,requiredNotebook=false,raf=0,disposed=false;
+  const standards=[],displayState={podium:true,distance:41,direction:"outbound",finished:false};
   const keys=new Set(),pointers=new Map(),controls={throttle:0,brake:0,steer:0,jump:false,sprint:false};
   const panel=$("storyPanel"),hud=$("raceHUD"),rideControls=$("rideControls");
   function element(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
@@ -31,8 +34,17 @@ var RG_DEMO=(function(){
     document.querySelectorAll("[data-control]").forEach(b=>{b.dataset.held=String(has(b.dataset.control));});
     if(!state.paused&&riding())race.input(controls);
   }
-  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
-  function setPaused(on){state.paused=!!on;resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
+  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();
+    countdown=0;signal.hidden=true;split.hidden=true;
+    $("brand").textContent=solo?"霧の渡し":RG_SCRIPT.title;
+    $("brand").previousElementSibling.textContent=solo?"鎌倉　騎馬競べ":"第2ストーリー・体験版";
+    course.root.visible=fx.root.visible=on||name==="grid"||name==="finish"||name==="replay";
+    for(const flag of standards)flag.visible=on;
+    $("replayBar").hidden=name!=="replay";
+    world.root.getObjectByName("distant-ridges").visible=!on;
+    if(!on){fx.reset();camera.fov=55;camera.updateProjectionMatrix();}
+    hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
+  function setPaused(on){state.paused=!!on;if(on)fx.quiet();resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
   function showDialogue(lines,done){
     dialogueIndex=0;dialogueEnd=done;
     function draw(){
@@ -43,20 +55,57 @@ var RG_DEMO=(function(){
     draw();
   }
   function start(){
+    solo=false;
     closeModals();race.stop();defense.stop();Object.assign(state,{phase:"intro",paused:false,clues:[],notebookAnswered:false,rides:[],outcome:null});
     phase("intro","霧の向こうへ、書状を届ける");world.setEra("past");world.show("estate");world.focusCamera(camera,"estate");
     clearPanel();panel.append(element("span","騎乗 × 調査 × 防衛指揮","tag"),element("h1",RG_SCRIPT.title),element("p",RG_SCRIPT.subtitle));
     panel.append(element("p","川向こうの館へ書状を届ける短編です。二度の騎乗と、報告を読んで兵を動かす三巡の防衛を体験します。","subtle"));
     const label=element("label",undefined,"setting"),check=document.createElement("input");check.type="checkbox";check.checked=state.relaxed;check.id="relaxed";check.addEventListener("change",()=>state.relaxed=check.checked);
     label.append(check,element("span","ゆっくり遊ぶ（伊都の速度と衝突の減速をやさしくする。物語と結末の条件は同じ）"));panel.append(label);
-    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(RG_SCRIPT.intro,()=>startRide("outbound"));},"primary"));panel.append(actions);
+    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(RG_SCRIPT.intro,()=>startRide("outbound"));},"primary"),button("騎馬レースだけ遊ぶ",()=>grid("outbound")));panel.append(actions);
     panel.append(element("p","約8〜12分を想定した試作。鎌倉期の武家の館を着想源とする創作で、人物・事件・書状は架空です。","subtle"));
   }
+  function bestKey(dir){return "rg-best-v2-"+dir+(state.relaxed?"-easy":"-normal");}
+  function best(dir){try{return Number(localStorage.getItem(bestKey(dir)))||0;}catch{return 0;}}
+  function clockText(t){return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")+"."+String(Math.floor(t*100)%100).padStart(2,"0");}
+  function grid(dir){
+    closeModals();race.stop();defense.stop();solo=true;openTime=0;
+    displayState.finished=false;phase("grid","");world.setEra("past");world.show("ride");
+    race.start({direction:dir,relaxed:state.relaxed});race.pause(true);
+    world.horse.position.copy(world.sampleRoute(41).position);world.horse.rotation.y=Math.PI;
+    clearPanel();
+    panel.append(element("span","鎌倉　／　騎馬競べ　　"+Math.round(world.routeLength)+" m","tag"),element("h1","霧の渡し"),element("p","伊都の後ろで風をよけ、丸太を越えて一気に抜こう。","lead"));
+    const row=element("div",undefined,"actions"),swap=button(dir==="outbound"?"往路　館へ ⇄":"復路　川上へ ⇄",()=>grid(dir==="outbound"?"return":"outbound"));
+    row.append(swap,button(state.relaxed?"難度　やさしい":"難度　標準",()=>{state.relaxed=!state.relaxed;grid(dir);}));
+    const stats=element("p",best(dir)?"自己ベスト　"+clockText(best(dir)):"初走　／　記録なし","subtle");
+    panel.append(row,stats,element("p","自動で発進・旋回。左右で移動、跳ぶで丸太越え。疾走は長押し。","subtle"));
+    const actions=element("div",undefined,"actions");
+    actions.append(button("出走する",()=>startRide(dir),"primary"),button("物語へ",start));panel.append(actions);
+  }
+  function finishCard(r,again=false){
+    phase("finish","");clearPanel();world.show("ride");
+    world.horse.position.copy(world.sampleRoute(41).position);world.horse.rotation.y=Math.PI;
+    displayState.finished=true;
+    const record=again?r.previous:best(r.direction),improved=!record||r.time<record;
+    r.previous=record;lastResult=r;
+    if(improved&&!again)try{localStorage.setItem(bestKey(r.direction),String(r.time));}catch{}
+    panel.append(element("span",r.rank===1?"一着　／　伊都に勝利":"二着　／　伊都が先着","tag"),element("h1",clockText(r.time)),
+      element("p",(improved?"自己ベスト更新！":"自己ベスト　"+clockText(record))+(record?"　前記録比 "+(r.time>=record?"+":"")+(r.time-record).toFixed(2)+" 秒":""),"lead"),
+      element("p","華麗な回避 "+race.state.perfect+" 回　／　接触 "+r.collisions+" 回"),
+      element("p",r.collisions?"丸太の手前で跳び、岩は左右にかわそう。":"伊都のすぐ後ろで風をよけ、馬の息を残して終盤へ。","subtle"));
+    const actions=element("div",undefined,"actions");
+    actions.append(button("もう一走",()=>startRide(r.direction),"primary"),button("コース選択",()=>grid(r.direction)),button("物語へ",start));
+    if(replay.available)actions.insertBefore(button("走りを見返す",()=>{phase("replay","");replay.start();}),actions.children[1]);
+    panel.append(actions);
+  }
   function startRide(direction){
+    replay.reset();fx.unlock();fx.reset();prevHit=prevClean=noticeUntil=0;
     phase(direction==="outbound"?"ride-out":"ride-back",direction==="outbound"?"伊都と霧の道を越え、川向こうの館へ":"同じ道を戻り、まだ灯のある館へ");
     world.show("ride");race.start({direction,relaxed:state.relaxed});resetInput();
+    if(solo){countdown=3;rideControls.hidden=true;signal.hidden=false;signal.textContent="3";}
   }
   function onRideFinish(result){
+    if(solo){replay.record(race.state);resetInput();race.stop();finishCard(result);return;}
     state.rides.push(result);resetInput();race.stop();
     if(result.direction==="outbound"){
       phase("future","荒れた館で、見覚えのあるものを二つ以上探す");world.setEra("future");world.show("estate");world.focusCamera(camera,"estate");showClues();
@@ -104,17 +153,75 @@ var RG_DEMO=(function(){
   function formatTime(seconds){const s=Math.floor(seconds);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
   function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.speed<.5&&!cruise?"走るを押すと出発。画面の左右をタップで移動":data.hint;}
   function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+  const eye=new THREE.Vector3(),aim=new THREE.Vector3(),offsetView=new THREE.Vector3();
+  function track(dt){
+    const s=race.state,horse=world.horse,mode=state.phase;
+    if(mode==="replay"){
+      const step=dt*Number($("replaySpeed").value);
+      if(!replay.play(step)){finishCard(lastResult,true);return;}
+      $("replayTime").textContent=clockText(replay.elapsed);
+      course.tick(step,time,replay.state);fx.tick(step,replay.state);return;
+    }
+    if(mode==="grid"||mode==="finish"){
+      openTime+=dt;
+      const gridView=mode==="grid",t=reduced?0:Math.sin(openTime*.32),narrow=camera.aspect<.85;
+      const distance=narrow?9.4:5.5;
+      eye.set(distance*(.91+t*.06),2.15+t*.36,distance*(.46-t*.18)).applyQuaternion(horse.quaternion).add(horse.position);
+      aim.copy(horse.position);aim.y+=narrow?-.12:1.32;
+      if(!narrow)aim.addScaledVector(offsetView.copy(aim).sub(eye).cross(camera.up).normalize(),-1.1);
+      camera.position.copy(eye);camera.lookAt(aim);
+      horse.userData.animate(dt,0,0,0,time);world.rival.visible=false;
+      if(!gridView)world.horse.visible=true;
+    }
+    if(riding()){
+      const speed=s.speed/15;
+      if(!reduced){
+        camera.fov+=((54+speed*5+(s.boost>0?2:0))-camera.fov)*(1-Math.exp(-dt*4));camera.updateProjectionMatrix();
+        const stride=(horse.userData.stride||0)*Math.PI*2;
+        camera.position.y+=Math.sin(stride)*.048*speed;
+      }
+      const rem=world.routeLength-s.distance;
+      if(s.perfect>prevClean||s.collisions>prevHit){
+        const hit=s.collisions>prevHit;
+        split.textContent=hit?"接触　減速":"鮮やか！　×"+s.combo+"　加速";
+        split.dataset.hit=String(hit);noticeUntil=s.time+1.05;
+      }
+      prevClean=s.perfect;prevHit=s.collisions;
+      if(s.time>=noticeUntil){
+        split.dataset.hit="false";
+        split.textContent=rem<60?"残り "+Math.ceil(rem)+" m":s.draft>.45?"風よけ":s.boost>0?"加速中":"";
+      }
+      split.hidden=!split.textContent;
+      if(!countdown&&s.time>.7)signal.hidden=true;
+      if(solo&&!countdown&&s.time>0&&!cruise&&s.speed<.5)$("raceHint").textContent="「走る」で再発進";
+      if(solo)$("raceTime").textContent=clockText(s.time);
+      $("raceRank").textContent=(s.distance>=s.rivalDistance?"1":"2")+" / 2";
+      $("toGo").textContent=Math.ceil(rem)+" m";
+      $("pursuer").style.left=Math.min(100,100*s.rivalDistance/world.routeLength)+"%";
+      $("leader").style.left=Math.min(100,100*s.distance/world.routeLength)+"%";
+      if(countdown)$("raceHint").textContent="合図で自動発進。左右タップで移動";
+    }
+    if(course.root.visible)course.tick(dt,time,riding()?s:displayState);fx.tick(dt,s);
+  }
+  function modeKey(){return fx.root.visible?"track":"story";}
   function step(dt){
     if(disposed)return;dt=Math.min(.08,Math.max(0,dt));
     const era=world.root.userData.era;
-    if(era!==eraSeen){eraSeen=era;const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;}
-    if(!state.paused){time+=dt;if(riding()&&(race.state.time>0||controls.throttle)){
-      race.frame(dt,time);
+    if(era+modeKey()!==eraSeen){eraSeen=era+modeKey();const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;
+      if(fx.root.visible){scene.background.setHex(0x80bbdb).convertSRGBToLinear();scene.fog.color.setHex(0xe2dac1).convertSRGBToLinear();scene.fog.near=28;scene.fog.far=128;sun.intensity=1.15;}
+      else scene.fog.near=65;}
+    if(!state.paused){time+=dt;
+    if(countdown>0){
+      countdown=Math.max(0,countdown-dt);signal.textContent=countdown?String(Math.ceil(countdown)):"出走";
+      if(!countdown){rideControls.hidden=false;setCruise(true);syncInput();}
+    }
+    if(!countdown&&riding()&&(race.state.time>0||controls.throttle)){
+      race.frame(dt,time);if(solo&&riding())replay.record(race.state);
       if(tapTime>0&&(tapTime-=dt)<=0){tapSteer=0;syncInput();}
-    }if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
+    }if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);if(fx.root.visible)track(dt);}renderer.render(scene,camera);
   }
   function loop(now){if(disposed)return;step(last?Math.min((now-last)/1000,.05):0);last=now;raf=requestAnimationFrame(loop);}
-  function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
+  function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();fx.dispose();course.dispose();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
   function fatal(error){$("fatal").hidden=false;$("fatal").textContent="体験版を開始できませんでした。ページを再読み込みしてください。 "+error.message;console.error(error);}
   try{
     if(typeof THREE==="undefined"||THREE.REVISION!=="128")throw new Error("Three.js r128 が必要です");
@@ -126,15 +233,19 @@ var RG_DEMO=(function(){
     const palette=new Set();
     world.root.traverse(o=>{if(o.material)palette.add(o.material);});
     palette.forEach(m=>m.color.convertSRGBToLinear());
+    replay=RG_REPLAY.create(world,camera);course=RG_COURSE.create({world,scene});
+    course.root.traverse(o=>{if(o.name==="starting standard")standards.push(o);});
+    $("replayEnd").onclick=()=>finishCard(lastResult,true);fx=RG_TRACK_FX.create({world,scene,camera});
     race=RG_RACE.create({world,camera,onFinish:onRideFinish,onHUD});defense=RG_DEFENSE.create({host:$("defenseHost"),world,camera,onFinish:finish});
     $("brand").textContent=RG_SCRIPT.title;document.title=RG_SCRIPT.title+" — 第2ストーリー体験版";
+    $("audioToggle").onclick=()=>{$("audioToggle").textContent="蹄の音・風音　"+(fx.toggle()?"オン":"オフ");};
     $("pauseNotes").onclick=()=>{closePause();openNotebook(false);};
     $("pauseBtn").addEventListener("click",pauseMenu);$("resumeBtn").addEventListener("click",closePause);$("restartBtn").addEventListener("click",start);
     $("retryRideBtn").addEventListener("click",()=>{const direction=state.phase==="ride-out"?"outbound":"return";closePause();startRide(direction);});
     $("notebookBtn").addEventListener("click",()=>openNotebook(false));$("closeNotebookBtn").addEventListener("click",closeNotebook);
     $("pauseDialog").addEventListener("cancel",e=>{e.preventDefault();closePause();});$("notebookDialog").addEventListener("cancel",e=>{e.preventDefault();if(!requiredNotebook)closeNotebook();});
     document.querySelectorAll("[data-control]").forEach(b=>{
-      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();if(b===runButton)setCruise(!cruise);
+      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused||countdown)return;fx.unlock();e.preventDefault();if(b===runButton)setCruise(!cruise);
         b.dataset.started=String(race.state.time);
         pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
       b.addEventListener("pointermove",e=>{
@@ -155,7 +266,7 @@ var RG_DEMO=(function(){
     runButton.addEventListener("click",e=>{if(e.detail===0&&riding()&&!state.paused){setCruise(!cruise);syncInput();}});
     const road=renderer.domElement;
     road.addEventListener("pointerdown",e=>{
-      if(!riding()||state.paused||drag)return;
+      if(!riding()||state.paused||countdown||drag)return;
       drag={id:e.pointerId,x:e.clientX,value:0,moved:false};syncInput();road.setPointerCapture(e.pointerId);
     });
     road.addEventListener("pointermove",e=>{
@@ -173,10 +284,10 @@ var RG_DEMO=(function(){
       }
     });
     const gameKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft","ShiftRight"]);
-    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
+    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||countdown||!gameKeys.has(e.code))return;fx.unlock();e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
     addEventListener("keyup",e=>{if(gameKeys.has(e.code)){keys.delete(e.code);syncInput();}});
-    addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"))pauseMenu();});
-    addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();start();raf=requestAnimationFrame(loop);
+    addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense"||state.phase==="replay")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"||state.phase==="replay"))pauseMenu();});
+    addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();if(new URLSearchParams(location.search).get("race")==="1")grid("outbound");else start();raf=requestAnimationFrame(loop);
   }catch(error){fatal(error);}
   return {state,start,pause:pauseMenu,step,get world(){return world;},get race(){return race;},get defense(){return defense;},get camera(){return camera;},get renderer(){return renderer;},dispose};
 })();

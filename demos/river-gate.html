@@ -107,18 +107,59 @@ body[data-phase^=ride] #scene{touch-action:none}
 .rgd-panel[data-phase=run] .rgd-actions,.rgd-panel:not([data-phase=plan]) :is(.rgd-columns,.rgd-lead,.rgd-fiction),.rgd-panel:not([data-phase=run]) .rgd-live,.rgd-panel[data-phase=plan] .rgd-status{display:none}
 @media(max-width:600px){.rgd-panel{bottom:8px;width:calc(100% - 16px);padding:8px;max-height:calc(100% - 16px);font-size:14px}.rgd-columns{grid-template-columns:1fr;gap:8px}.rgd-header h2{font-size:17px}.rgd-actions{justify-content:stretch}.rgd-actions button{flex:1 1 120px;font-size:13px;padding:6px}.rgd-panel .rgd-clause{font-size:17px}.rgd-field select{font-size:15px}}
 @media(orientation:landscape) and (max-height:500px){.rgd-panel{bottom:6px;max-height:calc(100% - 12px);padding:10px 14px}.rgd-header h2{font-size:17px}.rgd-fiction{margin:3px 0}.rgd-columns{gap:14px}.rgd-panel .rgd-clause{font-size:16px}}
+
+body:is([data-phase=grid],[data-phase=finish]) #objective{display:none}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel{
+  background:linear-gradient(135deg,#142e35fa,#172b30f2);color:#fff3d8;border:1px solid #daba7c;
+  padding:clamp(15px,2vw,30px);width:min(415px,39vw);box-shadow:0 14px 42px #00171c4d;max-height:calc(100dvh - 94px)
+}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel h1{font:700 clamp(30px,4vw,50px)/1.2 "Yu Mincho",serif;letter-spacing:.08em}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel .tag{background:#cd9b5a12;color:#ffdc99;letter-spacing:.17em;padding:5px 9px}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel button{background:#203f46;color:#fff3d8;border-color:#b49c6a88;min-width:108px}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel button.primary{background:#b94927;color:white;border-color:#ffb373}
+body:is([data-phase=grid],[data-phase=finish]) #storyPanel .subtle{margin:9px 0 0}
+#raceSignal,#raceSplit{position:absolute;z-index:4;top:30%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:#fff8d9;text-shadow:0 2px 5px #181b18;font:bold 80px/1 serif;white-space:nowrap}
+#raceSplit{top:23%;font:bold 17px/1.4 sans-serif;border-bottom:2px solid #f7c167;background:#122b32df;padding:4px 12px}
+#raceSplit[data-hit=true]{border-color:coral}
+@media(orientation:portrait){
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel{width:calc(100% - 20px);left:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:none;max-height:46dvh}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel p{line-height:1.45;font-size:13px;margin-bottom:5px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .actions{margin-top:7px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel h1{margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel{width:44vw;max-height:calc(100dvh - 70px);padding:10px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel :is(p,.tag,h1){margin:0 0 4px;line-height:1.3}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .actions{margin-top:5px;gap:4px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel button{padding:4px;font-size:12px;min-width:90px}
+ body:is([data-phase=grid],[data-phase=finish]) #storyPanel .lead{display:none}
+ #raceSplit{top:26%;font-size:12px}
+}
+body[data-phase=replay] #objective{display:none}
+#replayBar:not([hidden]){position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 13px;background:#122b32eb;color:#ffe3a8;border-radius:8px;white-space:nowrap}
+#replayBar select{font:16px sans-serif;padding:6px;min-height:44px}
+#raceRank{color:#ffda83;white-space:nowrap}
+#raceHUD .raceStats{gap:6px;font-variant-numeric:tabular-nums}
+.routeBar{position:relative;flex:1;display:flex}
+.routeBar i{position:absolute;border-radius:50%;width:8px;height:8px;background:#98deff;transform:translate(-50%,-3px)}
+.routeBar #leader{background:#ffbe60;transform:translate(-50%,4px)}
+#toGo{white-space:nowrap}
+@media(max-width:365px){#raceHUD .raceStats{font-size:10px}#raceHUD .raceStats strong{font-size:11px}#raceHint{font-size:11px}}
+@media(orientation:landscape) and (max-height:510px){#raceHUD .raceStats{font-size:10px}}
 </style>
 </head>
 <body>
 <div id="scene" aria-label="霧の道と館の立体風景"></div>
 <header id="topbar"><div><span class="eyebrow">第2ストーリー・体験版</span><strong id="brand">渡し守の二つの灯</strong></div><nav aria-label="操作"><button id="notebookBtn">原典ノート</button><button id="pauseBtn">一時停止</button><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">屋敷へ戻る</a></nav></header>
+<nav id="replayBar" hidden><b id="replayTime"></b><select id="replaySpeed" aria-label="再生速度"><option value="0.5">スロー</option><option value="1" selected>等速</option><option value="2">2倍</option></select><button id="replayEnd">結果へ</button></nav>
+<div id="raceSignal" hidden></div><div id="raceSplit" hidden></div>
 <div id="objective" role="status"></div>
-<aside id="raceHUD" hidden><div class="raceStats"><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label>道のり <progress id="distance" max="1" value="0"></progress></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
+<aside id="raceHUD" hidden><div class="raceStats"><b id="raceRank">1 / 2</b><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label><span id="toGo"></span><span class="routeBar"><progress id="distance" max="1" value="0"></progress><i id="pursuer"></i><i id="leader"></i></span></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
 <main id="storyPanel" class="paper"></main>
 <section id="defenseHost" aria-label="館の防衛" hidden></section>
 <div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ寄る">◀</button><button data-control="right" aria-label="右へ寄る">▶</button></div><div class="gait"><button data-control="jump">↑ 跳ぶ</button><button data-control="throttle" aria-pressed="false">走る</button><button data-control="sprint">疾走</button></div></div>
 <div id="keyHelp" hidden>W / ↑ 加速　S / ↓ 減速　A・D / ←・→ 操舵　Space 跳ぶ　Shift 駆ける</div>
-<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="pauseNotes">原典ノート</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
+<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="audioToggle">蹄の音・風音　オン</button><button id="pauseNotes">原典ノート</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
 <dialog id="notebookDialog" class="paper"><div class="dialogTitle"><span class="eyebrow">物語の外で読む・原典ノート</span><button id="closeNotebookBtn" aria-label="原典ノートを閉じる">閉じる</button></div><div id="notebookBody"></div></dialog>
 <div id="fatal" class="paper" hidden role="alert"></div>
 <noscript>この体験版はJavaScriptを有効にすると遊べます。</noscript>
@@ -192,14 +233,367 @@ var RG_WORLD=(function(){
     box(savedProps,lightWood,1.6,.15,.6,6,.52,5,'repaired-bench');for(sign=-1;sign<=1;sign+=2)box(savedProps,wood,.12,.45,.45,6+sign*.6,.225,5);ellipsoid(savedProps,material(0xa87754),5.7,.79,5,.16,.22,.16,'water-jar');
     function person(parent,name,clothing,height){var p=group(parent,name),body=group(p,'body',0,0,0),scale=height||1;p.scale.setScalar(scale);var legL=group(body,'leg-left',-.13,.75,0),legR=group(body,'leg-right',.13,.75,0);[legL,legR].forEach(function(l){ellipsoid(l,clothing,0,-.25,0,.135,.30,.14);beam(l,clothing,[0,-.43,0],[0,-.69,.02],.07);ellipsoid(l,darkWood,0,-.70,.09,.105,.065,.18);});ellipsoid(body,clothing,0,1.03,0,.31,.39,.18,'upper-garment');box(body,darkWood,.59,.08,.37,0,.90,0,'belt');beam(body,skin,[0,1.29,0],[0,1.43,0],.09);ellipsoid(body,skin,0,1.53,.015,.14,.19,.13,'head');ellipsoid(body,darkWood,0,1.65,-.025,.15,.095,.13,'hair');for(sign=-1;sign<=1;sign+=2){beam(body,clothing,[sign*.24,1.23,0],[sign*.36,.91,.11],.115);beam(body,skin,[sign*.36,.91,.11],[sign*.32,.80,.16],.055);}p.userData.legs=[legL,legR];return p;}
     var residents=group(pastProps,'residents');var worker=person(residents,'stable-worker',cloth);worker.position.set(-8,0,-1.8);worker.rotation.y=-.8;var cook=person(residents,'water-carrier',rust);cook.position.set(-5.6,0,1);cook.rotation.y=.8;
-    function horseModel(name,coatColor,riderMat){var h=group(root,name),coat=material(coatColor),muzzle=material(0x948477),mane=material(0x3e3932),hoof=material(0x504a40),leather=material(0x5b4738),body=group(h,'horse-body',0,0,0);ellipsoid(body,coat,0,1.31,-.05,.47,.56,.91,'barrel');var chest=ellipsoid(body,coat,0,1.42,.53,.43,.52,.48,'chest');ellipsoid(body,coat,0,1.39,-.64,.46,.49,.43,'haunches');
-      var legs=[];for(var front=0;front<2;front++)for(sign=-1;sign<=1;sign+=2){var lg=group(body,(front?'fore':'hind')+'-leg',sign*.30,1.34,front?.57:-.62);ellipsoid(lg,coat,0,-.22,0,.15,.32,.18);beam(lg,coat,[0,-.34,0],[0,-.70,front?.04:.13],.095,.066);ellipsoid(lg,coat,0,-.69,front?.04:.13,.078,.105,.08,'knee');beam(lg,coat,[0,-.70,front?.04:.13],[0,-1.16,.03],.058,.048);ellipsoid(lg,hoof,0,-1.235,.075,.09,.105,.135,'hoof');legs.push(lg);}
-      var neck=group(body,'neck-pivot',0,1.48,.55);ellipsoid(neck,coat,0,.35,.22,.30,.58,.34,'neck-base');var ng=ellipsoid(neck,coat,0,.67,.37,.22,.50,.27,'tapered-neck');ng.rotation.x=.35;var head=group(neck,'head-pivot',0,.94,.47);ellipsoid(head,coat,0,0,.12,.22,.29,.34,'skull');ellipsoid(head,coat,0,-.15,.35,.19,.19,.37,'nasal-bridge');var nose=ellipsoid(head,muzzle,0,-.24,.59,.20,.14,.17,'muzzle');for(sign=-1;sign<=1;sign+=2){ellipsoid(head,coat,sign*.14,.31,-.02,.065,.21,.08,'ear');ellipsoid(head,muzzle,sign*.14,.32,.04,.030,.13,.015,'ear-inner');ellipsoid(head,material(0x261f1b),sign*.195,.035,.27,.032,.035,.047,'eye');ellipsoid(head,material(0xb8a48b),sign*.202,.072,.26,.023,.012,.044,'brow');ellipsoid(head,darkWood,sign*.145,-.22,.71,.034,.026,.017,'nostril');beam(head,leather,[sign*.21,.16,.11],[sign*.19,-.24,.48],.018);beam(head,leather,[sign*.19,-.24,.48],[sign*.19,-.23,.63],.018);}beam(head,leather,[-.18,-.17,.63],[.18,-.17,.63],.025,'noseband');
-      for(i=0;i<10;i++)ellipsoid(neck,mane,0,.05+i*.105,.01+i*.035,.045,.12,.13,'mane-lock');var tail=group(body,'tail-root',0,1.5,-.91);beam(tail,mane,[0,0,0],[.05,-.70,-.28],.09,.045);ellipsoid(tail,mane,.05,-.72,-.29,.10,.25,.10,'tail-tip');
-      ellipsoid(body,riderMat,0,1.75,-.08,.48,.095,.56,'saddle-cloth');ellipsoid(body,leather,0,1.84,-.08,.36,.075,.36,'saddle-seat');for(sign=-1;sign<=1;sign+=2){ellipsoid(body,wood,0,1.96,sign*.28-.08,.35,.13,.08,'saddle-bow');var strap=beam(body,leather,[sign*.37,1.8,-.08],[sign*.48,.89,.05],.026);var stirrup=mesh(body,geo('stirrup',function(){return new T.TorusGeometry(.10,.022,5,12);}),iron,sign*.49,.86,.07);stirrup.rotation.y=Math.PI/2;stirrup.scale.y=.75;}
-      var rider=group(body,'rider-pelvis',0,1.89,-.08);ellipsoid(rider,riderMat,0,.06,0,.27,.15,.25,'seated-hips');var torso=group(rider,'rider-torso');ellipsoid(torso,riderMat,0,.36,0,.28,.35,.18,'jacket');box(torso,darkWood,.52,.07,.34,0,.13,0,'sash');beam(torso,skin,[0,.58,0],[0,.71,.015],.09);ellipsoid(torso,skin,0,.83,.025,.14,.18,.13,'rider-head');ellipsoid(torso,darkWood,0,.94,-.015,.145,.085,.13,'rider-hair');mesh(torso,coneGeo,darkWood,0,1.09,-.015,.12,.30,.10,'soft-cap');for(sign=-1;sign<=1;sign+=2){beam(rider,riderMat,[sign*.17,.04,.08],[sign*.46,-.36,.24],.14,.105);beam(rider,riderMat,[sign*.46,-.36,.24],[sign*.49,-.91,.14],.09,.06);ellipsoid(rider,darkWood,sign*.49,-.96,.22,.09,.065,.16,'riding-foot');beam(torso,riderMat,[sign*.23,.54,0],[sign*.31,.31,.22],.105,.08);beam(torso,riderMat,[sign*.31,.31,.22],[sign*.20,.27,.48],.075,.055);ellipsoid(torso,skin,sign*.20,.27,.48,.06,.06,.07,'rein-hand');beam(body,leather,[sign*.2,2.16,.40],[sign*.18,2.13,1.55],.014,null,'reins');}
-      h.userData.animate=function(dt,speed,jump,lean,time){var gait=Math.min(1,Math.abs(speed)/4),phase=time*(4+Math.abs(speed)*.65),breath=Math.max(0,Math.min(1,h.userData.breath||0));body.position.y=Math.sin(phase*2)*.035*gait;body.rotation.z=-lean*.10;for(var k=0;k<4;k++)legs[k].rotation.x=Math.sin(phase+(k===0||k===3?0:Math.PI))*.48*gait+(jump?.35:0);neck.rotation.x=Math.sin(phase)*.025*gait;torso.rotation.x=-gait*.10+Math.sin(phase*2)*.025*gait;tail.rotation.z=Math.sin(time*2)*.12;chest.scale.x=.43*(1+Math.sin(time*(2.5+breath*3))*.012*breath);nose.scale.x=.20*(1+Math.sin(time*(2.5+breath*3))*.025*breath);};
-      h.userData.parts={body:body,head:head,neck:neck,rider:rider,legs:legs,tail:tail};return h;
+    function horseModel(name,coatColor,riderMat){
+      var h=group(root,name),body=group(h,'horse-body');
+      var coat=material(coatColor,{roughness:.76});
+      var lightCoat=material(coat.color.clone().lerp(new T.Color(0xffe1bb),.17).getHex());
+      var darkCoat=material(coat.color.clone().multiplyScalar(.68).getHex());
+      var muzzle=material(0x766660),mane=material(0x352924),hairLight=material(0x4c3b32);
+      var hoof=material(0x413936,{roughness:.62}),shoe=material(0x393b3c,{metalness:.48});
+      var leather=material(0x503227),trim=material(0x895038),braid=material(0xc3a271);
+      var brass=material(0xa9864b,{roughness:.41,metalness:.57});
+      var horseSphere=geo('horse-muscle',function(){return new T.SphereGeometry(1,16,11);});
+      var hoofGeo=geo('horse-hoof',function(){return new T.CylinderGeometry(.76,1,1,14);});
+      var ringGeo=geo('horse-tack-ring',function(){return new T.TorusGeometry(1,.16,6,16);});
+      function muscle(parent,mat,x,y,z,sx,sy,sz,label,tilt){
+        var shape=mesh(parent,Math.max(sx,sy,sz)<.13?sphereGeo:horseSphere,mat,x,y,z,sx,sy,sz,label);
+        shape.rotation.x=tilt||0;
+        return shape;
+      }
+      function ring(parent,mat,x,y,z,r,label){
+        var item=mesh(parent,ringGeo,mat,x,y,z,r,r,r,label);
+        item.rotation.y=Math.PI/2;
+        return item;
+      }
+
+      muscle(body,coat,0,1.36,-.10,.425,.43,.82,'ribcage',-.05);
+      muscle(body,coat,0,1.44,-.64,.405,.39,.49,'croup',-.16);
+      muscle(body,darkCoat,0,1.11,-.22,.295,.22,.53,'underbody');
+      var chest=muscle(body,coat,0,1.40,.46,.375,.455,.44,'brisket',.20);
+      muscle(body,coat,0,1.69,.26,.25,.22,.51,'withers',.09);
+      var neck=group(body,'neck-pivot',0,1.49,.46);
+      muscle(neck,coat,0,.34,.18,.268,.56,.31,'neck-base',.50);
+      muscle(neck,coat,0,.62,.35,.187,.43,.225,'poll-to-throat',.50);
+      muscle(neck,lightCoat,0,.44,.31,.20,.38,.187,'throatlatch',.53);
+      var head=group(neck,'head-pivot',0,.89,.48);
+      muscle(head,coat,0,-.03,.10,.181,.212,.26,'skull',.18);
+      muscle(head,coat,0,-.17,.31,.146,.148,.31,'nasal-bridge',-.55);
+      var nose=muscle(head,muzzle,0,-.267,.521,.154,.095,.116,'muzzle');
+      muscle(head,darkCoat,0,-.309,.398,.114,.041,.144,'lower-jaw',-.20);
+      var bridleBits=[],ears=[];
+      for(var side=-1;side<=1;side+=2){
+        var ear=group(head,'ear-pivot',side*.104,.135,-.035);
+        muscle(ear,coat,0,.121,0,.050,.155,.071,'ear',.15);
+        muscle(ear,darkCoat,0,.125,.043,.025,.102,.027,'ear-inner',.13);
+        ear.rotation.z=-side*.18;
+        ears.push(ear);
+        muscle(head,lightCoat,side*.118,-.113,.07,.069,.147,.149,'cheekbone',.30);
+        muscle(head,material(0x241712),side*.160,.019,.235,.032,.043,.051,'eye-socket',.38);
+        muscle(head,material(0x130f0c,{roughness:.12}),side*.178,.023,.245,.025,.028,.033,'eye');
+        muscle(head,material(0xeee0c6),side*.196,.032,.253,.006,.008,.006,'eye-glint');
+        muscle(head,darkCoat,side*.119,-.253,.586,.027,.018,.019,'nostril',.28);
+        beam(head,leather,[side*.156,.125,.075],[side*.168,-.252,.405],.014,.012,'cheekpiece');
+        beam(head,trim,[side*.156,.112,.075],[side*.152,.065,.229],.014,.011,'browband');
+        ring(head,brass,side*.15,-.265,.425,.033,'bit-ring');
+        bridleBits.push(new T.Vector3(side*.15,-.265,.425));
+      }
+      beam(head,trim,[-.140,-.200,.469],[.140,-.200,.469],.018,.018,'noseband');
+      muscle(head,mane,.014,.133,.095,.071,.092,.136,'forelock',.32);
+      var locks=[];
+      for(var j=0;j<7;j++){
+        var lock=group(neck,'mane-lock',.045,.13+j*.109,-.095+j*.051);
+        muscle(lock,j%3===0?hairLight:mane,.023,-.045,-.02,.073,.135,.097,'mane-hair',.35);
+        locks.push(lock);
+      }
+      var tail=group(body,'tail-root',0,1.54,-.975),tailLinks=[];
+      var linkParent=tail;
+      for(j=0;j<5;j++){
+        var link=group(linkParent,'tail-lock',0,j?-.115:0,j?-.115:0);
+        var thickness=.101-j*.013;
+        beam(link,mane,[0,.018,.018],[0,-.147,-.147],thickness,thickness*.86,'tail-hair');
+        muscle(link,mane,0,0,0,thickness,thickness,thickness,'tail-base');
+        muscle(link,hairLight,.035,-.076,-.086,thickness*.49,.105,.143,'tail-strand',.67);
+        tailLinks.push(link);
+        linkParent=link;
+      }
+
+      var legs=[];
+      var rig=[];
+      for(var index=0;index<4;index++){
+        var front=index>=2,left=index%2===0?-1:1;
+        var localHip=new T.Vector3(left*(front?.278:.291),front?1.399:1.427,front?.485:-.615);
+        var leg=group(body,(front?'fore':'hind')+(left<0?'-left':'-right'));
+        var upper=group(leg,front?'shoulder':'hip');
+        var lower=group(leg,front?'knee':'hock');
+        var pastern=group(leg,'fetlock');
+        var foot=group(leg,'hoof-pivot');
+        var upperLength=front?.680:.741,lowerLength=front?.750:.720;
+        muscle(upper,coat,0,-(front?.175:.165),front?-.015:-.018,front?.129:.183,front?.313:.34,front?.152:.202,'proximal-muscle',front?.14:-.27);
+        beam(upper,coat,[0,-.235,0],[0,-upperLength,0],front?.090:.104,.062,'upper-limb');
+        muscle(lower,front?coat:darkCoat,0,0,0,.082,.102,.088,'joint');
+        beam(lower,darkCoat,[0,-.012,0],[0,-lowerLength,0],.060,.046,'cannon-bone');
+        muscle(pastern,darkCoat,0,0,0,.061,.068,.060,'fetlock-joint');
+        beam(pastern,darkCoat,[0,0,0],[0,-.157,0],.050,.057,'pastern');
+        mesh(foot,hoofGeo,hoof,0,.065,.025,.075,.117,.102,'hoof-wall');
+        mesh(foot,hoofGeo,shoe,0,.014,.025,.076,.026,.106,'horseshoe');
+        legs.push(leg);
+        rig.push({front:front,hip:localHip,upper:upper,lower:lower,pastern:pastern,foot:foot,
+          upperLength:upperLength,lowerLength:lowerLength,anchor:new T.Vector3(),launch:new T.Vector3(),
+          last:new T.Vector3(),planted:false,lifting:false});
+      }
+
+      function blanket(side,mat,width,height,depth,x,y,z,rotation,label){
+        var clothPiece=muscle(body,mat,side*x,y,z,width,height,depth,label,rotation);
+        clothPiece.rotation.z=side*.35;
+      }
+      muscle(body,braid,0,1.75,-.11,.432,.096,.558,'blanket-border');
+      muscle(body,riderMat,0,1.77,-.108,.415,.092,.529,'saddle-blanket');
+      muscle(body,leather,0,1.85,-.102,.305,.086,.427,'saddle-seat',.04);
+      muscle(body,trim,0,1.90,-.455,.305,.095,.094,'raised-cantle',-.20);
+      muscle(body,trim,0,1.92,.222,.275,.084,.092,'saddle-pommel',.12);
+      var rider=group(body,'rider-pelvis',0,1.91,-.15);
+      muscle(rider,riderMat,0,.052,0,.238,.145,.193,'rider-hips');
+      var torso=group(rider,'rider-torso');
+      muscle(torso,riderMat,0,.337,.015,.255,.313,.158,'riding-coat');
+      muscle(torso,leather,0,.127,0,.239,.051,.163,'riders-belt');
+      beam(torso,braid,[0,.212,-.136],[0,.524,-.112],.013,.009,'back-seam');
+      beam(torso,riderMat,[-.17,.515,-.093],[.17,.515,-.093],.023,.023,'shoulder-yoke');
+      var riderHead=group(torso,'rider-head-pivot',0,.615,.034);
+      muscle(riderHead,skin,0,.018,.005,.078,.097,.072,'rider-neck');
+      muscle(riderHead,skin,0,.142,.022,.117,.151,.111,'rider-face');
+      muscle(riderHead,darkWood,0,.178,-.037,.124,.129,.084,'hair-and-nape');
+      muscle(riderHead,leather,0,.259,-.015,.136,.082,.135,'leather-riding-cap',.28);
+      muscle(riderHead,trim,0,.225,.086,.131,.024,.075,'cap-brim');
+      var silk=material(0xe6cc94),ink=material(0x251d19),lip=material(0x7a4432);
+      for(var side of [-1,1]){
+        muscle(riderHead,skin,side*.112,.14,.006,.023,.038,.021,'ear');
+        muscle(riderHead,ink,side*.05,.154,.121,.017,.009,.008,'eye');
+        beam(riderHead,ink,[side*.026,.176,.122],[side*.076,.181,.107],.005,.006);
+        muscle(riderHead,darkWood,side*.102,.184,.043,.015,.061,.023,'temple');
+        beam(torso,silk,[side*.108,.59,.031],[-side*.088,.37,.163],.026,.017);
+        beam(torso,leather,[side*.18,.513,-.09],[side*.085,.16,-.155],.018,.01);
+      }
+      muscle(riderHead,skin,0,.126,.13,.017,.032,.02,'nose');
+      muscle(riderHead,lip,0,.087,.119,.027,.005,.006,'mouth');
+      muscle(riderHead,darkWood,0,.314,-.044,.082,.096,.076,'cap-crown',-.5);
+      muscle(torso,braid,0,.39,-.143,.087,.088,.014,'crest');
+      muscle(torso,riderMat,0,.39,-.155,.066,.067,.01,'crest-center');
+      for(var n=0;n<3;n++)muscle(torso,silk,Math.sin(n*2.094)*.031,.39+Math.cos(n*2.094)*.031,-.165,.016,.026,.007,'petal').rotation.z=-n*2.094;
+      var arms=[],boots=[];
+      function adjustable(parent,mat,radius,label){
+        return mesh(parent,cylGeo,mat,0,0,0,radius,1,radius,label);
+      }
+      function armSection(parent,mat,radius,label){
+        var section=group(parent,label);
+        muscle(section,mat,0,-.5,0,radius,.60,radius,label+'-sleeve');
+        return section;
+      }
+      for(side=-1;side<=1;side+=2){
+        blanket(side,braid,.074,.218,.475,.359,1.61,-.153,.11,'blanket-hem');
+        blanket(side,riderMat,.069,.194,.451,.371,1.634,-.155,.11,'blanket-skirt');
+        blanket(side,leather,.050,.185,.266,.409,1.654,-.111,.14,'saddle-flap');
+        beam(body,leather,[side*.337,1.823,-.123],[side*.427,.987,.106],.022,.017,'stirrup-leather');
+        beam(body,trim,[side*.372,1.655,.175],[side*.409,1.487,.162],.024,.023,'girth-billet');
+        var stirrup=ring(body,brass,side*.446,.982,.113,.094,'stirrup');
+        stirrup.scale.y=.104;
+        box(body,brass,.087,.026,.151,side*.447,.905,.106,'stirrup-tread');
+        var boot=group(body,'rider-foot',side*.445,.984,.136);
+        muscle(boot,leather,0,-.019,.049,.075,.068,.122,'boot-vamp',.07);
+        muscle(boot,darkWood,0,-.057,.038,.073,.022,.126,'boot-sole');
+        boots.push({side:side,foot:boot,thigh:armSection(body,riderMat,.102,'rider-thigh'),
+          shin:armSection(body,leather,.071,'rider-shin')});
+        var hand=group(body,'rein-hand');
+        muscle(hand,skin,0,0,0,.055,.051,.063,'rider-knuckles',.12);
+        arms.push({side:side,hand:hand,upper:armSection(body,riderMat,.079,'upper-arm'),
+          lower:armSection(body,riderMat,.061,'forearm'),
+          front:adjustable(body,trim,.014,'rein-to-bit'),back:adjustable(body,trim,.014,'rein-to-hand')});
+      }
+
+      var down=new T.Vector3(0,-1,0),rotation=new T.Quaternion(),bodyInverseRotation=new T.Quaternion(),inverse=new T.Matrix4();
+      var a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3();
+      var axis=new T.Vector3(),bend=new T.Vector3(),span=new T.Vector3();
+      var prevRoot=new T.Vector3(),velocity=new T.Vector3(),goal=new T.Vector3(),toe=new T.Vector3();
+      var torsoFrame=new T.Matrix4(),headFrame=new T.Matrix4();
+      var phase=0,pace=0,lastTime=-1,airborne=false,lastHeight=0,landingLoad=0,bodyJumpPitch=0;
+      var walkOffsets=[0,.50,.75,.25],trotOffsets=[0,.50,.50,0],gallopOffsets=[0,.13,.54,.39];
+      var clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,fullTurn=Math.PI*2;
+      function smooth(t){return t*t*(3-2*t);}
+      function aim(object,start,end,scale){
+        span.subVectors(end,start);
+        var length=span.length();
+        object.position.copy(start);
+        object.quaternion.setFromUnitVectors(down,span.divideScalar(length||1));
+        if(scale)object.scale.y=length;
+      }
+      function connect(object,start,end){
+        span.subVectors(end,start);
+        var length=span.length();
+        object.position.copy(start).addScaledVector(span,.5);
+        object.quaternion.setFromUnitVectors(up,span.divideScalar(length||1));
+        object.scale.y=length;
+      }
+      function solveLeg(limb,toeLocal,fold,plant){
+        // Sole, fetlock and shoulder targets use the same body coordinate frame.
+        var hoofAngle=plant?0:fold*(limb.front?-1.02:.71);
+        rotation.setFromAxisAngle(axis.set(1,0,0),hoofAngle);
+        a.set(0,.157,-.033).applyQuaternion(rotation).add(toeLocal);
+        d.subVectors(a,limb.hip);
+        var distance=d.length(),u=limb.upperLength,v=limb.lowerLength;
+        d.divideScalar(distance||1);
+        var reach=clamp(distance,.20,u+v-.005);
+        var projection=(u*u-v*v+reach*reach)/(2*reach);
+        bend.set(0,0,limb.front?-1:1).addScaledVector(d,limb.front?d.z:-d.z).normalize();
+        b.copy(limb.hip).addScaledVector(d,projection).addScaledVector(bend,Math.sqrt(Math.max(0,u*u-projection*projection)));
+        // Preserve the sole lock under lateral motion and bridge approaches.
+        c.copy(limb.hip).addScaledVector(d,reach);
+        aim(limb.upper,limb.hip,b,false);
+        aim(limb.lower,b,c,false);
+        aim(limb.pastern,c,toeLocal,true);
+        limb.pastern.scale.y/=.157;
+        limb.foot.position.copy(toeLocal);
+        limb.foot.quaternion.copy(rotation);
+        if(plant)limb.foot.quaternion.premultiply(bodyInverseRotation);
+      }
+      function alignment(){
+        body.updateMatrix();
+        bodyInverseRotation.copy(body.quaternion).invert();
+        inverse.multiplyMatrices(h.matrix,body.matrix).invert();
+        torso.updateMatrix();
+        rider.updateMatrix();
+        torsoFrame.multiplyMatrices(rider.matrix,torso.matrix);
+        neck.updateMatrix();
+        head.updateMatrix();
+        headFrame.multiplyMatrices(neck.matrix,head.matrix);
+      }
+      function poseRider(rise,drive,jumpBlend,wave){
+        rider.position.set(0,1.91+rise,-.15+drive*.077);
+        torso.rotation.x=.12+drive*.63+jumpBlend*.24+wave*.042*drive;
+        torso.rotation.z=-body.rotation.z*.55;
+        riderHead.rotation.x=-torso.rotation.x*.57;
+      }
+      function moveRider(drive,jumpBlend,wave){
+        for(var k=0;k<arms.length;k++){
+          var arm=arms[k],boot=boots[k],s=arm.side;
+          a.set(s*.188,.505,.033).applyMatrix4(torsoFrame);
+          b.set(s*.273,.315,.154).applyMatrix4(torsoFrame);
+          b.z-=.085*drive;
+          c.set(s*.191,1.997+.07*drive+jumpBlend*.145,.346+drive*.289+jumpBlend*.145+wave*.027);
+          arm.hand.position.copy(c);
+          aim(arm.upper,a,b,true);
+          aim(arm.lower,b,c,true);
+          a.copy(bridleBits[k]).applyMatrix4(headFrame);
+          b.copy(a).lerp(c,.52);
+          b.y-=.038-drive*.023;
+          b.x+=s*.051;
+          connect(arm.front,a,b);
+          connect(arm.back,b,c);
+          a.set(s*.153,.045,.025).add(rider.position);
+          b.set(s*.436,1.412+drive*.066,.233+drive*.229+jumpBlend*.071);
+          c.copy(boot.foot.position);
+          aim(boot.thigh,a,b,true);
+          aim(boot.shin,b,c,true);
+          boot.foot.rotation.x=.10+drive*.20;
+        }
+      }
+      function animate(dt,speed,jump,lean,time){
+        speed=Math.abs(speed);
+        var reset=time<lastTime||lastTime<0||h.position.distanceToSquared(prevRoot)>9;
+        var jumping=jump>.001;
+        velocity.set(0,0,0);
+        if(!reset&&dt>0){
+          velocity.subVectors(h.position,prevRoot).multiplyScalar(1/dt);
+          velocity.y=0;
+          velocity.clampLength(0,Math.max(1,speed*1.35));
+        }
+        if(reset){phase=0;pace=speed;airborne=false;lastHeight=0;landingLoad=0;bodyJumpPitch=0;}
+        pace+= (speed-pace)*(1-Math.exp(-dt*10));
+        var walkToTrot=smooth(clamp((pace-2.2)/2.8,0,1));
+        var trotToGallop=smooth(clamp((pace-5)/3,0,1));
+        var activity=smooth(clamp(pace/1.35,0,1));
+        var frequency=Math.min(2.55,pace/mix(mix(1.65,2.53,walkToTrot),mix(3.9,5.75,clamp((pace-8)/6.5,0,1)),trotToGallop));
+        var duty=mix(mix(.67,.46,walkToTrot),.17,trotToGallop);
+        if(!jumping&&airborne){
+          // Restore the stride with the lead fore hoof bearing the landing.
+          phase=mix(mix(walkOffsets[2],trotOffsets[2],walkToTrot),gallopOffsets[2],trotToGallop)+.014;
+          landingLoad=1;
+        }else phase=(phase+dt*frequency)%1;
+        landingLoad*=Math.exp(-dt*12);
+        h.userData.stride=phase;
+        var p=phase*fullTurn,roll=Math.sin(p),wave=Math.sin(p-.27);
+        var breath=clamp(h.userData.breath||0,0,1);
+        var breathing=Math.sin(time*(2.5+breath*3))*(.19+breath*.81);
+        var jumpBlend=jumping?smooth(clamp(jump/.48,0,1)):0;
+        var rising=jump>lastHeight;
+        var targetPitch=jumping?clamp(-(jump-lastHeight)/Math.max(dt,.001)*.052,-.27,.24)*(.58+jumpBlend*.42):0;
+        bodyJumpPitch+=(targetPitch-bodyJumpPitch)*(1-Math.exp(-dt*19));
+        body.position.y=(Math.cos(p*2)*.018*(1-trotToGallop)+(wave*.079-.022)*trotToGallop)*activity*(1-jumpBlend)-.101*landingLoad;
+        body.rotation.set((Math.sin(p+.26)*.098*trotToGallop+Math.sin(p*2)*.013*(1-trotToGallop))*activity*(1-jumpBlend)+bodyJumpPitch,0,-lean*.23+roll*.034*activity);
+        neck.rotation.x=(Math.cos(p-.64)*.124*trotToGallop+Math.sin(p)*.035*(1-trotToGallop))*activity-bodyJumpPitch*.50+landingLoad*.065;
+        neck.rotation.y=lean*.16+roll*.038*activity;
+        head.rotation.x=-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
+        chest.scale.x=.375*(1+breathing*.021);
+        nose.scale.x=.154*(1+breathing*.042);
+        for(var k=0;k<ears.length;k++)ears[k].rotation.x=.075*Math.sin(time*3.35+k*1.4)-trotToGallop*.13;
+        for(k=0;k<locks.length;k++){
+          locks[k].rotation.x=-trotToGallop*.28+Math.sin(p-k*.40)*activity*.30;
+          locks[k].rotation.z=.10+Math.sin(p-k*.25)*activity*.23;
+        }
+        tail.rotation.y=lean*.42+.15*Math.sin(time*2.5)+roll*.17*activity;
+        for(k=0;k<tailLinks.length;k++){
+          tailLinks[k].rotation.x=(k===0?.52:.09)*trotToGallop+Math.sin(p-k*.47)*activity*(k===0?.24:.14);
+          tailLinks[k].rotation.y=Math.sin(time*3-k*.53)*(.07+k*.012)+Math.sin(p-k*.49)*activity*.10;
+        }
+        poseRider(.025*activity+(.135+wave*.056)*trotToGallop+jumpBlend*.24,trotToGallop,jumpBlend,wave);
+        h.updateMatrix();
+        alignment();
+
+        for(k=0;k<rig.length;k++){
+          var limb=rig[k],offset=mix(mix(walkOffsets[k],trotOffsets[k],walkToTrot),gallopOffsets[k],trotToGallop);
+          var localPhase=(phase+1-offset)%1;
+          var standing=speed<.10,contact=!jumping&&(standing||localPhase<duty);
+          var reach=Math.min(.61,speed*duty/(2*Math.max(.25,frequency)))*activity;
+          var rest=limb.hip.z+(limb.front?.105:-.075);
+          var fold=0;
+          if(jumping){
+            var tuck=limb.front?(rising?1:.68):rising?.39:.86;
+            var landing=jumpBlend*tuck;
+            goal.set(limb.hip.x,.031+jumpBlend*(limb.front?.58:.45)*tuck,
+              rest+landing*(limb.front?(rising?-.27:.47):rising?-.52:.30)).applyMatrix4(h.matrix);
+            fold=landing;
+            limb.lifting=false;
+          }else if(standing){
+            goal.set(limb.hip.x,.031,rest).applyMatrix4(h.matrix);
+            limb.anchor.copy(goal);
+            limb.lifting=false;
+          }else if(contact){
+            if(reset||!limb.planted){
+              // Plant in world space so the supporting hoof stays fixed through a turn.
+              var plantReach=reach*(1-2*localPhase/duty);
+              limb.anchor.set(limb.hip.x,.031,rest+plantReach).applyMatrix4(h.matrix);
+              if(!reset&&h.userData.onHoof)h.userData.onHoof(k,speed,limb.anchor);
+            }
+            limb.lifting=false;
+            goal.copy(limb.anchor);
+            goal.y=mix(goal.y,h.position.y+.031,clamp((Math.abs(goal.y-h.position.y-.031)-.04)/.09,0,1));
+          }else{
+            var swing=clamp((localPhase-duty)/(1-duty),0,1),blend=smooth(swing);
+            if(!limb.lifting){
+              limb.launch.copy(limb.last);
+              if(reset||airborne)limb.launch.set(limb.hip.x,.031,rest-reach).applyMatrix4(h.matrix);
+              limb.lifting=true;
+            }
+            goal.set(limb.hip.x,.031,rest+reach).applyMatrix4(h.matrix);
+            goal.addScaledVector(velocity,(1-swing)*(1-duty)/Math.max(.25,frequency));
+            goal.lerp(limb.launch,1-blend);
+            var lift=Math.sin(Math.PI*swing);
+            fold=lift*activity;
+            goal.y+=lift*lift*(mix(mix(.17,.34,walkToTrot),limb.front?.68:.56,trotToGallop))*activity;
+          }
+          limb.last.copy(goal);
+          toe.copy(goal).applyMatrix4(inverse);
+          solveLeg(limb,toe,fold,contact);
+          limb.planted=contact;
+        }
+        moveRider(trotToGallop,jumpBlend,wave);
+        prevRoot.copy(h.position);
+        lastHeight=jump;
+        lastTime=time;
+        airborne=jumping;
+      }
+      h.userData.parts={body:body,head:head,neck:neck,rider:rider,legs:legs,tail:tail};
+      h.userData.animate=animate;
+      animate(0,0,0,0,0);
+      return h;
     }
     var horse=horseModel('your-horse',0x89715b,rust),rival=horseModel('ito-horse',0x5f5c53,indigo);horse.position.copy(sampleRoute(0).position);rival.position.copy(sampleRoute(3).position);
     var obstacles=[{s:routeLength*.19,lateral:-.75,width:2.1,height:.48,type:'log'},{s:routeLength*.42,lateral:1.4,width:1.25,height:.65,type:'rock'},{s:routeLength*.65,lateral:.3,width:2.2,height:.48,type:'log'},{s:routeLength*.79,lateral:-1.5,width:1.1,height:.58,type:'rock'}];obstacles.forEach(function(o){var p=sampleRoute(o.s),g=group(land,'obstacle-'+o.type,p.position.x+p.normal.x*o.lateral,p.position.y,p.position.z+p.normal.z*o.lateral);g.rotation.y=Math.atan2(p.tangent.x,p.tangent.z);if(o.type==='log'){beam(g,trunk,[-o.width/2,o.height/2,0],[o.width/2,o.height/2,0],o.height/2);for(var k=0;k<3;k++)beam(g,darkWood,[-o.width/2+.2+k*.65,o.height*.65,-.16],[-o.width/2+.2+k*.65,o.height*.8,.16],.025);}else{mesh(g,treeGeo,stone,0,o.height*.45,0,o.width*.5,o.height*.55,.50);}});
@@ -225,6 +619,697 @@ var RG_WORLD=(function(){
   }
   return {create:create};
 })();
+
+
+/* Source: src/river-gate-demo/course.js */
+/* Ride-only scenery, generated from the course centerline. */
+var RG_COURSE=(function(){
+  "use strict";
+
+  function create({world,scene}){
+    const T=THREE,root=new T.Group(),length=world.routeLength;
+    root.name="ride-course-details";
+    scene.add(root);
+    const geometries=new Set(),materials=new Set(),textures=new Set();
+    const wind={value:0},dummy=new T.Object3D(),color=new T.Color();
+    const flags=[],grassSections=[],directional={outbound:[],return:[]};
+    let seed=0x934ba8,disposed=false;
+    function random(){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      return seed/4294967296;
+    }
+    const between=(a,b)=>a+(b-a)*random();
+    const sample=s=>world.sampleRoute(T.MathUtils.clamp(s,0,length));
+    const linear=hex=>new T.Color(hex).convertSRGBToLinear();
+    function mesh(name,geometry,material,parent=root){
+      const object=new T.Mesh(geometry,material);
+      object.name=name;
+      parent.add(object);
+      return object;
+    }
+    function geometry(value){geometries.add(value);return value;}
+    function material(options,unlit=false){
+      const value=unlit?new T.MeshBasicMaterial(options):new T.MeshStandardMaterial(options);
+      materials.add(value);
+      return value;
+    }
+    function canvasTexture(w,h,paint){
+      const canvas=document.createElement("canvas");
+      canvas.width=w;
+      canvas.height=h;
+      paint(canvas.getContext("2d"));
+      const texture=new T.CanvasTexture(canvas);
+      texture.encoding=T.sRGBEncoding;
+      texture.anisotropy=4;
+      textures.add(texture);
+      return texture;
+    }
+    function batch(name,shape,paint,placements){
+      const group=new T.InstancedMesh(shape,paint,placements.length);
+      group.name=name;
+      for(let i=0;i<placements.length;i++){
+        const p=placements[i];
+        dummy.position.set(p.x,p.y,p.z);
+        dummy.rotation.set(p.tilt||0,p.angle,0);
+        dummy.scale.set(p.sx,p.sy,p.sz);
+        dummy.updateMatrix();
+        group.setMatrixAt(i,dummy.matrix);
+        group.setColorAt(i,color.setHex(p.color).convertSRGBToLinear());
+      }
+      group.instanceMatrix.needsUpdate=true;
+      if(group.instanceColor)group.instanceColor.needsUpdate=true;
+      root.add(group);
+      return group;
+    }
+
+    const grain=canvasTexture(256,256,ctx=>{
+      const image=ctx.createImageData(256,256);
+      function layer(size){
+        const grid=Float32Array.from({length:size*size},()=>between(-1,1));
+        return (u,v)=>{
+          const x=u*size,y=v*size,i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;
+          const t=a*a*(3-2*a),f=b*b*(3-2*b),right=(i+1)%size,below=(j+1)%size;
+          return T.MathUtils.lerp(T.MathUtils.lerp(grid[j*size+i],grid[j*size+right],t),
+            T.MathUtils.lerp(grid[below*size+i],grid[below*size+right],t),f);
+        };
+      }
+      const wash=layer(6),grit=layer(31),gravel=layer(94);
+      for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+        const u=x/256,v=y/256;
+        const value=223+wash(u,v)*14+grit(u,v)*16+gravel(u,v)*19+between(-14,14),i=(y*256+x)*4;
+        image.data[i]=value+6;image.data[i+1]=value+4;image.data[i+2]=value;
+        image.data[i+3]=255;
+      }
+      ctx.putImageData(image,0,0);
+    });
+    grain.wrapS=grain.wrapT=T.RepeatWrapping;
+    const dirt=material({map:grain,vertexColors:true,roughness:1});
+    const canopyShade=[];
+    function shadeAt(x,z){
+      let shade=0;
+      for(const patch of canopyShade){
+        const l=(x-patch.x)/patch.sx,w=(z-patch.z)/patch.sz;
+        const d=l*l+w*w;
+        if(d<1)shade=Math.max(shade,(1-d)*patch.depth);
+      }
+      if(shade===0)return 1;
+      const flecks=.72+.19*Math.sin(x*2.6+Math.cos(z*3.1))+.09*Math.cos(z*4.1-x*2.3);
+      return 1-shade*flecks;
+    }
+    function addDirt(){
+      const xyz=[],rgb=[],uv=[],index=[];
+      const across=16,steps=Math.ceil(length/.59);
+      let previous=-1;
+      const shoulder=linear(0xa59265),edgeColor=linear(0x929265),packed=linear(0x876c4d),loose=linear(0xbfa37a);
+      for(let i=0;i<=steps;i++){
+        const s=i*length/steps,p=sample(s),z=p.position.z;
+        if(z>17.8&&z<28.2&&Math.abs(p.position.x-11)<2){previous=-1;continue;}
+        const row=xyz.length/3;
+        for(let j=0;j<=across;j++){
+          const offset=(j/across-.5)*(7.03+Math.sin(s*.77)*.11+Math.cos(s*1.82)*.07);
+          const x=p.position.x+offset*p.normal.x,groundZ=z+offset*p.normal.z;
+          xyz.push(x,p.position.y+.039,groundZ);
+          const center=1.05+Math.sin(s*.09)*.13+Math.sin(s*.31)*.07;
+          const groove=Math.exp(-Math.pow((Math.abs(offset)-center)/.52,2));
+          const edges=T.MathUtils.smoothstep(Math.abs(offset),1.9,2.79);
+          const mottling=Math.sin(s*.57+offset*3.5)*.052+Math.sin(s*1.71-offset*5.4)*.028;
+          color.copy(loose).lerp(packed,Math.min(1,.12+groove*.77)).lerp(shoulder,edges);
+          color.lerp(edgeColor,T.MathUtils.smoothstep(Math.abs(offset),2.7,3.52));
+          color.multiplyScalar(shadeAt(x,groundZ)*(1+mottling+between(-.024,.024)));
+          rgb.push(color.r,color.g,color.b);
+          uv.push(offset/1.65+s*.025,s/3.25);
+          if(previous>=0&&j<across)index.push(previous+j,previous+j+1,row+j,previous+j+1,row+j+1,row+j);
+        }
+        previous=row;
+      }
+      const path=geometry(new T.BufferGeometry());
+      path.setAttribute("position",new T.Float32BufferAttribute(xyz,3));
+      path.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
+      path.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      path.setIndex(index);
+      path.computeVertexNormals();
+      mesh("packed earth and wheel ruts",path,dirt);
+    }
+
+    function placement(p,offset,y,sx,sy,sz,colors){
+      return {x:p.position.x+p.normal.x*offset,y,z:p.position.z+p.normal.z*offset,
+        sx,sy,sz,angle:random()*Math.PI*2,color:colors[Math.floor(random()*colors.length)]};
+    }
+    function addWoodland(){
+      const stems=[],crowns=[],groves=[];
+      const route=[];
+      for(let s=0;s<=length;s+=2)route.push(sample(s).position);
+      const water=world.root.getObjectByName("river");
+      const river=[];
+      if(water){
+        const a=water.geometry.attributes.position;
+        for(let i=0;i<a.count-1;i+=2)river.push({x:(a.getX(i)+a.getX(i+1))*.5,z:(a.getZ(i)+a.getZ(i+1))*.5});
+      }
+      const existing=[];
+      const trees=world.root.getObjectByName("river-trees");
+      if(trees)for(const tree of trees.children)existing.push(tree.position);
+      const planted=[],leafColors=[0x43583d,0x546a43,0x65794b,0x75834b,0x839454];
+      function near(points,x,z,radius){
+        const limit=radius*radius;
+        return points.some(p=>(p.x-x)**2+(p.z-z)**2<limit);
+      }
+      function farmGround(x,z){
+        return [[-20,56,9,12],[-15,104,8,14],[41,170,7,11],[-35,240,8,12],[-22,32,7,7]]
+          .some(([fx,fz,w,d])=>Math.abs(x-fx)<w&&Math.abs(z-fz)<d);
+      }
+      function plant(x,z,scale){
+        const h=scale*between(4.6,7.6),style=random(),angle=between(0,Math.PI*2);
+        planted.push({x,z});
+        stems.push({x,y:h*.33-.05,z,sx:.16*scale,sy:h*.71,sz:.18*scale,angle,tilt:between(-.06,.06),color:0x79614a});
+        for(let i=0;i<3;i++){
+          const turn=angle+i*2.4,width=scale*between(1.18,1.89);
+          crowns.push({x:x+Math.cos(turn)*scale*.8,y:h*(.65+i*.125),z:z+Math.sin(turn)*scale*.8,
+            sx:width,sy:width*(style>.62?1.12:.79),sz:width*between(.78,.97),angle:turn,
+            color:leafColors[Math.floor(between(0,5))]});
+        }
+        canopyShade.push({x:x+h*.58,z:z-h*.32,sx:scale*5.8,sz:scale*4.5,depth:between(.48,.65)});
+      }
+      for(let s=5;s<length-26;s+=between(13,21)){
+        const p=sample(s);
+        for(const side of [-1,1]){
+          if(random()<.24)continue;
+          const off=side*between(7.4,26),x=p.position.x+p.normal.x*off,z=p.position.z+p.normal.z*off;
+          if(z<37)continue;
+          groves.push({x,z,sx:between(12,24),sz:between(8,18),depth:between(.17,.34)});
+          for(let i=0;i<11;i++){
+            const row=i<4?1:2.35;
+            const dx=x+between(-5.5,5.5)*row,dz=z+between(-4.8,4.8)*row;
+            if(dx>84||dx< -105||dz<37||dz>387||farmGround(dx,dz))continue;
+            if(near(route,dx,dz,6.1)||near(river,dx,dz,6.8)||near(planted,dx,dz,2.8)||near(existing,dx,dz,3.7))continue;
+            plant(dx,dz,between(.68,1.26));
+          }
+        }
+      }
+      for(const p of existing){
+        if(p.z>37)canopyShade.push({x:p.x+2.8,z:p.z-1.5,sx:5.4,sz:4.5,depth:.42});
+      }
+      const woodlandMat=material({roughness:.91});
+      batch("woodland trunks",geometry(new T.CylinderGeometry(.57,1,1,5)),woodlandMat,stems);
+      const canopy=geometry(new T.SphereGeometry(1,8,5));
+      const surface=canopy.attributes.position;
+      for(let i=0;i<surface.count;i++){
+        const x=surface.getX(i),y=surface.getY(i),z=surface.getZ(i);
+        const mass=1+.085*Math.sin(x*9.4+z*8.3)*Math.cos(y*5.7+x*3.4);
+        surface.setXYZ(i,x*mass,y*mass,z*mass);
+      }
+      batch("layered woodland crowns",canopy,woodlandMat,crowns);
+
+      const positions=[],colors=[],uv=[],faces=[];
+      const cols=66,rows=119,field=linear(0x8c9563),forestFloor=linear(0x4f643f),meadow=linear(0xabb182),edge=linear(0x93986f);
+      const turf=canvasTexture(128,128,ctx=>{
+        ctx.fillStyle="#fcfaf1";
+        ctx.fillRect(0,0,128,128);
+        ctx.globalAlpha=.34;
+        ctx.drawImage(grain.image,0,0,128,128);
+      });
+      turf.wrapS=turf.wrapT=T.RepeatWrapping;
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+        const x=-118+i*208/cols,z=392-j*357/rows;
+        let woodland=0;
+        for(const grove of groves){
+          const dx=(x-grove.x)/grove.sx,dz=(z-grove.z)/grove.sz;
+          woodland=Math.max(woodland,Math.max(0,1-dx*dx-dz*dz)*grove.depth);
+        }
+        const terrainNoise=.5+Math.sin(x*.109+Math.cos(z*.087)*2)*.16+Math.cos(z*.131-x*.059)*.16
+          +Math.sin(x*.37+z*.22)*.12;
+        const outskirts=Math.min(i,cols-i,j,rows-j)/5;
+        color.copy(field).lerp(meadow,terrainNoise*.52).lerp(forestFloor,Math.min(1,woodland*2.2));
+        color.multiplyScalar(.94+terrainNoise*.17);
+        color.lerp(edge,1-Math.min(1,outskirts));
+        color.multiplyScalar(shadeAt(x,z));
+        positions.push(x,-.045,z);
+        colors.push(color.r,color.g,color.b);
+        uv.push(x/7.3,z/8.1);
+        if(j<rows&&i<cols){
+          const n=j*(cols+1)+i;
+          faces.push(n,n+1,n+cols+1,n+1,n+cols+2,n+cols+1);
+        }
+      }
+      const patchwork=geometry(new T.BufferGeometry());
+      patchwork.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+      patchwork.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      patchwork.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      patchwork.setIndex(faces);
+      patchwork.computeVertexNormals();
+      mesh("meadow and woodland floor",patchwork,material({map:turf,vertexColors:true,roughness:1}));
+    }
+    addWoodland();
+    addDirt();
+
+    const sectionLength=27,sectionCount=Math.ceil(length/sectionLength);
+    const roadside=Array.from({length:sectionCount},()=>({pebbles:[],tufts:[],plumes:[],flowers:[]}));
+    const stoneColors=[0x937c61,0xb19b7e,0x887d68,0xaaa28d,0xc6b291];
+    const grassColors=[0x646d39,0x778445,0x8b9550,0x9b9a51,0x627349];
+    const plumeColors=[0xc8b784,0xbaa276,0xd4c6a4,0xc7b894];
+    const flowerColors=[0xf0d79b,0xe0c77d,0xcfa8ae,0xddd1aa];
+    for(let s=.8;s<length-2;s+=between(.3,.95)){
+      const p=sample(s);
+      if(p.position.z<36)continue;
+      const {pebbles}=roadside[Math.floor(s/sectionLength)];
+      const side=random()<.5?-1:1;
+      const size=between(.035,.117);
+      pebbles.push(placement(p,side*between(1.65,3.45),.041,size,between(.015,.041),size*between(.7,1.5),stoneColors));
+    }
+    for(let s=0;s<length-3;s+=between(1.05,2.75)){
+      const p=sample(s);
+      if(p.position.z<38)continue;
+      const {tufts,plumes,flowers}=roadside[Math.floor(s/sectionLength)];
+      for(const side of [-1,1]){
+        const off=side*between(3.75,6.2);
+        const thick=Math.sin(s*.13+side)>-.35;
+        for(let i=0;i<(thick?5:2);i++){
+          const scale=between(.52,1.19);
+          const plant=placement(p,off+side*between(0,1.15),-.052,scale,scale,scale,grassColors);
+          plant.x+=p.tangent.x*between(-1.25,1.25);
+          plant.z+=p.tangent.z*between(-1.25,1.25);
+          tufts.push(plant);
+          if(thick&&i<2&&random()>.24){
+            const height=between(.84,1.32);
+            const reed={...plant,sx:height,sy:height,sz:height};
+            tufts.push({...reed,color:grassColors[2]});
+            plumes.push({...reed,color:plumeColors[Math.floor(random()*plumeColors.length)]});
+          }else if(i===2&&random()>.43){
+            const blossom={...plant,sy:plant.sy*.67};
+            tufts.push(blossom);
+            flowers.push({...blossom,color:flowerColors[Math.floor(random()*flowerColors.length)]});
+          }
+        }
+      }
+    }
+    function windMaterial(){
+      const result=material({roughness:1,side:T.DoubleSide});
+      result.onBeforeCompile=shader=>{
+        shader.uniforms.courseWind=wind;
+        shader.vertexShader="uniform float courseWind;\n"+shader.vertexShader;
+        shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>",`
+          #include <begin_vertex>
+          vec3 stand=instanceMatrix[3].xyz;
+          float gust=sin(courseWind*1.65+dot(stand.xz,vec2(.23,.17)));
+          float flutter=sin(courseWind*3.75+stand.z*.47)*.22;
+          transformed.x+=pow(max(position.y,0.),1.65)*(.10*gust+.06*flutter+.07);
+          transformed.z+=pow(max(position.y,0.),1.65)*(.055*gust);
+        `);
+      };
+      return result;
+    }
+    function flora(shape){
+      const vertices=[];
+      for(let i=0;i<7;i++){
+        const a=i*2.39996,r=between(.08,.32),h=between(.32,.81),w=between(.025,.069);
+        const dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx;
+        if(shape==="leaves"){
+          vertices.push(-nx*w,0,-nz*w,dx*r*.44+nx*w,h*.45,dz*r*.44+nz*w,nx*w,0,nz*w);
+          vertices.push(-nx*w,0,-nz*w,dx*r*.44-nx*w,h*.45,dz*r*.44-nz*w,dx*r*.44+nx*w,h*.45,dz*r*.44+nz*w);
+          vertices.push(dx*r*.44+nx*w,h*.45,dz*r*.44+nz*w,dx*r*.44-nx*w,h*.45,dz*r*.44-nz*w,dx*r,h,dz*r);
+          if(i<3)vertices.push(dx*.02+nx*.011,0,dz*.02+nz*.011,dx*.02-nx*.011,0,dz*.02-nz*.011,dx*.078,1.12,dz*.078);
+        }else if(shape==="plumes"&&i<3){
+          const x=dx*.078,z=dz*.078;
+          for(let k=0;k<2;k++){
+            const ux=k?dx:nx,uz=k?dz:nz;
+            vertices.push(x,.88,z,x+ux*.063,1.03,z+uz*.063,x+dx*.045,1.27,z+dz*.045,
+              x,.88,z,x+dx*.045,1.27,z+dz*.045,x-ux*.063,1.03,z-uz*.063);
+          }
+        }else if(shape==="flowers"&&i<3){
+          const x=dx*.042,z=dz*.042;
+          for(let k=0;k<5;k++){
+            const a1=k*1.2566,a2=(k+.66)*1.2566;
+            vertices.push(x,.58,z,x+Math.cos(a1)*.085,.635,z+Math.sin(a1)*.085,
+              x+Math.cos(a2)*.086,.625,z+Math.sin(a2)*.086);
+          }
+        }
+      }
+      const asset=geometry(new T.BufferGeometry());
+      asset.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+      asset.computeVertexNormals();
+      return asset;
+    }
+    const foliage=windMaterial();
+    const roadsideKinds=[
+      ["pebbles","weathered shoulder gravel",geometry(new T.IcosahedronGeometry(1,0)),material({roughness:1})],
+      ["tufts","wind-bent verge grasses",flora("leaves"),foliage],
+      ["plumes","pale susuki seed heads",flora("plumes"),foliage],
+      ["flowers","wildflowers among grasses",flora("flowers"),foliage]
+    ];
+    for(let i=0;i<roadside.length;i++){
+      if(roadside[i].tufts.length===0)continue;
+      const objects=[];
+      for(const [category,name,shape,paint] of roadsideKinds){
+        const placements=roadside[i][category];
+        if(placements.length)objects.push(batch(name,shape,paint,placements));
+      }
+      grassSections.push({from:i*sectionLength,to:(i+1)*sectionLength,objects});
+    }
+
+    function ridge(name,originZ,depth,height,paint,phase){
+      const pos=[],indices=[],cols=100,rows=19;
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+        const x=(i/cols-.5)*545,z=originZ-j/rows*depth;
+        const profile=.48+.24*Math.sin(x*.033+phase)+.18*Math.cos(x*.063+phase*.8)+.11*Math.sin(x*.117+phase);
+        const y=-.35+height*Math.pow(Math.sin(j/rows*Math.PI),1.24)*Math.max(.08,profile);
+        pos.push(x,y,z);
+        if(j<rows&&i<cols){
+          const n=j*(cols+1)+i;
+          indices.push(n,n+1,n+cols+1,n+1,n+cols+2,n+cols+1);
+        }
+      }
+      const hills=geometry(new T.BufferGeometry());
+      hills.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+      hills.setIndex(indices);
+      hills.computeVertexNormals();
+      mesh(name,hills,material({color:linear(paint),roughness:1}));
+    }
+    ridge("far blue ridgeline",-85,116,57,0x80968d,2.1);
+    ridge("mid wooded ridgeline",-49,67,33,0x70856f,4.6);
+    ridge("near valley slopes",-33,45,24,0x7a8968,.45);
+
+    const wood=material({color:linear(0x76543c),roughness:.94});
+    const brass=material({color:linear(0xb68f55),metalness:.18,roughness:.62});
+    const pole=geometry(new T.CylinderGeometry(.042,.067,1,7));
+    const cube=geometry(new T.BoxGeometry(1,1,1));
+    function scaled(name,g,paint,parent,x,y,z,sx,sy,sz){
+      const item=mesh(name,g,paint,parent);
+      item.position.set(x,y,z);
+      item.scale.set(sx,sy,sz);
+      return item;
+    }
+    function pointGroup(s,offset,name){
+      const p=sample(s),group=new T.Group();
+      group.name=name;
+      group.position.set(p.position.x+p.normal.x*offset,0,p.position.z+p.normal.z*offset);
+      group.rotation.y=Math.atan2(-p.tangent.x,-p.tangent.z);
+      root.add(group);
+      return group;
+    }
+    function boardTexture(label,turn){
+      return canvasTexture(256,128,ctx=>{
+        ctx.fillStyle="#775137";
+        ctx.fillRect(0,0,256,128);
+        ctx.fillStyle="#322d26";
+        ctx.fillRect(9,9,238,110);
+        ctx.strokeStyle="#b69a64";
+        ctx.lineWidth=2;
+        ctx.strokeRect(15,15,226,98);
+        ctx.fillStyle="#f2d9a4";
+        if(turn){
+          ctx.save();
+          ctx.translate(128,63);
+          ctx.scale(turn,1);
+          ctx.beginPath();
+          ctx.moveTo(-60,4);ctx.lineTo(21,4);ctx.lineTo(21,23);
+          ctx.lineTo(61,-2);ctx.lineTo(21,-29);ctx.lineTo(21,-11);ctx.lineTo(-60,-11);
+          ctx.closePath();ctx.fill();ctx.restore();
+        }else{
+          ctx.font="bold 54px serif";
+          ctx.textAlign="center";
+          ctx.textBaseline="middle";
+          ctx.fillText(label,128,66);
+        }
+      });
+    }
+    function board(s,offset,label,turn,direction){
+      const group=pointGroup(s,offset,label||"curve warning");
+      if(direction==="return")group.rotation.y+=Math.PI;
+      if(direction)directional[direction].push(group);
+      scaled("stake",pole,wood,group,0,.76,0,1,1.62,1);
+      scaled("sign board",cube,wood,group,0,1.49,0,1.34,.69,.095);
+      const face=material({map:boardTexture(label,turn)});
+      scaled("painted sign face",geometry(new T.PlaneGeometry(1.30,.65)),face,group,0,1.49,.05,1,1,1);
+    }
+    function bendNotice(fraction){
+      const apex=length*fraction,mid=sample(apex);
+      for(const direction of ["outbound","return"]){
+        const reverse=direction==="return",s=apex+(reverse?1:-1)*11,ref=sample(s);
+        const turn=Math.sign((mid.position.x-ref.position.x)*ref.normal.x+(mid.position.z-ref.position.z)*ref.normal.z);
+        board(s,reverse?-3.95:3.95,"",(turn||1)*(reverse?-1:1),direction);
+      }
+    }
+    [.132,.275,.436,.716].forEach(bendNotice);
+    board(length*.25,-4.5,"野道",0,"outbound");
+    board(length*.53,-4.5,"中程",0,"outbound");
+    board(length*.53,4.5,"中程",0,"return");
+    board(length*.785,4.5,"川門",0,"outbound");
+    board(length*.215,-4.5,"野辺",0,"return");
+
+    function crestTexture(field){
+      return canvasTexture(160,384,ctx=>{
+        ctx.fillStyle=field;ctx.fillRect(0,0,160,384);
+        ctx.strokeStyle="#e6d7b6";ctx.lineWidth=3;ctx.strokeRect(11,11,138,362);
+        ctx.beginPath();ctx.arc(80,148,44,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle="#e6d7b6";
+        for(let i=0;i<3;i++){
+          ctx.save();ctx.translate(80,148);ctx.rotate(i*Math.PI*2/3);
+          ctx.beginPath();ctx.ellipse(0,-15,10,18,0,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+        ctx.fillRect(45,256,70,4);ctx.fillRect(55,266,50,2);
+      });
+    }
+    const flagColors=["#973f34","#334e59"];
+    const flagPaint=flagColors.map(field=>material({map:crestTexture(field),side:T.DoubleSide,roughness:.96}));
+    function banner(group,index){
+      const direction=index===0?1:-1;
+      scaled("banner pole",pole,wood,group,0,1.68,0,1,3.46,1);
+      scaled("banner finial",pole,brass,group,0,3.52,0,.86,.18,.86);
+      scaled("banner arm",cube,wood,group,direction*.42,3.30,0,.94,.045,.045);
+      const cloth=geometry(new T.PlaneGeometry(.77,1.88,7,15));
+      const object=mesh("dyed battle standard",cloth,flagPaint[index],group);
+      object.position.set(direction*.425,2.33,0);
+      const positions=cloth.attributes.position;
+      flags.push({cloth,positions,phase:index*2.4+group.position.z*.26});
+    }
+    banner(pointGroup(2,4.22,"starting standard"),0);
+    banner(pointGroup(2,-4.22,"starting standard"),1);
+    banner(pointGroup(length*.49,4.75,"field standard"),0);
+    banner(pointGroup(length*.49,-4.75,"field standard"),1);
+    for(const [index,x,z] of [[0,-4.5,15.8],[1,1.25,17.62]]){
+      const group=new T.Group();group.position.set(x,0,z);root.add(group);banner(group,index);
+    }
+
+    const flecks=[];
+    for(let i=0;i<46;i++)flecks.push({x:between(-4.45,4.45),y:between(1,4.2),z:between(-.65,.65),
+      sx:between(.036,.086),sy:between(.018,.052),sz:.014,angle:between(0,6.28),tilt:between(0,3.14),
+      color:[0xe8ca87,0xea965c,0xf1ddac][i%3]});
+    const confettiMaterial=material({transparent:true,opacity:.9,depthWrite:false},true);
+    const confetti=batch("finish petals",cube,confettiMaterial,flecks);
+    confetti.visible=false;
+    const finishStart=sample(2),finishEnd=sample(length-.4);
+    const finishCenters={outbound:finishEnd.position,return:finishStart.position};
+    let finished=false,burstAge=0,lastDirection="";
+    function tick(dt,time,raceState){
+      if(disposed||!root.visible)return;
+      wind.value=time;
+      const direction=raceState&&raceState.direction==="return"?"return":"outbound";
+      const travel=raceState&&Number.isFinite(raceState.distance)?raceState.distance:0;
+      const location=direction==="return"?length-travel:travel;
+      for(const section of grassSections){
+        const lower=section.from-location,upper=section.to-location;
+        const visible=direction==="return"?lower<=19&&upper>=-62:lower<=62&&upper>=-19;
+        for(const object of section.objects)object.visible=visible;
+      }
+      if(direction!==lastDirection){
+        for(const key of Object.keys(directional))for(const sign of directional[key])sign.visible=key===direction;
+        lastDirection=direction;
+      }
+      for(const flag of flags){
+        for(let i=0;i<flag.positions.count;i++){
+          const x=flag.positions.getX(i),y=flag.positions.getY(i),drop=(.94-y)/1.88;
+          flag.positions.setZ(i,drop*(.14*Math.sin(time*4.8-x*5-y*3+flag.phase)+.057*Math.sin(time*7.3+y*6)));
+        }
+        flag.positions.needsUpdate=true;
+        flag.cloth.computeVertexNormals();
+      }
+      const complete=Boolean(raceState&&raceState.finished);
+      if(complete&&!finished)burstAge=0;
+      finished=complete;
+      confetti.visible=complete&&burstAge<2.2;
+      if(confetti.visible){
+        burstAge+=dt;
+        confetti.position.copy(raceState.podium?sample(41).position:finishCenters[direction]);
+        confettiMaterial.opacity=Math.min(.95,(2.2-burstAge)*1.6);
+        for(let i=0;i<flecks.length;i++){
+          const f=flecks[i];
+          dummy.position.set(f.x+burstAge*.34,Math.max(.12,f.y+burstAge*.8-burstAge*burstAge*(.61+(i%4)*.08)),f.z+burstAge*.24);
+          dummy.rotation.set(f.tilt+time*2.9,f.angle+time*2.4,time);
+          dummy.scale.set(f.sx,f.sy,f.sz);
+          dummy.updateMatrix();
+          confetti.setMatrixAt(i,dummy.matrix);
+        }
+        confetti.instanceMatrix.needsUpdate=true;
+      }
+    }
+
+    function dispose(){
+      if(disposed)return;
+      disposed=true;
+      scene.remove(root);
+      geometries.forEach(g=>g.dispose());
+      materials.forEach(m=>m.dispose());
+      textures.forEach(t=>t.dispose());
+      root.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+    }
+    tick(0,0);
+    return {root,tick,dispose};
+  }
+  return {create};
+})();
+
+
+/* Source: src/river-gate-demo/track-fx.js */
+/* Reuse the same dust pool, shadows and short synthesized hoof samples on both legs. */
+var RG_TRACK_FX={create({scene,world,camera}){
+  const root=new THREE.Group(),T=THREE;
+  scene.add(root);
+  const sky=new T.Mesh(new T.SphereGeometry(320,32,18),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 v;
+    void main(){
+      vec3 d=normalize(v);
+      float up=smoothstep(-.04,.56,d.y);
+      vec3 c=mix(vec3(.92,.86,.70),vec3(.14,.45,.67),up);
+      float sun=max(dot(d,normalize(vec3(-.65,.32,.7))),0.);
+      c+=vec3(1.,.78,.4)*(.41*pow(sun,10.)+1.6*pow(sun,620.));
+      gl_FragColor=vec4(c,1.);
+      #include <encodings_fragment>
+    }`
+  }));
+  sky.frustumCulled=false;sky.renderOrder=-100;root.add(sky);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+  const ctx=canvas.getContext('2d'),g=ctx.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'#fff');g.addColorStop(.54,'#ffffff94');g.addColorStop(1,'#ffffff00');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  const map=new T.CanvasTexture(canvas),plane=new T.PlaneGeometry(1,1);
+  const horses=[world.horse,world.rival],shadows=horses.map(()=>{
+    const mesh=new T.Mesh(plane,new T.MeshBasicMaterial({map,color:0x241a15,transparent:true,depthWrite:false}));
+    mesh.rotation.order='YXZ';mesh.rotation.x=-Math.PI/2;root.add(mesh);return mesh;
+  });
+  const count=48,particles=Array.from({length:count},()=>({life:0,x:0,y:0,z:0,dx:0,dz:0}));
+  const dust=new T.InstancedMesh(plane,new T.MeshBasicMaterial({map,color:0xe9ce9c,transparent:true,opacity:.45,depthWrite:false}),count);
+  dust.frustumCulled=false;root.add(dust);
+  const temp=new T.Object3D(),pos=new T.Vector3();
+  let next=0,audio,bus,wind,clips=[],muted=false,prev=0;
+  function unlock(){
+    if(muted)return;
+    if(audio){if(audio.state==='suspended')audio.resume().catch(()=>{});return;}
+    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+    try{
+      audio=new Audio();bus=audio.createGain();bus.gain.value=.64;bus.connect(audio.destination);
+      const sr=audio.sampleRate;
+      for(let k=0;k<4;k++){
+        const clip=audio.createBuffer(1,Math.floor(sr*.19),sr),a=clip.getChannelData(0);
+        let noise=0;
+        for(let i=0;i<a.length;i++){
+          const t=i/sr;
+          noise=.64*noise+.36*(Math.random()*2-1);
+          const thud=Math.sin(6.283*(87+11*k+48*Math.exp(-t*75))*t)*Math.exp(-t*31);
+          const clack=Math.sin(6.283*(380+k*42)*t)*Math.exp(-t*110);
+          a[i]=Math.min(1,t*1600)*(.44*thud+.26*clack+noise*Math.exp(-t*42)*.82);
+        }
+        clips.push(clip);
+      }
+      const breeze=audio.createBuffer(1,sr*2,sr),samples=breeze.getChannelData(0);
+      let low=0;for(let i=0;i<samples.length;i++){low=.965*low+.035*(Math.random()*2-1);samples[i]=low;}
+      const stream=audio.createBufferSource();stream.buffer=breeze;stream.loop=true;
+      wind=audio.createGain();wind.gain.value=0;stream.connect(wind);wind.connect(bus);stream.start();
+    }catch{muted=true;}
+  }
+  function quiet(){if(wind)wind.gain.setTargetAtTime(0,audio.currentTime,.025);}
+  function sound(k,vol,wood){
+    if(!audio||muted||!clips[k])return;
+    const voice=audio.createBufferSource(),gain=audio.createGain();
+    voice.buffer=clips[k];voice.playbackRate.value=(wood?1.39:1)*(.96+Math.random()*.08);
+    gain.gain.value=vol;voice.connect(gain);gain.connect(bus);voice.start();
+  }
+  horses.forEach((h,j)=>{
+    h.userData.onHoof=(leg,speed,anchor)=>{
+      if(speed<.4||!root.visible)return;
+      const gap=j?h.position.distanceTo(world.horse.position):0;
+      if(gap>32)return;
+      const wood=Math.abs(h.position.x-11)<2.4&&h.position.z>18&&h.position.z<28;
+      sound(leg%4,(j?.23/(1+gap*.22):.64)*Math.min(1,speed*.23),wood);
+      if(wood||reduced||speed<3)return;
+      pos.copy(anchor||h.position);
+      for(let n=0;n<3;n++){
+        const p=particles[next++%count];p.life=.55+Math.random()*.23;
+        p.x=pos.x;p.y=pos.y+.09;p.z=pos.z;p.dx=(Math.random()-.5)*1.1;p.dz=(Math.random()-.5)*1.1;
+      }
+    };
+  });
+  function tick(dt,s){
+    sky.position.copy(camera.position);
+    if(wind)wind.gain.setTargetAtTime(muted?0:s.speed*.014,audio.currentTime,.13);
+    for(let j=0;j<2;j++){
+      const h=horses[j],m=shadows[j],p=h.position;m.visible=h.visible;
+      const ground=Math.abs(p.x-11)<2.6&&p.z>18&&p.z<28?.286:.046;
+      m.position.set(p.x+.14,ground,p.z-.08);m.rotation.y=h.rotation.y;
+      m.scale.set(2.1,3.65,1);m.material.opacity=.56/(1+Math.max(0,p.y-ground)*1.6);
+    }
+    temp.quaternion.copy(camera.quaternion);
+    let i=0;
+    for(const p of particles){
+      if((p.life-=dt)<=0)continue;
+      p.x+=p.dx*dt;p.z+=p.dz*dt;p.y+=dt*.54;
+      temp.position.set(p.x,p.y,p.z);temp.scale.setScalar(Math.sin(p.life*3.9)*.79);
+      temp.updateMatrix();dust.setMatrixAt(i++,temp.matrix);
+    }
+    dust.count=i;dust.instanceMatrix.needsUpdate=true;
+    if(s.collisions>prev)sound(0,1.5,true);prev=s.collisions;
+  }
+  return {root,tick,unlock,quiet,toggle(){muted=!muted;if(!muted)unlock();if(bus)bus.gain.value=muted?0:.64;return !muted;},
+    reset(){quiet();prev=0;dust.count=0;for(const p of particles)p.life=0;},
+    dispose(){audio?.close();scene.remove(root);sky.material.dispose();sky.geometry.dispose();plane.dispose();map.dispose();for(const m of [...shadows,dust])m.material.dispose();}};
+}};
+
+
+/* Source: src/river-gate-demo/replay.js */
+/* Last ride, sampled in simulation time. A bounded ring also handles long stops. */
+var RG_REPLAY={create(world,camera){
+  const stride=15,size=5400,frames=new Float32Array(size*stride);
+  const horses=[world.horse,world.rival],point=new THREE.Vector3(),eye=new THREE.Vector3();
+  const state={speed:0,collisions:0,direction:'outbound',distance:0,finished:false};
+  let head=0,count=0,t=0,from=0,last=-1,index=0,first=false;
+  function at(i){return ((head-count+size+i)%size)*stride;}
+  function reset(){head=count=0;last=-1;}
+  function record(s){
+    if(s.time-last<1/45&&!s.finished)return;
+    let a=head*stride;frames[a++]=s.time;frames[a++]=s.distance;frames[a++]=s.speed;
+    for(const h of horses){
+      const p=h.position;
+      frames[a++]=p.x;frames[a++]=p.y;frames[a++]=p.z;frames[a++]=h.rotation.y;
+      frames[a++]=h.userData.replaySpeed;frames[a++]=h.userData.replayJump;
+    }
+    state.direction=s.direction;last=s.time;head=(head+1)%size;count=Math.min(size,count+1);
+  }
+  function start(){index=0;t=from=frames[at(0)];first=true;world.show("ride");}
+  function play(dt){
+    t+=dt;
+    if(t>=last)return false;
+    while(index<count-2&&frames[at(index+1)]<=t)index++;
+    const i=at(index),j=at(index+1),f=Math.min(1,(t-frames[i])/(frames[j]-frames[i]||1));
+    const mix=k=>frames[i+k]+(frames[j+k]-frames[i+k])*f;
+    state.speed=mix(2);state.distance=mix(1);
+    let n=3;
+    for(const h of horses){
+      h.position.set(mix(n),mix(n+1),mix(n+2));
+      const a=frames[i+n+3],delta=frames[j+n+3]-a;
+      h.rotation.y=a+Math.atan2(Math.sin(delta),Math.cos(delta))*f;
+      h.userData.animate(first?0:dt,mix(n+4),mix(n+5),0,t);n+=6;
+    }
+    const horse=horses[0],nearGate=horse.position.z<34;
+    const wide=camera.aspect>.85,dist=wide?5.2:8.9;
+    const dir=horse.rotation.y,angle=nearGate?-.38:1.36+.27*Math.cos((t-from)*.48);
+    eye.set(Math.sin(dir+angle)*dist,nearGate?7:wide?2.05:2.8,Math.cos(dir+angle)*dist).add(horse.position);
+    point.copy(horse.position);point.y+=1.45;
+    camera.position.lerp(eye,first?1:1-Math.exp(-dt*9));
+    camera.lookAt(point);first=false;return true;
+  }
+  return {reset,record,start,play,state,get available(){return count>3;},get elapsed(){return t-from;}};
+}};
 
 
 /* Source: src/river-gate-demo/script.js */
@@ -295,6 +1380,7 @@ var RG_RACE=(function(){
   "use strict";
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const finite=(v,fallback)=>Number.isFinite(v)?v:fallback;
+  const approach=(value,target,step)=>value+clamp(target-value,-step,step);
   const controls=()=>({throttle:0,brake:0,steer:0,jump:false,sprint:false});
   const halfWidth=point=>finite(point.width,5.6)*.5;
   const laneLimit=point=>halfWidth(point)+(point.width<4?-.55:.55);
@@ -306,8 +1392,11 @@ var RG_RACE=(function(){
     if(length<=0)throw new Error("RG_RACE requires a positive routeLength");
     const horse=world.horse,rival=world.rival,obstacles=world.obstacles||[];
     const state={active:false,finished:false,paused:false,distance:0,speed:0,stamina:1,time:0,
-      collisions:0,direction:"outbound",rivalDistance:0,lateral:0,heading:0,jumpHeight:0,relaxed:false};
-    let ctl=controls(),jumpRequested=false,jumpVelocity=0,hitObstacles=new Set(),rivalFinishTime=Infinity;
+      collisions:0,direction:"outbound",rivalDistance:0,lateral:0,heading:0,jumpHeight:0,relaxed:false,
+      combo:0,boost:0,draft:0,perfect:0};
+    let ctl=controls(),jumpRequested=false,jumpVelocity=0,rivalFinishTime=Infinity;
+    const resolvedObstacles=new Set(),cleanPasses=new Map();
+    let rivalSpeed=0,rivalLane=0,sprinting=false,spentSprint=false,impact=0;
     let hint="",hintUntil=0,finishedEmitted=false,disposed=false,lateralRate=0;
     const look=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),leadOffset=new THREE.Vector3(),desiredLead=new THREE.Vector3();
     const routeScratch=()=>({position:new THREE.Vector3(),tangent:new THREE.Vector3(),normal:new THREE.Vector3(),width:0});
@@ -331,15 +1420,21 @@ var RG_RACE=(function(){
       const offset=sign()*lateral;
       group.position.set(p.position.x+p.normal.x*offset,p.position.y+jump,p.position.z+p.normal.z*offset);
       group.rotation.y=yaw;
+      group.userData.replaySpeed=speed;group.userData.replayJump=jump;
       if(group.userData&&typeof group.userData.animate==="function")
         group.userData.animate(dt,speed,jump,lean,state.time);
       return p;
     }
     function updateRival(dt){
       if(state.rivalDistance<length){
-        const pace=state.relaxed?6.6:8.0;
-        state.rivalDistance=Math.min(length,state.rivalDistance+pace*dt);
-        if(state.rivalDistance>=length&&rivalFinishTime===Infinity)rivalFinishTime=state.time;
+        const progress=state.rivalDistance/length;
+        const rhythm=Math.sin(progress*Math.PI*6-.7);
+        const closing=clamp((progress-.84)/.16,0,1);
+        const pace=(state.relaxed?9.1:11.35)+rhythm*(state.relaxed?.65:1.2)+closing*1.3;
+        rivalSpeed=approach(rivalSpeed,pace,dt*(state.relaxed?2.3:2.8));
+        const remaining=length-state.rivalDistance;
+        state.rivalDistance=Math.min(length,state.rivalDistance+rivalSpeed*dt);
+        if(state.rivalDistance>=length)rivalFinishTime=state.time-dt+remaining/rivalSpeed;
       }
       const p=sample(state.rivalDistance,rivalRoute),f=forwardAt(p),r=rightAt(p);
       const baseLane=-Math.min(1.10,p.width*.23),here=routeS(state.rivalDistance),direction=sign();
@@ -366,7 +1461,8 @@ var RG_RACE=(function(){
         jump=Math.max(jump,(finite(ob.height,.4)+.45)*(1+Math.cos(Math.PI*approach))*.5);
       }
       const yaw=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
-      setPose(rival,lane,yaw,dt,state.rivalDistance>=length?0:state.relaxed?6.6:8.0,jump,0,p);
+      rivalLane=lane;
+      setPose(rival,lane,yaw,dt,state.rivalDistance>=length?0:rivalSpeed,jump,0,p);
     }
     function blocksView(bounds,target){
       const origin=camera.position;
@@ -378,12 +1474,12 @@ var RG_RACE=(function(){
     }
     function cameraFollow(point,dt,immediate){
       const aspect=finite(camera.aspect,1.6),portrait=1-clamp((aspect-.75)/.4,0,1);
-      const trailing=7+portrait;
+      const trailing=6.5+portrait*1.6;
       const behind=sample(state.distance-trailing,behindRoute),forward=forwardAt(behind),right=rightAt(point);
       const lead=8+state.speed*.25,ahead=sample(state.distance+lead,aheadRoute);
-      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.6;
+      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.6+(1.9-portrait*.7)*Math.min(1,state.distance/12,(length-state.distance)/14);
       desiredCamera.set(behind.position.x-forward.x*overStart+right.x*side,
-        point.position.y+9.5+portrait*2.5,behind.position.z-forward.z*overStart+right.z*side);
+        point.position.y+6.2+portrait*3.6,behind.position.z-forward.z*overStart+right.z*side);
       const overFinish=Math.max(0,state.distance+lead-length),endForward=forwardAt(ahead);
       desiredLead.set((ahead.position.x+endForward.x*overFinish-point.position.x)*.65,0,
         (ahead.position.z+endForward.z*overFinish-point.position.z)*.65);
@@ -402,9 +1498,9 @@ var RG_RACE=(function(){
       const lens=Math.tan(finite(camera.fov,55)*Math.PI/360);
       const yawLimit=Math.atan(lens*aspect*.46);
       const turn=clamp(Math.atan2(aimAcross,Math.max(1,range+aimAhead)),-yawLimit,yawLimit);
-      const pitchToHorse=Math.atan2(origin.y-hooves.y,range*Math.cos(turn));
+      const pitchToHorse=Math.atan2(origin.y-point.position.y,range*Math.cos(turn));
       // A lower framing point keeps the player's view ahead of the horse.
-      const pitch=pitchToHorse-Math.atan(lens*(.70-.30*portrait));
+      const pitch=pitchToHorse-Math.atan(lens*(.64-.24*portrait));
       const aimRange=range+Math.max(5,aimAhead);
       look.set(origin.x+Math.sin(angle+turn)*aimRange,origin.y-Math.tan(pitch)*aimRange,
         origin.z+Math.cos(angle+turn)*aimRange);
@@ -429,36 +1525,60 @@ var RG_RACE=(function(){
       }
       if(next&&nearest<15)return next.type==="log"?"丸太が近い。左右に避けるか跳ぼう":"岩が近い。道の空いた側へ操舵しよう";
       if(state.speed<.5)return "加速して出発。左右で走る位置を変えよう";
-      return ctl.sprint&&state.stamina>.15?"駆けている。馬の息にも気を配ろう":"道を見て速度と進路を調整しよう";
+      if(state.draft>.5)return "伊都の後ろで風よけ。息を整えて追い抜こう";
+      return sprinting?"駆けている。馬の息にも気を配ろう":"道を見て速度と進路を調整しよう";
     }
     function hud(point){
       if(typeof onHUD!=="function")return;
       onHUD({speed:state.speed,stamina:state.stamina,progress:state.distance/length,time:state.time,
         distance:state.distance,remaining:length-state.distance,rivalGap:state.distance-state.rivalDistance,
+        combo:state.combo,boost:state.boost,draft:state.draft,perfect:state.perfect,
         hint:guidance(point||sample(state.distance,oldRoute))});
     }
-    function collide(oldProgress,newProgress,oldLateral,newLateral){
-      const oldS=routeS(oldProgress),newS=routeS(newProgress),span=Math.abs(newS-oldS);
+    function crossObstacles(oldProgress,newProgress,oldLateral,oldHeight){
+      const span=newProgress-oldProgress;
+      if(span<=0)return;
+      const direction=sign();
       for(let i=0;i<obstacles.length;i++){
-        if(hitObstacles.has(i))continue;
+        if(resolvedObstacles.has(i))continue;
         const ob=obstacles[i],radius=ob.type==="log"?.70:.85;
-        if(ob.s<Math.min(oldS,newS)-radius||ob.s>Math.max(oldS,newS)+radius)continue;
-        const along=span>1e-5?clamp(Math.abs(ob.s-oldS)/span,0,1):0;
-        const lateral=oldLateral+(newLateral-oldLateral)*along;
-        const sideGap=Math.abs(sign()*lateral-ob.lateral);
-        if(sideGap>finite(ob.width,1)*.5+.42)continue;
-        if(state.jumpHeight>finite(ob.height,.4)+.17)continue;
-        hitObstacles.add(i);state.collisions++;state.speed*=state.relaxed?.58:.43;
-        state.stamina=clamp(state.stamina-.075,0,1);
-        setHint(ob.type==="log"?"丸太にぶつかった。立て直して進もう":"岩に当たった。路面を見て進もう",2.5);
+        const at=direction>0?ob.s:length-ob.s;
+        if(newProgress<at-radius||oldProgress>at+radius)continue;
+        const along=clamp((at-oldProgress)/span,0,1);
+        const lateral=oldLateral+(state.lateral-oldLateral)*along;
+        const height=oldHeight+(state.jumpHeight-oldHeight)*along;
+        const sideGap=Math.abs(direction*lateral-ob.lateral);
+        const clearance=finite(ob.width,1)*.5+.42,requiredHeight=finite(ob.height,.4)+.17;
+        if(sideGap<=clearance&&height<=requiredHeight){
+          resolvedObstacles.add(i);cleanPasses.delete(i);
+          state.collisions++;state.combo=0;state.boost=0;impact=1;
+          state.speed*=state.relaxed?.78:.68;
+          state.stamina=clamp(state.stamina-.075,0,1);
+          setHint(ob.type==="log"?"丸太にぶつかった。立て直して進もう":"岩に当たった。路面を見て進もう",2.5);
+          continue;
+        }
+        if(oldProgress<=at&&newProgress>=at){
+          if(sideGap<=clearance&&height>=requiredHeight+.22)cleanPasses.set(i,"jump");
+          else if(sideGap>clearance&&sideGap<=clearance+.48&&height<=requiredHeight)cleanPasses.set(i,"dodge");
+        }
+        if(newProgress>=at+radius){
+          resolvedObstacles.add(i);
+          const clean=cleanPasses.get(i);
+          cleanPasses.delete(i);
+          if(!clean)continue;
+          state.perfect++;state.combo++;
+          state.boost=Math.min(3.6,Math.max(state.boost,1.8)+Math.min(state.combo,3)*.45);
+          setHint(clean==="jump"?"鮮やかな跳躍。勢いに乗った！":"間一髪の回避。勢いに乗った！",1.65);
+        }
       }
     }
-    function finish(){
+    function finish(finishTime){
       if(state.finished||finishedEmitted)return;
-      state.distance=length;state.speed=0;state.active=false;state.finished=true;finishedEmitted=true;
+      state.time=finishTime;state.distance=length;state.speed=0;state.active=false;state.finished=true;finishedEmitted=true;
       hud(sample(length,oldRoute));
       if(typeof onFinish==="function")onFinish({time:state.time,collisions:state.collisions,
-        rank:state.time<=rivalFinishTime?1:2,direction:state.direction});
+        rank:state.time<=rivalFinishTime?1:2,direction:state.direction,
+        combo:state.combo,perfect:state.perfect});
     }
     function start(options){
       if(disposed)return false;
@@ -466,7 +1586,10 @@ var RG_RACE=(function(){
       state.active=true;state.finished=false;state.paused=false;state.distance=0;state.speed=0;state.stamina=1;
       state.time=0;state.collisions=0;state.direction=config.direction==="return"?"return":"outbound";
       state.rivalDistance=0;state.lateral=0;state.jumpHeight=0;state.relaxed=!!config.relaxed;
-      ctl=controls();jumpRequested=false;jumpVelocity=0;lateralRate=0;hitObstacles.clear();rivalFinishTime=Infinity;
+      state.combo=0;state.boost=0;state.draft=0;state.perfect=0;
+      ctl=controls();jumpRequested=false;jumpVelocity=0;lateralRate=0;
+      resolvedObstacles.clear();cleanPasses.clear();rivalFinishTime=Infinity;rivalSpeed=0;rivalLane=0;
+      sprinting=false;spentSprint=false;impact=0;
       finishedEmitted=false;hint="";hintUntil=0;
       const p=sample(0,oldRoute),f=forwardAt(p);state.heading=Math.atan2(f.x,f.z);
       horse.visible=true;rival.visible=true;horse.userData.breath=0;
@@ -487,6 +1610,7 @@ var RG_RACE=(function(){
       if(!state.active||state.paused||disposed)return;
       dt=clamp(finite(dt,0),0,.08);if(dt<=0)return;
       state.time+=dt;
+      const oldHeight=state.jumpHeight;
       if(jumpRequested&&state.jumpHeight<=0&&state.speed>1&&state.stamina>.08){
         jumpVelocity=5.4;state.stamina-=.08;
       }
@@ -495,12 +1619,25 @@ var RG_RACE=(function(){
         state.jumpHeight+=jumpVelocity*dt;jumpVelocity-=12.5*dt;
         if(state.jumpHeight<=0){state.jumpHeight=0;jumpVelocity=0;}
       }
-      const sprinting=ctl.sprint&&ctl.throttle>.05&&state.stamina>.06;
-      state.stamina=clamp(state.stamina+(sprinting?-.105:state.relaxed?.060:.044)*dt,0,1);
-      const cap=sprinting?14.5:10.8;
-      state.speed=clamp(state.speed+(ctl.throttle*(sprinting?5.2:4.0)-ctl.brake*9.0-1.1-state.speed*.08)*dt,0,cap);
-      const oldProgress=state.distance,oldLateral=state.lateral;
-      state.distance=Math.min(length,state.distance+state.speed*dt);
+      if(!ctl.sprint)spentSprint=false;
+      if(state.stamina<=.06&&sprinting)spentSprint=true;
+      sprinting=ctl.sprint&&!spentSprint&&ctl.throttle>.05&&ctl.brake<.1&&state.stamina>(sprinting?.06:.20);
+      const gap=state.rivalDistance-state.distance,offset=Math.abs(rivalLane-state.lateral);
+      const windbreak=gap>1.8&&gap<11&&state.rivalDistance<length&&state.speed>5&&state.jumpHeight<.2?
+        clamp((gap-1.8)/1.5,0,1)*clamp((11-gap)/4,0,1)*clamp(1-offset/1.4,0,1):0;
+      state.draft+=(windbreak-state.draft)*(1-Math.exp(-5*dt));
+      state.boost=Math.max(0,state.boost-dt);
+      impact=Math.max(0,impact-1.4*dt);
+      state.stamina=clamp(state.stamina+(sprinting?-.105:(state.relaxed?.060:.044)+state.draft*.025)*dt,0,1);
+      const sprintPower=sprinting?clamp((state.stamina-.06)/.22,0,1):0;
+      const boostPower=clamp(state.boost/.65,0,1);
+      const cap=10.8+3.7*sprintPower+1.45*boostPower+.45*state.draft;
+      const acceleration=ctl.throttle*(4+1.2*sprintPower+.55*boostPower)*(1-impact*.55)
+        -ctl.brake*9-1.1-state.speed*.08;
+      const paceLimit=approach(state.speed,cap,dt*2.5);
+      state.speed=Math.max(0,Math.min(state.speed+acceleration*dt,Math.max(cap,paceLimit)));
+      const oldProgress=state.distance,oldLateral=state.lateral,travel=state.speed*dt;
+      state.distance=Math.min(length,state.distance+travel);
       const newPoint=sample(state.distance,newRoute),half=halfWidth(newPoint),limit=laneLimit(newPoint);
       // Begin easing inward before the road narrows to the bridge deck.
       let targetLimit=limit;
@@ -521,12 +1658,12 @@ var RG_RACE=(function(){
       state.heading=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       const excess=Math.max(0,Math.abs(state.lateral)-half*.72);
       if(excess>0)state.speed=Math.min(state.speed,Math.max(2.4,8.1-excess*4.4));
-      collide(oldProgress,state.distance,oldLateral,state.lateral);
+      crossObstacles(oldProgress,state.distance,oldLateral,oldHeight);
       horse.userData.breath=1-state.stamina;
       setPose(horse,state.lateral,state.heading,dt,state.speed,state.jumpHeight,
         slope*.32,newPoint);
       updateRival(dt);cameraFollow(newPoint,dt,false);hud(newPoint);
-      if(state.distance>=length)finish();
+      if(state.distance>=length)finish(state.time-dt+dt*(length-oldProgress)/travel);
     }
     function pause(on){
       if(!state.active)return;
@@ -538,7 +1675,7 @@ var RG_RACE=(function(){
       horse.visible=false;rival.visible=false;
       for(const {object,visible} of overhead)object.visible=visible;
     }
-    function dispose(){if(disposed)return;stop();hitObstacles.clear();disposed=true;}
+    function dispose(){if(disposed)return;stop();resolvedObstacles.clear();cleanPasses.clear();disposed=true;}
     return {start,input,frame,pause,stop,dispose,state};
   }
   return {create};
@@ -787,8 +1924,11 @@ var RG_DEMO=(function(){
   "use strict";
   const $=id=>document.getElementById(id);
   const state={phase:"intro",paused:false,clues:[],notebookAnswered:false,relaxed:false,rides:[],outcome:null};
+  let replay,lastResult,fx,course,solo=false,countdown=0,openTime=0,prevHit=0,prevClean=0,noticeUntil=0;
+  const signal=$("raceSignal"),split=$("raceSplit"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,world,race,defense,sun,eraSeen=null,last=0,time=0,dialogueIndex=0,dialogueEnd=null;
   let modal=null,requiredNotebook=false,raf=0,disposed=false;
+  const standards=[],displayState={podium:true,distance:41,direction:"outbound",finished:false};
   const keys=new Set(),pointers=new Map(),controls={throttle:0,brake:0,steer:0,jump:false,sprint:false};
   const panel=$("storyPanel"),hud=$("raceHUD"),rideControls=$("rideControls");
   function element(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
@@ -815,8 +1955,17 @@ var RG_DEMO=(function(){
     document.querySelectorAll("[data-control]").forEach(b=>{b.dataset.held=String(has(b.dataset.control));});
     if(!state.paused&&riding())race.input(controls);
   }
-  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
-  function setPaused(on){state.paused=!!on;resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
+  function phase(name,text){resetInput();state.phase=name;document.body.dataset.phase=name;objective(text);const on=riding();
+    countdown=0;signal.hidden=true;split.hidden=true;
+    $("brand").textContent=solo?"霧の渡し":RG_SCRIPT.title;
+    $("brand").previousElementSibling.textContent=solo?"鎌倉　騎馬競べ":"第2ストーリー・体験版";
+    course.root.visible=fx.root.visible=on||name==="grid"||name==="finish"||name==="replay";
+    for(const flag of standards)flag.visible=on;
+    $("replayBar").hidden=name!=="replay";
+    world.root.getObjectByName("distant-ridges").visible=!on;
+    if(!on){fx.reset();camera.fov=55;camera.updateProjectionMatrix();}
+    hud.hidden=!on;rideControls.hidden=!on;$("keyHelp").hidden=!on;panel.hidden=true;$("defenseHost").hidden=name!=="defense";}
+  function setPaused(on){state.paused=!!on;if(on)fx.quiet();resetInput();if(race)race.pause(on);if(defense)defense.pause(on);$("pauseBtn").textContent=on?"停止中":"一時停止";}
   function showDialogue(lines,done){
     dialogueIndex=0;dialogueEnd=done;
     function draw(){
@@ -827,20 +1976,57 @@ var RG_DEMO=(function(){
     draw();
   }
   function start(){
+    solo=false;
     closeModals();race.stop();defense.stop();Object.assign(state,{phase:"intro",paused:false,clues:[],notebookAnswered:false,rides:[],outcome:null});
     phase("intro","霧の向こうへ、書状を届ける");world.setEra("past");world.show("estate");world.focusCamera(camera,"estate");
     clearPanel();panel.append(element("span","騎乗 × 調査 × 防衛指揮","tag"),element("h1",RG_SCRIPT.title),element("p",RG_SCRIPT.subtitle));
     panel.append(element("p","川向こうの館へ書状を届ける短編です。二度の騎乗と、報告を読んで兵を動かす三巡の防衛を体験します。","subtle"));
     const label=element("label",undefined,"setting"),check=document.createElement("input");check.type="checkbox";check.checked=state.relaxed;check.id="relaxed";check.addEventListener("change",()=>state.relaxed=check.checked);
     label.append(check,element("span","ゆっくり遊ぶ（伊都の速度と衝突の減速をやさしくする。物語と結末の条件は同じ）"));panel.append(label);
-    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(RG_SCRIPT.intro,()=>startRide("outbound"));},"primary"));panel.append(actions);
+    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(RG_SCRIPT.intro,()=>startRide("outbound"));},"primary"),button("騎馬レースだけ遊ぶ",()=>grid("outbound")));panel.append(actions);
     panel.append(element("p","約8〜12分を想定した試作。鎌倉期の武家の館を着想源とする創作で、人物・事件・書状は架空です。","subtle"));
   }
+  function bestKey(dir){return "rg-best-v2-"+dir+(state.relaxed?"-easy":"-normal");}
+  function best(dir){try{return Number(localStorage.getItem(bestKey(dir)))||0;}catch{return 0;}}
+  function clockText(t){return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")+"."+String(Math.floor(t*100)%100).padStart(2,"0");}
+  function grid(dir){
+    closeModals();race.stop();defense.stop();solo=true;openTime=0;
+    displayState.finished=false;phase("grid","");world.setEra("past");world.show("ride");
+    race.start({direction:dir,relaxed:state.relaxed});race.pause(true);
+    world.horse.position.copy(world.sampleRoute(41).position);world.horse.rotation.y=Math.PI;
+    clearPanel();
+    panel.append(element("span","鎌倉　／　騎馬競べ　　"+Math.round(world.routeLength)+" m","tag"),element("h1","霧の渡し"),element("p","伊都の後ろで風をよけ、丸太を越えて一気に抜こう。","lead"));
+    const row=element("div",undefined,"actions"),swap=button(dir==="outbound"?"往路　館へ ⇄":"復路　川上へ ⇄",()=>grid(dir==="outbound"?"return":"outbound"));
+    row.append(swap,button(state.relaxed?"難度　やさしい":"難度　標準",()=>{state.relaxed=!state.relaxed;grid(dir);}));
+    const stats=element("p",best(dir)?"自己ベスト　"+clockText(best(dir)):"初走　／　記録なし","subtle");
+    panel.append(row,stats,element("p","自動で発進・旋回。左右で移動、跳ぶで丸太越え。疾走は長押し。","subtle"));
+    const actions=element("div",undefined,"actions");
+    actions.append(button("出走する",()=>startRide(dir),"primary"),button("物語へ",start));panel.append(actions);
+  }
+  function finishCard(r,again=false){
+    phase("finish","");clearPanel();world.show("ride");
+    world.horse.position.copy(world.sampleRoute(41).position);world.horse.rotation.y=Math.PI;
+    displayState.finished=true;
+    const record=again?r.previous:best(r.direction),improved=!record||r.time<record;
+    r.previous=record;lastResult=r;
+    if(improved&&!again)try{localStorage.setItem(bestKey(r.direction),String(r.time));}catch{}
+    panel.append(element("span",r.rank===1?"一着　／　伊都に勝利":"二着　／　伊都が先着","tag"),element("h1",clockText(r.time)),
+      element("p",(improved?"自己ベスト更新！":"自己ベスト　"+clockText(record))+(record?"　前記録比 "+(r.time>=record?"+":"")+(r.time-record).toFixed(2)+" 秒":""),"lead"),
+      element("p","華麗な回避 "+race.state.perfect+" 回　／　接触 "+r.collisions+" 回"),
+      element("p",r.collisions?"丸太の手前で跳び、岩は左右にかわそう。":"伊都のすぐ後ろで風をよけ、馬の息を残して終盤へ。","subtle"));
+    const actions=element("div",undefined,"actions");
+    actions.append(button("もう一走",()=>startRide(r.direction),"primary"),button("コース選択",()=>grid(r.direction)),button("物語へ",start));
+    if(replay.available)actions.insertBefore(button("走りを見返す",()=>{phase("replay","");replay.start();}),actions.children[1]);
+    panel.append(actions);
+  }
   function startRide(direction){
+    replay.reset();fx.unlock();fx.reset();prevHit=prevClean=noticeUntil=0;
     phase(direction==="outbound"?"ride-out":"ride-back",direction==="outbound"?"伊都と霧の道を越え、川向こうの館へ":"同じ道を戻り、まだ灯のある館へ");
     world.show("ride");race.start({direction,relaxed:state.relaxed});resetInput();
+    if(solo){countdown=3;rideControls.hidden=true;signal.hidden=false;signal.textContent="3";}
   }
   function onRideFinish(result){
+    if(solo){replay.record(race.state);resetInput();race.stop();finishCard(result);return;}
     state.rides.push(result);resetInput();race.stop();
     if(result.direction==="outbound"){
       phase("future","荒れた館で、見覚えのあるものを二つ以上探す");world.setEra("future");world.show("estate");world.focusCamera(camera,"estate");showClues();
@@ -888,17 +2074,75 @@ var RG_DEMO=(function(){
   function formatTime(seconds){const s=Math.floor(seconds);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
   function onHUD(data){$("speed").textContent=String(Math.round(data.speed*3.6));$("raceTime").textContent=formatTime(data.time);$("rivalGap").textContent=Math.abs(data.rivalGap)<1?"伊都と並走":data.rivalGap>0?"伊都より "+Math.round(data.rivalGap)+"m 前":"伊都まで "+Math.round(-data.rivalGap)+"m";$("distance").value=data.progress;$("stamina").value=data.stamina;$("raceHint").textContent=data.speed<.5&&!cruise?"走るを押すと出発。画面の左右をタップで移動":data.hint;}
   function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+  const eye=new THREE.Vector3(),aim=new THREE.Vector3(),offsetView=new THREE.Vector3();
+  function track(dt){
+    const s=race.state,horse=world.horse,mode=state.phase;
+    if(mode==="replay"){
+      const step=dt*Number($("replaySpeed").value);
+      if(!replay.play(step)){finishCard(lastResult,true);return;}
+      $("replayTime").textContent=clockText(replay.elapsed);
+      course.tick(step,time,replay.state);fx.tick(step,replay.state);return;
+    }
+    if(mode==="grid"||mode==="finish"){
+      openTime+=dt;
+      const gridView=mode==="grid",t=reduced?0:Math.sin(openTime*.32),narrow=camera.aspect<.85;
+      const distance=narrow?9.4:5.5;
+      eye.set(distance*(.91+t*.06),2.15+t*.36,distance*(.46-t*.18)).applyQuaternion(horse.quaternion).add(horse.position);
+      aim.copy(horse.position);aim.y+=narrow?-.12:1.32;
+      if(!narrow)aim.addScaledVector(offsetView.copy(aim).sub(eye).cross(camera.up).normalize(),-1.1);
+      camera.position.copy(eye);camera.lookAt(aim);
+      horse.userData.animate(dt,0,0,0,time);world.rival.visible=false;
+      if(!gridView)world.horse.visible=true;
+    }
+    if(riding()){
+      const speed=s.speed/15;
+      if(!reduced){
+        camera.fov+=((54+speed*5+(s.boost>0?2:0))-camera.fov)*(1-Math.exp(-dt*4));camera.updateProjectionMatrix();
+        const stride=(horse.userData.stride||0)*Math.PI*2;
+        camera.position.y+=Math.sin(stride)*.048*speed;
+      }
+      const rem=world.routeLength-s.distance;
+      if(s.perfect>prevClean||s.collisions>prevHit){
+        const hit=s.collisions>prevHit;
+        split.textContent=hit?"接触　減速":"鮮やか！　×"+s.combo+"　加速";
+        split.dataset.hit=String(hit);noticeUntil=s.time+1.05;
+      }
+      prevClean=s.perfect;prevHit=s.collisions;
+      if(s.time>=noticeUntil){
+        split.dataset.hit="false";
+        split.textContent=rem<60?"残り "+Math.ceil(rem)+" m":s.draft>.45?"風よけ":s.boost>0?"加速中":"";
+      }
+      split.hidden=!split.textContent;
+      if(!countdown&&s.time>.7)signal.hidden=true;
+      if(solo&&!countdown&&s.time>0&&!cruise&&s.speed<.5)$("raceHint").textContent="「走る」で再発進";
+      if(solo)$("raceTime").textContent=clockText(s.time);
+      $("raceRank").textContent=(s.distance>=s.rivalDistance?"1":"2")+" / 2";
+      $("toGo").textContent=Math.ceil(rem)+" m";
+      $("pursuer").style.left=Math.min(100,100*s.rivalDistance/world.routeLength)+"%";
+      $("leader").style.left=Math.min(100,100*s.distance/world.routeLength)+"%";
+      if(countdown)$("raceHint").textContent="合図で自動発進。左右タップで移動";
+    }
+    if(course.root.visible)course.tick(dt,time,riding()?s:displayState);fx.tick(dt,s);
+  }
+  function modeKey(){return fx.root.visible?"track":"story";}
   function step(dt){
     if(disposed)return;dt=Math.min(.08,Math.max(0,dt));
     const era=world.root.userData.era;
-    if(era!==eraSeen){eraSeen=era;const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;}
-    if(!state.paused){time+=dt;if(riding()&&(race.state.time>0||controls.throttle)){
-      race.frame(dt,time);
+    if(era+modeKey()!==eraSeen){eraSeen=era+modeKey();const color=era==="future"?0x9da9ae:era==="saved"?0xc6d0be:0xb5c3bc;scene.background.setHex(color);scene.fog.color.setHex(color);scene.fog.far=era==="future"?145:195;sun.color.setHex(era==="future"?0xd9e2df:0xffdf9f);sun.intensity=era==="future"?.65:1;
+      if(fx.root.visible){scene.background.setHex(0x80bbdb).convertSRGBToLinear();scene.fog.color.setHex(0xe2dac1).convertSRGBToLinear();scene.fog.near=28;scene.fog.far=128;sun.intensity=1.15;}
+      else scene.fog.near=65;}
+    if(!state.paused){time+=dt;
+    if(countdown>0){
+      countdown=Math.max(0,countdown-dt);signal.textContent=countdown?String(Math.ceil(countdown)):"出走";
+      if(!countdown){rideControls.hidden=false;setCruise(true);syncInput();}
+    }
+    if(!countdown&&riding()&&(race.state.time>0||controls.throttle)){
+      race.frame(dt,time);if(solo&&riding())replay.record(race.state);
       if(tapTime>0&&(tapTime-=dt)<=0){tapSteer=0;syncInput();}
-    }if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);}renderer.render(scene,camera);
+    }if(state.phase==="defense")defense.frame(dt,time);world.tick(dt,time);if(fx.root.visible)track(dt);}renderer.render(scene,camera);
   }
   function loop(now){if(disposed)return;step(last?Math.min((now-last)/1000,.05):0);last=now;raf=requestAnimationFrame(loop);}
-  function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
+  function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);resetInput();fx.dispose();course.dispose();race.dispose();defense.dispose();world.dispose();renderer.dispose();}
   function fatal(error){$("fatal").hidden=false;$("fatal").textContent="体験版を開始できませんでした。ページを再読み込みしてください。 "+error.message;console.error(error);}
   try{
     if(typeof THREE==="undefined"||THREE.REVISION!=="128")throw new Error("Three.js r128 が必要です");
@@ -910,15 +2154,19 @@ var RG_DEMO=(function(){
     const palette=new Set();
     world.root.traverse(o=>{if(o.material)palette.add(o.material);});
     palette.forEach(m=>m.color.convertSRGBToLinear());
+    replay=RG_REPLAY.create(world,camera);course=RG_COURSE.create({world,scene});
+    course.root.traverse(o=>{if(o.name==="starting standard")standards.push(o);});
+    $("replayEnd").onclick=()=>finishCard(lastResult,true);fx=RG_TRACK_FX.create({world,scene,camera});
     race=RG_RACE.create({world,camera,onFinish:onRideFinish,onHUD});defense=RG_DEFENSE.create({host:$("defenseHost"),world,camera,onFinish:finish});
     $("brand").textContent=RG_SCRIPT.title;document.title=RG_SCRIPT.title+" — 第2ストーリー体験版";
+    $("audioToggle").onclick=()=>{$("audioToggle").textContent="蹄の音・風音　"+(fx.toggle()?"オン":"オフ");};
     $("pauseNotes").onclick=()=>{closePause();openNotebook(false);};
     $("pauseBtn").addEventListener("click",pauseMenu);$("resumeBtn").addEventListener("click",closePause);$("restartBtn").addEventListener("click",start);
     $("retryRideBtn").addEventListener("click",()=>{const direction=state.phase==="ride-out"?"outbound":"return";closePause();startRide(direction);});
     $("notebookBtn").addEventListener("click",()=>openNotebook(false));$("closeNotebookBtn").addEventListener("click",closeNotebook);
     $("pauseDialog").addEventListener("cancel",e=>{e.preventDefault();closePause();});$("notebookDialog").addEventListener("cancel",e=>{e.preventDefault();if(!requiredNotebook)closeNotebook();});
     document.querySelectorAll("[data-control]").forEach(b=>{
-      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused)return;e.preventDefault();if(b===runButton)setCruise(!cruise);
+      b.addEventListener("pointerdown",e=>{if(!riding()||state.paused||countdown)return;fx.unlock();e.preventDefault();if(b===runButton)setCruise(!cruise);
         b.dataset.started=String(race.state.time);
         pointers.set(e.pointerId,b.dataset.control);b.setPointerCapture(e.pointerId);syncInput();});
       b.addEventListener("pointermove",e=>{
@@ -939,7 +2187,7 @@ var RG_DEMO=(function(){
     runButton.addEventListener("click",e=>{if(e.detail===0&&riding()&&!state.paused){setCruise(!cruise);syncInput();}});
     const road=renderer.domElement;
     road.addEventListener("pointerdown",e=>{
-      if(!riding()||state.paused||drag)return;
+      if(!riding()||state.paused||countdown||drag)return;
       drag={id:e.pointerId,x:e.clientX,value:0,moved:false};syncInput();road.setPointerCapture(e.pointerId);
     });
     road.addEventListener("pointermove",e=>{
@@ -957,10 +2205,10 @@ var RG_DEMO=(function(){
       }
     });
     const gameKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft","ShiftRight"]);
-    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||!gameKeys.has(e.code))return;e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
+    addEventListener("keydown",e=>{if(e.code==="Escape"){if(!modal){e.preventDefault();pauseMenu();}return;}if(!riding()||state.paused||countdown||!gameKeys.has(e.code))return;fx.unlock();e.preventDefault();if(e.code==="KeyS"||e.code==="ArrowDown")setCruise(false);keys.add(e.code);syncInput();});
     addEventListener("keyup",e=>{if(gameKeys.has(e.code)){keys.delete(e.code);syncInput();}});
-    addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"))pauseMenu();});
-    addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();start();raf=requestAnimationFrame(loop);
+    addEventListener("blur",()=>{resetInput();if(riding()||state.phase==="defense"||state.phase==="replay")pauseMenu();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&(riding()||state.phase==="defense"||state.phase==="replay"))pauseMenu();});
+    addEventListener("resize",resize);addEventListener("pagehide",e=>{if(e.persisted){resetInput();pauseMenu();}else dispose();});resize();if(new URLSearchParams(location.search).get("race")==="1")grid("outbound");else start();raf=requestAnimationFrame(loop);
   }catch(error){fatal(error);}
   return {state,start,pause:pauseMenu,step,get world(){return world;},get race(){return race;},get defense(){return defense;},get camera(){return camera;},get renderer(){return renderer;},dispose};
 })();

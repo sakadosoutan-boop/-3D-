@@ -10,13 +10,15 @@
 <body>
 <div id="scene" aria-label="霧の道と館の立体風景"></div>
 <header id="topbar"><div><span class="eyebrow">第2ストーリー・体験版</span><strong id="brand">渡し守の二つの灯</strong></div><nav aria-label="操作"><button id="notebookBtn">原典ノート</button><button id="pauseBtn">一時停止</button><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">屋敷へ戻る</a></nav></header>
+<nav id="replayBar" hidden><b id="replayTime"></b><select id="replaySpeed" aria-label="再生速度"><option value="0.5">スロー</option><option value="1" selected>等速</option><option value="2">2倍</option></select><button id="replayEnd">結果へ</button></nav>
+<div id="raceSignal" hidden></div><div id="raceSplit" hidden></div>
 <div id="objective" role="status"></div>
-<aside id="raceHUD" hidden><div class="raceStats"><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label>道のり <progress id="distance" max="1" value="0"></progress></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
+<aside id="raceHUD" hidden><div class="raceStats"><b id="raceRank">1 / 2</b><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label><span id="toGo"></span><span class="routeBar"><progress id="distance" max="1" value="0"></progress><i id="pursuer"></i><i id="leader"></i></span></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
 <main id="storyPanel" class="paper"></main>
 <section id="defenseHost" aria-label="館の防衛" hidden></section>
 <div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ寄る">◀</button><button data-control="right" aria-label="右へ寄る">▶</button></div><div class="gait"><button data-control="jump">↑ 跳ぶ</button><button data-control="throttle" aria-pressed="false">走る</button><button data-control="sprint">疾走</button></div></div>
 <div id="keyHelp" hidden>W / ↑ 加速　S / ↓ 減速　A・D / ←・→ 操舵　Space 跳ぶ　Shift 駆ける</div>
-<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="pauseNotes">原典ノート</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
+<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="audioToggle">蹄の音・風音　オン</button><button id="pauseNotes">原典ノート</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
 <dialog id="notebookDialog" class="paper"><div class="dialogTitle"><span class="eyebrow">物語の外で読む・原典ノート</span><button id="closeNotebookBtn" aria-label="原典ノートを閉じる">閉じる</button></div><div id="notebookBody"></div></dialog>
 <div id="fatal" class="paper" hidden role="alert"></div>
 <noscript>この体験版はJavaScriptを有効にすると遊べます。</noscript>

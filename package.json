@@ -35,7 +35,7 @@
     "test:saigen-okagami": "node scripts/saigen-okagami-playwright.js",
     "build:river-gate-demo": "node scripts/build-river-gate-demo.cjs",
     "build:river-gate-demo:check": "node scripts/build-river-gate-demo.cjs --check",
-    "test:river-gate-demo": "npm run build:river-gate-demo:check && node scripts/river-gate-world-test.cjs && node scripts/river-gate-race-test.cjs && node scripts/river-gate-defense-test.cjs && node scripts/river-gate-demo-playwright.cjs"
+    "test:river-gate-demo": "npm run build:river-gate-demo:check && node scripts/river-gate-world-test.cjs && node scripts/river-gate-race-test.cjs && node scripts/river-gate-defense-test.cjs && node scripts/river-gate-demo-playwright.cjs && node scripts/river-sprint.cjs"
   },
   "devDependencies": {
     "playwright": "1.61.1"

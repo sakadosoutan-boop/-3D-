@@ -42,6 +42,98 @@ world.updateDefense({units:{gate:1,bridge:2,yard:3},gateOpen:true,progress:1,eva
 check(civilians.every(c=>c.position.z>=32),'all six leave through bridge route');check(doors.every(d=>Math.abs(d.rotation.y)>1),'hinged gate opens');
 for(const actor of [world.horse,world.rival]){const p=actor.position.clone();actor.userData.breath=1;actor.userData.animate(.016,8,.3,.5,10);assert.ok(actor.position.equals(p));assert.ok(actor.userData.parts.head.parent===actor.userData.parts.neck);}
 check(true,'horse local animation preserves race root / attached head');
+const racer=world.horse,rig=racer.userData.parts;
+const hooves=rig.legs.map(leg=>leg.getObjectByName('hoof-pivot'));
+const hoofPositions=hooves.map(()=>new T.Vector3());
+const savedPosition=racer.position.clone(),savedRotation=racer.rotation.clone();
+const strideStep=1/120,ground=.031;
+function resetStride(){
+  racer.position.set(0,0,0);
+  racer.rotation.set(0,0,0);
+  racer.userData.animate(0,0,0,0,0);
+}
+function strideAt(speed){
+  resetStride();
+  const contacts=[],contactFrames=new Map();
+  let supportingFrames=0,flightFrames=0,maxLift=0,wraps=0,previousStride=0;
+  let frame=1;
+  racer.userData.onHoof=(leg,pace)=>{
+    assert.equal(pace,speed);
+    if(frame<=180)return;
+    contacts.push(leg);
+    if(!contactFrames.has(frame))contactFrames.set(frame,[]);
+    contactFrames.get(frame).push(leg);
+  };
+  for(;frame<=600;frame++){
+    racer.position.z=frame*strideStep*speed;
+    racer.userData.animate(strideStep,speed,0,0,frame*strideStep);
+    let supporting=0;
+    const stride=racer.userData.stride;
+    assert.ok(stride>=0&&stride<1);
+    if(frame>180&&stride<previousStride)wraps++;
+    previousStride=stride;
+    for(let i=0;i<hooves.length;i++){
+      const previous=hoofPositions[i],{x,y,z}=previous,p=hooves[i].getWorldPosition(previous);
+      assert.ok(Number.isFinite(p.x+p.y+p.z));
+      if(frame<=180)continue;
+      maxLift=Math.max(maxLift,p.y-ground);
+      if(Math.abs(p.y-ground)<.00001){
+        if(Math.abs(y-ground)<.00001)assert.ok(Math.hypot(p.x-x,p.z-z)<.001,'supporting hoof stays planted');
+        supporting++;
+      }
+    }
+    if(frame>180){
+      supportingFrames+=supporting;
+      if(!supporting)flightFrames++;
+    }
+  }
+  delete racer.userData.onHoof;
+  assert.ok(wraps>=3&&supportingFrames>150);
+  assert.equal(new Set(contacts).size,4);
+  return {contacts,contactFrames,flightFrames,maxLift};
+}
+function followsOrder(contacts,order){
+  const first=order.indexOf(contacts[0]);
+  return contacts.every((leg,i)=>leg===order[(i+first)%order.length]);
+}
+const walking=strideAt(1.6),trotting=strideAt(5),galloping=strideAt(14.5);
+check(followsOrder(walking.contacts,[0,3,1,2])&&walking.flightFrames===0,'walk has four ordered footfalls and continuous support');
+check([...trotting.contactFrames.values()].every((pair,i,pairs)=>pair.length===2&&
+  ((pair[0]===0&&pair[1]===3)||(pair[0]===1&&pair[1]===2))&&
+  (i===0||pairs[i-1][0]!==pair[0])),'trot alternates diagonal pairs');
+check(followsOrder(galloping.contacts,[0,1,3,2])&&galloping.flightFrames>60&&galloping.maxLift>.60,
+  'gallop drives from hind hoof through staggered fore footfalls and suspension');
+check(true,'all four supporting hooves stay within 1 mm in steady gait');
+resetStride();
+let verticalSpeed=5.4,height=0,previousHeight=0,prelandingBodyY=0,tuckedFrames=0,landed=false;
+const landingContacts=[];
+racer.userData.onHoof=leg=>landingContacts.push(leg);
+for(let frame=1;frame<=360;frame++){
+  landingContacts.length=0;
+  racer.position.set(0,height,frame*strideStep*9);
+  racer.userData.animate(strideStep,9,height,0,frame*strideStep);
+  if(height>.65){
+    tuckedFrames++;
+    for(const hoof of hooves)assert.ok(hoof.getWorldPosition(new T.Vector3()).y>height+.10);
+    assert.equal(landingContacts.length,0,'jump has no midair footfalls');
+  }
+  if(previousHeight>0&&height===0){
+    assert.ok(landingContacts.length>0&&landingContacts.every(leg=>leg>=2),'fore hooves contact on landing');
+    assert.ok(rig.body.position.y<prelandingBodyY-.015,'the horse compresses on landing');
+    landed=true;
+    break;
+  }
+  previousHeight=height;
+  prelandingBodyY=rig.body.position.y;
+  if(frame>=240){
+    height=Math.max(0,height+verticalSpeed*strideStep);
+    verticalSpeed-=12.5*strideStep;
+  }
+}
+check(tuckedFrames>20&&landed,'jump tucks four hooves and returns through a loaded foreleg landing');
+delete racer.userData.onHoof;
+racer.position.copy(savedPosition);
+racer.rotation.copy(savedRotation);
 for(let i=0;i<12;i++){world.setEra(i%2?'future':'past');world.show(i%2?'estate':'ride');world.tick(.016,i);}
 let after=0;world.root.traverse(()=>after++);check(after===count,'era/show/reset do not grow scene');
 const camera=new T.PerspectiveCamera();for(const focus of ['estate','pillar','well','cord','defense','ending']){world.focusCamera(camera,focus);assert.ok(camera.matrixWorld.elements.every(Number.isFinite));}check(true,'six camera compositions finite');
