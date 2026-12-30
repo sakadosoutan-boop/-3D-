@@ -345,6 +345,13 @@
     "end": "/* APP_ESTATE_SKY_EMBED_END */"
   },
   {
+    "name": "estate-light",
+    "src": "src/app/estate-light.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_LIGHT_EMBED_BEGIN (src/app/estate-light.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_LIGHT_EMBED_END */"
+  },
+  {
     "name": "night-lighting",
     "src": "src/app/night-lighting.js",
     "kind": "markers-exist",
