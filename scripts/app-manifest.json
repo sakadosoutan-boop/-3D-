@@ -338,6 +338,13 @@
     "end": "/* APP_CREATURE_REFINEMENT_EMBED_END */"
   },
   {
+    "name": "estate-sky",
+    "src": "src/app/estate-sky.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_SKY_EMBED_BEGIN (src/app/estate-sky.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_SKY_EMBED_END */"
+  },
+  {
     "name": "night-lighting",
     "src": "src/app/night-lighting.js",
     "kind": "markers-exist",

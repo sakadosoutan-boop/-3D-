@@ -233,6 +233,7 @@ uniform float uStreaks;uniform float uStreakAz;uniform float uStreakSpan;uniform
 uniform vec3 uStreakLit;uniform vec3 uStreakShade;uniform float uStreakSeed;uniform float uStreakSpeed;uniform float uStreakCount;
 uniform float uArch;uniform vec3 uArchCol;uniform float uArchH;uniform float uArchW;uniform float uPurple;uniform vec3 uPurpleCol;
 uniform float uMoonHalo;uniform float uOvercast;uniform float uMoonCloud;
+uniform float uCirrusWarp;uniform float uPuffs;uniform float uPuffSize;uniform float uPuffTall;uniform float uPuffSeed;
 varying vec3 vWorldPos;
 ${GL_HASH}
 vec3 starLayer(vec3 d,float sc,float dens,float px,float gain){
@@ -398,7 +399,7 @@ void main(){
     float ci=0.0;
     if(uCirrus>0.001){
       vec2 wd=normalize(uWind+vec2(1e-4,0.0));
-      vec2 cq=vec2(dot(q,wd),dot(q,vec2(-wd.y,wd.x)))+w*vec2(1.6,3.4);
+      vec2 cq=vec2(dot(q,wd),dot(q,vec2(-wd.y,wd.x)))+w*vec2(1.6,3.4)*uCirrusWarp;
       float s1=texture2D(tNoise,vec2(cq.x*0.018,cq.y*0.15)).r;
       float s2c=texture2D(tNoise,vec2(cq.x*0.045,cq.y*0.40)+0.37).b;
       float s3=texture2D(tNoise,vec2(cq.x*0.11,cq.y*0.95)+0.71).r;
@@ -420,6 +421,45 @@ void main(){
     cc=mix(cc,horizonC,exp(-hp*6.0)*0.72);
     float ca=(1.0-exp(-tau))*uCOpacity*smoothstep(0.0,0.085,h)*step(0.002,D);
     col=mix(col,cc,ca);
+  }
+  /* 綿雲・入道雲: 底が平らで上がもこもこ盛り上がる積雲。方位と仰角の面に、遠い低い列から近い高い列の順に置く。
+     雲ごとに模様の座標が飛ぶため、境目で縮小画像が選ばれて縦筋が出ないよう原寸で読む(LOD 0) */
+  if(uPuffs>0.0005&&h>0.0){
+    float azP=atan(d.x,-d.z)*57.29578;float elP=asin(clamp(d.y,-1.0,1.0))*57.29578;
+    float sAz=atan(sd.x,-sd.z)*57.29578;float toSun=mod(sAz-azP+540.0,360.0)-180.0;
+    vec3 horizonP=mix(uHorizon,hazeC,clamp(uHaze*1.15,0.0,1.0));
+    for(int k=0;k<3;k++){
+      float fk=float(k);
+      float cells=floor(360.0/((20.0+16.0*fk)*uPuffSize)+0.5);float W=360.0/cells;
+      float x=(azP+uTime*uCSpeed*(0.012+0.016*fk))/W;float id0=floor(x)-1.0;
+      for(int j=0;j<3;j++){
+        float id=mod(id0+float(j),cells);float hs=id*3.17+fk*41.3+uPuffSeed*7.7;
+        if(nh11(hs)>uPuffs)continue;
+        float r1=nh11(hs+11.3),r2=nh11(hs+23.9),r3=nh11(hs+37.1);
+        float hw=W*(0.34+0.30*r1);
+        float u=((x-id0-float(j))-0.5+(r2-0.5)*0.36)*W/hw;
+        float ht=hw*(0.42+0.34*r3)*uPuffTall;
+        float base=2.6+fk*fk*4.4+fk*3.0+r1*(1.5+2.6*fk);
+        float v=(elP-base)/ht;
+        if(abs(u)>1.25||v<-0.35||v>2.1)continue;
+        vec2 pq=vec2(u*hw,elP-base)/(hw*2.5)+vec2(r2,r3)*7.0;
+        vec2 ld=normalize(vec2(clamp(toSun/40.0,-1.0,1.0),0.9))*0.030;
+        float n1=texture2DLodEXT(tNoise,pq,0.0).g,n2=texture2DLodEXT(tNoise,pq*2.7+0.37,0.0).g;
+        float n3=texture2DLodEXT(tNoise,pq*6.1+0.71,0.0).g;float n=n1*0.58+n2*0.28+n3*0.14;
+        float nL=texture2DLodEXT(tNoise,pq+ld,0.0).g*0.62+texture2DLodEXT(tNoise,(pq+ld*0.6)*2.7+0.37,0.0).g*0.38;
+        float lobe=texture2DLodEXT(tNoise,vec2(u*0.17+r1*5.0,r2),0.0).r;
+        float prof=sqrt(max(1.0-u*u,0.0))*(0.35+1.05*lobe);
+        float body=texture2DLodEXT(tNoise,pq*0.55+0.13,0.0).b;
+        float dn=prof-max(v,0.0)+(n-0.50)*0.46*(0.35+0.65*clamp(v*2.0,0.0,1.0))+(body-0.45)*0.42;
+        float a=smoothstep(0.0,0.24,dn)*smoothstep(-0.10,0.06,v+(n2-0.5)*0.16)*smoothstep(1.2,0.85,abs(u));
+        if(a<0.003)continue;
+        float lp=clamp(0.40+(n-nL)*0.95+(body-0.5)*0.30+0.62*clamp(v,0.0,1.0)+0.12*u*sign(toSun),0.0,1.0);
+        vec3 pc=mix(uCShade,uCCol*1.06,smoothstep(0.12,0.92,lp));
+        pc+=uSunCol*uSunInt*0.05*nhg(cosS,0.7)*(1.0-a)*sunVis;
+        pc=mix(pc,horizonP,clamp(exp(-max(elP,0.0)/7.0)*0.72,0.0,0.8));
+        col=mix(col,pc,a*uCOpacity*0.97);
+      }
+    }
   }
   /* 全天を覆う雲(雨雲・雪雲・薄曇り)。薄い時は日・月の光がにじむ */
   if(uOvercast>0.0005){
@@ -504,7 +544,7 @@ const SKY_DEFAULT={zenith:[0.06,0.15,0.42],horizon:[0.36,0.61,0.96],haze:0.4,haz
   moonDir:[-0.4,0.5,-0.6],moonColor:[1.5,1.45,1.35],moonPhase:0.5,moonVisible:0,moonSize:0.022,
   stars:0,milkyWay:0,cloudCover:0.25,cloudColor:[1.1,1.1,1.12],cloudShade:[0.55,0.6,0.7],cloudScale:1.0,cloudSpeed:1.0,cloudOpacity:1.0,
   cirrus:0,scales:0,wind:[1.0,0.3],belt:1.0,beltColor:[0.35,0.18,0.25],
-  streaks:0,arch:0,purple:0,moonHalo:0,overcast:0,sunDisc:1,moonCloud:1};
+  streaks:0,arch:0,purple:0,moonHalo:0,overcast:0,sunDisc:1,moonCloud:1,cirrusWarp:1,puffs:0,puffSize:1,puffTall:1,puffSeed:1};
 
 function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.radius||700;
   const U={uZenith:{value:new T.Color()},uHorizon:{value:new T.Color()},uGround:{value:new T.Color()},uHazeCol:{value:new T.Color()},uHaze:{value:0.4},
@@ -516,9 +556,10 @@ function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.rad
     uStreaks:{value:0},uStreakAz:{value:Math.PI/2},uStreakSpan:{value:60},uStreakEl:{value:6},uStreakElRange:{value:6},uStreakThick:{value:0.5},
     uStreakLit:{value:new T.Color(0.9,0.5,0.6)},uStreakShade:{value:new T.Color(0.2,0.2,0.3)},uStreakSeed:{value:1},uStreakSpeed:{value:0.02},uStreakCount:{value:4},
     uArch:{value:0},uArchCol:{value:new T.Color(1,1,1)},uArchH:{value:0.07},uArchW:{value:2},uPurple:{value:0},uPurpleCol:{value:new T.Color(0.5,0.3,0.5)},
-    uMoonHalo:{value:0},uOvercast:{value:0},uSunDisc:{value:1},uMoonCloud:{value:1}};
+    uMoonHalo:{value:0},uOvercast:{value:0},uSunDisc:{value:1},uMoonCloud:{value:1},
+    uCirrusWarp:{value:1},uPuffs:{value:0},uPuffSize:{value:1},uPuffTall:{value:1},uPuffSeed:{value:1}};
   const mat=res.own(new T.ShaderMaterial({uniforms:U,vertexShader:SKY_VS,fragmentShader:"#define SKYQ "+q+"\n"+SKY_FS,side:T.BackSide,depthWrite:false,depthTest:true,fog:false}));
-  mat.extensions={derivatives:true};
+  mat.extensions={derivatives:true,shaderTextureLOD:true};
   const geo=res.own(new T.SphereGeometry(radius,48,24));
   const mesh=new T.Mesh(geo,mat);mesh.name="TSURE_sky";mesh.renderOrder=-10;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;
   const state={};const _v=new T.Vector3();
@@ -540,7 +581,8 @@ function makeSky(opts){opts=opts||{};const q=qlv(opts),res=Res(),radius=opts.rad
     num("streakSpan","uStreakSpan");num("streakEl","uStreakEl");num("streakElRange","uStreakElRange");num("streakThick","uStreakThick");
     col("streakLit","uStreakLit");col("streakShade","uStreakShade");num("streakSeed","uStreakSeed");num("streakSpeed","uStreakSpeed");num("streakCount","uStreakCount");
     num("arch","uArch");col("archColor","uArchCol");if(typeof s.archHeight==="number"){U.uArchH.value=Math.max(0.05,s.archHeight)*Math.PI/180;state.archHeight=s.archHeight;}num("archWidth","uArchW");
-    num("purple","uPurple");col("purpleColor","uPurpleCol");num("moonHalo","uMoonHalo");num("overcast","uOvercast");num("sunDisc","uSunDisc");num("moonCloud","uMoonCloud");}
+    num("purple","uPurple");col("purpleColor","uPurpleCol");num("moonHalo","uMoonHalo");num("overcast","uOvercast");num("sunDisc","uSunDisc");num("moonCloud","uMoonCloud");
+    num("cirrusWarp","uCirrusWarp");num("puffs","uPuffs");num("puffSize","uPuffSize");num("puffTall","uPuffTall");num("puffSeed","uPuffSeed");}
   setState(SKY_DEFAULT);if(opts.state)setState(opts.state);
   function center(cam){if(!cam)return;_v.setFromMatrixPosition(cam.matrixWorld);if(mesh.parent&&mesh.parent.type!=="Scene"){mesh.parent.updateMatrixWorld();mesh.parent.worldToLocal(_v);}
     mesh.position.copy(_v);mesh.updateMatrixWorld(true);}
@@ -700,7 +742,7 @@ function buildPreset(name,s){const E=s.E;const L=h=>linearOf(h,E);
   p.streakThick=s.streakThick||0.5;p.streakLit=s.streakLit?LC(s.streakLit):[0.9,0.5,0.6];p.streakShade=s.streakShade?LC(s.streakShade):[0.2,0.2,0.3];
   p.streakSeed=s.streakSeed||1;p.streakSpeed=s.streakSpeed!==undefined?s.streakSpeed:0.02;p.streakCount=s.streakCount||4;
   p.arch=s.arch||0;p.archColor=s.archColor?LC(s.archColor):[1,1,1];p.archHeight=s.archHeight||4;p.archWidth=s.archWidth||2;
-  p.purple=s.purple||0;p.purpleColor=s.purpleColor?LC(s.purpleColor):[0.5,0.3,0.5];p.moonHalo=s.moonHalo||0;p.overcast=s.overcast||0;p.sunDisc=s.sunDisc!==undefined?s.sunDisc:1;p.moonCloud=s.moonCloud!==undefined?s.moonCloud:1;
+  p.purple=s.purple||0;p.purpleColor=s.purpleColor?LC(s.purpleColor):[0.5,0.3,0.5];p.moonHalo=s.moonHalo||0;p.overcast=s.overcast||0;p.cirrusWarp=1;p.puffs=s.puffs||0;p.puffSize=1;p.puffTall=1;p.puffSeed=1;p.sunDisc=s.sunDisc!==undefined?s.sunDisc:1;p.moonCloud=s.moonCloud!==undefined?s.moonCloud:1;
   p.hills.glow=s.hills.glow?parseInt(s.hills.glow.slice(1),16):p.hills.far;
   p.hills.moon=s.moonVisible?1:0;p.hills.moonDir=moonDir.slice();p.hills.haze=s.hills.haze||0;   // haze: 降る雪・雨で山が霞む量   // 京の山並み: 日が沈んでいる時は月の向きで淡く照らす
   return p;}
