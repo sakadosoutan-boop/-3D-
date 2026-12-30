@@ -73,7 +73,7 @@ var ESTATE_FIGURES=(()=>{
     if(kind==="tray"){const m=M({color:0x8a5a34,roughness:.7});g.add(box(.34,.016,.26,m,0,.01,0,false));[[0,.13,.34,.012],[0,-.13,.34,.012],[.17,0,.012,.26],[-.17,0,.012,.26]].forEach(([x,z,w,d])=>g.add(box(w,.03,d,m,x,.028,z,false)));
       [-.07,.07].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.042,.026,.04,14),MAT.kin);c.position.set(x,.04,0);c.material=M({color:0xe9e2d2,roughness:.5});g.add(c);});}
     else{g.add(box(.27,.075,.19,MAT.black,0,.042,0,false),box(.278,.016,.198,MAT.kin,0,.066,0,false),box(.282,.030,.202,MAT.black,0,.088,0,false));}
-    g.position.y=kind==="tray"?.045:.035;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
+    g.position.y=kind==="tray"?.095:.035;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
   }
   let built=0,spent=0;
   function build(e){
