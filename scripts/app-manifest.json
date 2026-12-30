@@ -359,6 +359,27 @@
     "end": "/* APP_ESTATE_TREES_EMBED_END */"
   },
   {
+    "name": "estate-figure-data",
+    "src": "src/app/estate-figure-data.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_FIGURE_DATA_EMBED_BEGIN (src/app/estate-figure-data.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_FIGURE_DATA_EMBED_END */"
+  },
+  {
+    "name": "estate-indoor",
+    "src": "src/app/estate-indoor.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_INDOOR_EMBED_BEGIN (src/app/estate-indoor.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_INDOOR_EMBED_END */"
+  },
+  {
+    "name": "estate-figures",
+    "src": "src/app/estate-figures.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_FIGURES_EMBED_BEGIN (src/app/estate-figures.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_FIGURES_EMBED_END */"
+  },
+  {
     "name": "night-lighting",
     "src": "src/app/night-lighting.js",
     "kind": "markers-exist",
