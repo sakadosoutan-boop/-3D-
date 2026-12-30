@@ -7549,7 +7549,7 @@ const SHISHIN_DATA={
     const s=new THREE.Mesh(gardenRockGeo(radius,i),MAT.stone);
     const sx=p[0]+rnd(-.5,.5),sz=p[1]+rnd(-.5,.5);
     if(bridgeClear.some(q=>Math.hypot(sx-q[0],sz-q[1])<3.0))continue;
-    s.position.set(sx,radius*.5-.025,sz);s.castShadow=true;s.receiveShadow=true;
+    s.position.set(sx,radius*.34-.025,sz);s.castShadow=true;s.receiveShadow=true;
     s.rotation.y=rnd(0,Math.PI*2);pond.add(s);}
   // 岸の間隙に低い草をまとめて配置。橋の足元と歩行線は空けておく。
   const reedPlaces=[];
@@ -35674,7 +35674,7 @@ function growBr(b,p0,d0,len,nSeg,r0,r1,trop,wb0,wbK,taper){let p=p0.clone(),d=d0
   b.len=len;return b;}
 function radialFor(r,Q){const b=r>.16?16:r>.08?12:r>.04?9:r>.02?7:r>.009?5:r>.004?4:3;return Math.max(3,Math.round(b*(Q.seg<1?Q.seg*1.05:1)));}
 /* o: {texU,texV, wT(p,b,i) trunk-bend weight, ao(p,b,i) crown occlusion 0..1, tint(b,i)->[r,g,b]} */
-function buildTubes(brs,o){let nv=0,ni=0;
+function buildTubes(brs,o){let nv=0,ni=0;brs=brs.slice().sort((a,b)=>a.level-b.level);const levelEnds=[]; // 太い枝から並べ、遠景では細い枝を省けるようにする
   for(const b of brs){const n=b.pts.length;if(n<2)continue;const R=b.radial;nv+=n*(R+1)+(b.cap?1:0);ni+=(n-1)*R*6+(b.cap?R*3:0);}
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),wnd=new Float32Array(nv*4),ao=new Float32Array(nv);
   const idx=nv>65000?new Uint32Array(ni):new Uint16Array(ni);let v=0,ii=0;const Tn=[],Nn=[],Bn=[],S=[];
@@ -35699,10 +35699,11 @@ function buildTubes(brs,o){let nv=0,ni=0;
     if(b.cap){const p=P[n-1],r=b.rad[n-1],t=Tn[n-1];pos[v*3]=p.x+t.x*r*1.2;pos[v*3+1]=p.y+t.y*r*1.2;pos[v*3+2]=p.z+t.z*r*1.2;
       nor[v*3]=t.x;nor[v*3+1]=t.y;nor[v*3+2]=t.z;uv[v*2]=.5;uv[v*2+1]=S[n-1]/o.texV+vOff+.02;const tc=o.tint?o.tint(b,n-1):[1,1,1];
       col[v*3]=tc[0];col[v*3+1]=tc[1];col[v*3+2]=tc[2];wnd[v*4]=o.wT(p,b,n-1);wnd[v*4+1]=b.wb[n-1];wnd[v*4+2]=b.phT;wnd[v*4+3]=b.phB;ao[v]=o.ao?o.ao(p,b,n-1):1;
-      const last=v0+(n-1)*(R+1);for(let k=0;k<R;k++){idx[ii++]=last+k;idx[ii++]=last+k+1;idx[ii++]=v;}v++;}}
+      const last=v0+(n-1)*(R+1);for(let k=0;k<R;k++){idx[ii++]=last+k;idx[ii++]=last+k+1;idx[ii++]=v;}v++;}
+    levelEnds[b.level]=ii;}
   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("normal",new T.BufferAttribute(nor,3));
   g.setAttribute("uv",new T.BufferAttribute(uv,2));g.setAttribute("color",new T.BufferAttribute(col,3));g.setAttribute("aWind",new T.BufferAttribute(wnd,4));
-  g.setAttribute("aAO",new T.BufferAttribute(ao,1));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();g.computeBoundingBox();return g;}
+  g.setAttribute("aAO",new T.BufferAttribute(ao,1));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();g.computeBoundingBox();for(let i=1;i<levelEnds.length;i++)if(levelEnds[i]==null)levelEnds[i]=levelEnds[i-1];g.userData.levelEnds=levelEnds;return g;}
 
 /* ------------------------------------------------------------------ cards & instanced foliage */
 /* card: x in [-w/2,w/2], y in [0,1] from attachment to tip, bent down (bend) and V-folded (fold); uv -> unit cell, base at v=1 */
@@ -35929,21 +35930,21 @@ function makeMaple(opts){const o=Object.assign({height:4.5,seed:1,quality:"high"
   const H=o.height,Q=QL(o.quality),rng=RNG("maple|"+o.seed),sH=H/4.5;
   const crownC=new V3(H*Math.sin(o.lean)*.55,H*.58,0),crownR=new V3(H*.70*o.spread,H*.44,H*.68*o.spread);
   const cfg={crownC,crownR,sH,opposite:true,maxLev:Q.k==="low"?3:4,leafLev:3,rOf:(len)=>.0012+.015*Math.pow(len,1.2),
-    levels:{2:{t0:.16,t1:.97,step:.36*sH,ang:1.05,flat:.38,lift:.05,out:.42,len:(t)=>1.35-.85*t,skip:.12,minLen:.25,nSeg:6,droop:(t)=>t<.5?.015:-.03,wig:.08},
+    levels:{2:{t0:.16,t1:.97,step:.36*sH,ang:1.05,flat:.38,lift:.05,out:.42,len:(t)=>1.35-.85*t+(o.fill||0)*t,skip:.12,minLen:.25,nSeg:6,droop:(t)=>t<.5?.015:-.03,wig:.08},
       3:{t0:.16,t1:.97,step:.17*sH,ang:1.0,flat:.25,lift:.03,out:.15,len:(t)=>.58-.30*t,skip:.15,minLen:.09,nSeg:4,droop:()=>-.02,wig:.10},
       4:{t0:.25,t1:1.0,step:.09*sH,ang:.9,flat:.25,lift:.05,out:.04,len:(t)=>.22-.09*t,skip:.22,minLen:.05,nSeg:2,droop:()=>0,wig:.12}}};
   const G=growDeciduous(rng,Q,cfg);const brs=G.brs;
   const trunk=Br(0),forkH=H*rng.r(.17,.24),R0=.027*H;trunk.phB=0;
   growBr(trunk,new V3(0,0,0),new V3(Math.sin(o.lean)*.9+rng.r(-.1,.1),1,rng.r(-.1,.1)),forkH*1.05,Math.max(4,Math.round(7*Q.seg)),R0,R0*.84,(d)=>{d.x+=rng.g()*.07;d.z+=rng.g()*.07;},0,0);
   const fp=[rng.r(0,TAU),rng.r(0,TAU)];trunk.rn=(i,a,p)=>1+.25*Math.exp(-p.y/.18)*(1+.6*Math.cos(3*a+fp[0]))+.05*Math.cos(2*a+fp[1]);trunk.radial=Math.round(13*Q.seg);brs.push(trunk);
-  const nL=rng.i(4,5);let az=rng.r(0,TAU);
+  const nL=rng.i(4,5)+(o.limbs||0);let az=rng.r(0,TAU);
   for(let j=0;j<=nL;j++){const central=j===nL;az+=TAU/nL+rng.r(-.3,.3);
     const tilt=central?rng.r(.08,.2):rng.r(.42,.78)+o.lean*.35*Math.cos(az),d=new V3(Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az));
     const st=brAt(trunk,rng.r(.78,1));let len=(H-forkH)*(central?rng.r(.75,.85):rng.r(.95,1.12)/Math.cos(tilt*.75));const L=Br(1);L.phB=rng.r(0,TAU);const out=new V3(Math.cos(az),0,Math.sin(az));
     growBr(L,st.p,d,len,Math.max(7,Math.round(12*Q.seg)),R0*.84*Math.sqrt(1/nL)*(central?.85:1.2),R0*.10,(dd,t)=>{if(!central)dd.addScaledVector(out,t<.6?.05:.0);dd.y+=t<.6?-.03:.05;
       if(rng.f()<.25)dd.applyAxisAngle(UP,rng.r(-.3,.3));dd.x+=rng.g()*.07;dd.z+=rng.g()*.07;},0,.3);
     /* clip to the crown envelope */
-    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],.98))k--;if(k<L.pts.length-1){L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;L.len*=k/(L.pts.length-1+ (L.pts.length-1-k));}
+    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],o.limb||.98))k--;if(k<L.pts.length-1){L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;L.len*=k/(L.pts.length-1+ (L.pts.length-1-k));}
     L.len=0;for(let i=1;i<L.pts.length;i++)L.len+=L.pts[i].distanceTo(L.pts[i-1]);
     L.radial=radialFor(L.rad[0],Q);brs.push(L);G.branchOn(L,2);G.tips.push(L);}
   for(const b of brs)if(b.level===2)G.tips.push(b);
@@ -35974,19 +35975,19 @@ function makeCherry(opts){const o=Object.assign({height:6,seed:1,quality:"high",
   const H=o.height,Q=QL(o.quality),rng=RNG("cherry|"+o.seed),sH=H/6;
   const crownC=new V3(H*Math.sin(o.lean)*.5,H*.60,0),crownR=new V3(H*.74*o.spread,H*.43,H*.72*o.spread);
   const cfg={crownC,crownR,sH,opposite:false,maxLev:Q.k==="low"?3:4,leafLev:3,rOf:(len)=>.0016+.013*Math.pow(len,1.2),
-    levels:{2:{t0:.16,t1:.96,step:.30*sH,ang:.80,flat:.6,lift:.10,out:.32,len:(t)=>1.7-1.0*t,skip:.05,minLen:.3,nSeg:6,droop:(t)=>t<.45?.02:-.03,wig:.08},
+    levels:{2:{t0:.16,t1:.96,step:.30*sH,ang:.80,flat:.6,lift:.10,out:.32,len:(t)=>1.7-1.0*t+(o.fill||0)*t,skip:.05,minLen:.3,nSeg:6,droop:(t)=>t<.45?.02:-.03,wig:.08},
       3:{t0:.14,t1:.97,step:.17*sH,ang:.78,flat:.55,lift:.06,out:.12,len:(t)=>.72-.36*t,skip:.10,minLen:.1,nSeg:4,droop:()=>-.02,wig:.11},
       4:{t0:.12,t1:1.0,step:.065*sH,ang:.95,flat:.6,lift:.18,out:.02,len:(t)=>.10-.03*t,skip:.15,minLen:.025,nSeg:1,droop:()=>0,wig:.1}}};
   const G=growDeciduous(rng,Q,cfg),brs=G.brs;
   const trunk=Br(0),forkH=H*rng.r(.22,.28),R0=.034*H;
   growBr(trunk,new V3(0,0,0),new V3(Math.sin(o.lean)*.9+rng.r(-.06,.06),1,rng.r(-.06,.06)),forkH*1.04,Math.max(4,Math.round(8*Q.seg)),R0,R0*.86,(d)=>{d.x+=rng.g()*.05;d.z+=rng.g()*.05;},0,0);
   const fp=[rng.r(0,TAU),rng.r(0,TAU)];trunk.rn=(i,a,p)=>1+.28*Math.exp(-p.y/.25)*(1+.7*Math.cos(4*a+fp[0]))+.05*Math.cos(2*a+fp[1]);trunk.radial=Math.round(15*Q.seg);brs.push(trunk);
-  const nS=rng.i(5,6);let az=rng.r(0,TAU);
+  const nS=rng.i(5,6)+(o.limbs||0);let az=rng.r(0,TAU);
   for(let j=0;j<nS;j++){az+=TAU/nS+rng.r(-.25,.25);const tilt=rng.r(.62,1.0)+o.lean*.3*Math.cos(az),d=new V3(Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az));
     const st=brAt(trunk,rng.r(.72,1)),len=H*rng.r(.70,.85),L=Br(1);L.phB=rng.r(0,TAU);const out=new V3(Math.cos(az),0,Math.sin(az));
     growBr(L,st.p,d,len,Math.max(7,Math.round(12*Q.seg)),R0*.86*Math.sqrt(1/nS)*1.35,R0*.09,(dd,t)=>{dd.addScaledVector(out,t<.5?.035:.0);dd.y+=t<.5?-.01:.025;
       if(rng.f()<.2)dd.applyAxisAngle(UP,rng.r(-.25,.25));dd.x+=rng.g()*.05;dd.z+=rng.g()*.05;},0,.28);
-    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],.97))k--;L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;
+    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],o.limb||.97))k--;L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;
     L.len=0;for(let i=1;i<L.pts.length;i++)L.len+=L.pts[i].distanceTo(L.pts[i-1]);
     L.radial=radialFor(L.rad[0],Q);brs.push(L);G.branchOn(L,2);G.tips.push(L);}
   for(const b of brs)if(b.level===2)G.tips.push(b);
@@ -43598,6 +43599,7 @@ function animate(now){
       renderer.shadowMap.__throttle=false;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
     }
     drawMinimap();    /* ミニマップ(独立2Dキャンバス) */
+    if(typeof ESTATE_TREES!=="undefined"&&ESTATE_TREES)ESTATE_TREES.update(dt,t); // 樹と草: 水鏡より先に、距離に応じた葉の数を決める
     if(typeof ESTATE_LIGHT!=="undefined"&&ESTATE_LIGHT)ESTATE_LIGHT.update(dt,t); // 水鏡・篝火・雨・接地の陰。影と灯りが決まった後、本描画の直前に池の映りを描く
     BLOOM.update();   /* 夜/夕かつ高品質時のみブルームを有効化 */
     if(typeof PHOTO_TOOLS!=="undefined"&&PHOTO_TOOLS)PHOTO_TOOLS.update();
@@ -52608,6 +52610,176 @@ var ESTATE_LIGHT=(()=>{
   return {update,mirror,env,shade,shadeCount:shade.count,fires,fireMeshes,get rain(){return rainGroup;},get mirrorTarget(){return rt;},active:true};
 })();
 /* APP_ESTATE_LIGHT_EMBED_END */
+/* APP_ESTATE_TREES_EMBED_BEGIN (src/app/estate-trees.js から自動生成。ここを直接編集しない) */
+/* 散策の樹と草: 松・楓・桜・梅を、枝と葉を持つ樹(TSURE_TREES)に替える。汀の草・下草・薄は細い葉の株にする。
+   樹は一度に一本ずつ作り、できるまでは元の樹を見せる。遠い樹は葉を間引き、残した葉を大きくして樹形を保つ。細い枝も省く。
+   画質「低」以下と省電力では元の樹に戻す。?trees=0 で樹だけを元に戻せる。 */
+var ESTATE_TREES=(()=>{
+  const off={update(){},buildAll(){},active:false,list:[]};
+  if(APP.map==="kamakura"||typeof TSURE_TREES==="undefined")return off;
+  const HIDDEN=9,NO_TREES=/[?&]trees=0/.test(location.search);
+  const eco=()=>!!window.LOW_POWER?.active;
+  const gust=()=>typeof VISUAL_EXPERIENCE==="undefined"?1:VISUAL_EXPERIENCE.wind.strength.value; // 動きを減らす設定では0
+
+  /* ---- 草 ---- 円錐を並べていた草を、根元が濃く先が細い葉の株に替える。置き場所は変えない。 */
+  function bladeGeo(blades,o){
+    const pos=[],col=[],uv=[],idx=[];
+    const ribbon=(x,z,a,len,lean,width,dark,light,seg)=>{
+      const base=pos.length/3,dx=Math.cos(a),dz=Math.sin(a);
+      for(let i=0;i<=seg;i++){
+        const t=i/seg,out=lean*len*t*t,y=len*(t-.28*lean*t*t*t),w=width*(i===seg?0:(1-t*t*.75))/2;
+        const c=dark.map((d,k)=>d+(light[k]-d)*t);
+        for(const s of i===seg?[0]:[-1,1]){pos.push(x+dx*out-dz*w*s,y,z+dz*out+dx*w*s);col.push(...c);uv.push(s*.5+.5,t);}
+        if(i<seg-1){const n=base+i*2;idx.push(n,n+1,n+2,n+1,n+3,n+2);}else if(i===seg-1){const n=base+i*2;idx.push(n,n+1,n+2);}
+      }
+    };
+    for(let i=0;i<blades;i++){
+      const r=k=>{const v=Math.sin(i*k+o.seed)*43758.5453;return v-Math.floor(v);};
+      const a=i*2.39996+r(12.9)*.9,root=o.root*Math.sqrt(r(7.3));
+      ribbon(Math.cos(a)*root,Math.sin(a)*root,a,.62+.38*r(3.1),o.lean*(.35+r(5.7)),o.width*(.75+.5*r(9.2)),o.dark,o.light,o.seg||3);
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+    g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+    // 葉の裏表で明暗が割れないよう、法線は空へ向ける。
+    const n=new Float32Array(pos.length);for(let i=0;i<pos.length;i+=3){const l=Math.hypot(pos[i],1.6,pos[i+2]);n[i]=pos[i]/l;n[i+1]=1.6/l;n[i+2]=pos[i+2]/l;}
+    g.setAttribute("normal",new THREE.BufferAttribute(n,3));g.computeBoundingSphere();g.computeBoundingBox();return g;
+  }
+  const oneSided=m=>{ // 裏面でも空向きの法線のまま照らす
+    const old=m.onBeforeCompile,key=m.customProgramCacheKey();m.vertexColors=true;m.side=THREE.DoubleSide;
+    m.onBeforeCompile=s=>{old.call(m,s);s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\nnormal=normalize(vNormal);");};
+    m.customProgramCacheKey=()=>key+"-estate-grass";m.needsUpdate=true;
+  };
+  const grass={reeds:null,sprigs:null,susuki:null};
+  {
+    const reeds=[];world.traverse(o=>{if(o.isInstancedMesh&&o.material===window.POND_REED_MATERIAL)reeds.push(o);});
+    grass.reeds=reeds[0]||null;
+    if(grass.reeds){
+      const g=bladeGeo(9,{seed:3,root:.09,lean:.6,width:.026,dark:[.20,.25,.13],light:[.62,.68,.42]});g.translate(0,-.5,0);
+      grass.reeds.geometry.dispose();grass.reeds.geometry=g;fitDetailInstances(grass.reeds);oneSided(grass.reeds.material);
+    }
+    grass.sprigs=(typeof VISUAL_FINISH!=="undefined"&&VISUAL_FINISH.batches||[]).find(m=>m.userData.finishBatch==="ground-sprigs")||null;
+    if(grass.sprigs){
+      const g=bladeGeo(12,{seed:11,root:.3,lean:1.0,width:.075,dark:[.26,.32,.16],light:[.66,.76,.44]});
+      grass.sprigs.geometry.dispose();grass.sprigs.geometry=g;{const culled=grass.sprigs.frustumCulled;fitDetailInstances(grass.sprigs);grass.sprigs.frustumCulled=culled;}oneSided(grass.sprigs.material);
+    }
+    // 薄: 弓なりの葉と、傾いた穂
+    const clumps=SEASONAL.susuki.children.slice(),sites=clumps.map(c=>{const p=new THREE.Vector3();c.children.forEach(b=>p.add(b.position));return p.multiplyScalar(1/Math.max(1,c.children.length));});
+    if(sites.length){
+      const leaf=bladeGeo(26,{seed:21,root:.17,lean:1.0,width:.02,dark:[.10,.13,.04],light:[.36,.31,.12],seg:5});
+      const pos=[],col=[],idx=[],put=(p,c)=>{pos.push(p.x,p.y,p.z);col.push(...c);return pos.length/3-1;};
+      const strip=(pts,width,c0,c1,side)=>{let last=null;pts.forEach((p,i)=>{const t=i/(pts.length-1),w=width*(i===0?.55:1-t*.8)/2,c=c0.map((v,k)=>v+(c1[k]-v)*t);
+        const a=put(p.clone().addScaledVector(side,w),c),b=put(p.clone().addScaledVector(side,-w),c);if(last)idx.push(last[0],last[1],a,last[1],b,a);last=[a,b];});};
+      for(let k=0;k<7;k++){
+        const a=k*2.4+.3,lean=.16+.05*(k%3),h=1.45+.09*((k*3)%5),d=new THREE.Vector3(Math.cos(a),0,Math.sin(a)),side=new THREE.Vector3(-d.z,0,d.x);
+        const at=t=>new THREE.Vector3(d.x*(.06+lean*h*t*t),h*t,d.z*(.06+lean*h*t*t));
+        strip([0,.35,.7,1].map(at),.012,[.26,.24,.09],[.42,.33,.15],side);
+        // 穂の一枝ずつ。風下へ流れる
+        for(let i=0;i<11;i++){
+          const t=.80+.2*i/10,o=at(t),turn=i*2.4,spread=new THREE.Vector3(Math.cos(turn),0,Math.sin(turn)).multiplyScalar(.045).addScaledVector(d,.055),L=.24-.008*i;
+          const pts=[0,.4,.75,1].map(u=>o.clone().addScaledVector(spread,u*1.25).add(new THREE.Vector3(0,L*(u-.62*u*u),0)));
+          strip(pts,.019,[.52,.40,.25],[.86,.79,.64],side.clone().applyAxisAngle(new THREE.Vector3(0,1,0),turn));
+        }
+      }
+      const plume=new THREE.BufferGeometry();plume.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));plume.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+      const up=new Float32Array(pos.length);for(let i=1;i<up.length;i+=3)up[i]=1;plume.setAttribute("normal",new THREE.BufferAttribute(up,3));plume.setIndex(idx);
+      const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0});oneSided(mat);
+      const group=new THREE.Group();group.name="estate-susuki";group.userData.noAutoShadow=true;const pose=new THREE.Object3D();
+      [leaf,plume].forEach((g,n)=>{
+        const mesh=new THREE.InstancedMesh(g,mat,sites.length*3);let i=0;
+        sites.forEach((p,s)=>{for(let k=0;k<3;k++){const a=s*1.7+k*2.1,r=k?.36:0;pose.position.set(p.x+Math.cos(a)*r,.01,p.z+Math.sin(a)*r);pose.rotation.set(0,s*2.1+k*1.3,0);
+          const h=(n?1:1.15)*(1-.12*k);pose.scale.set(h,h,h);pose.updateMatrix();mesh.setMatrixAt(i++,pose.matrix);}});
+        fitDetailInstances(mesh);mesh.userData.noAutoShadow=true;mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);
+      });
+      clumps.forEach(c=>c.traverse(o=>{if(o.isMesh)o.layers.set(HIDDEN);}));SEASONAL.susuki.add(group);grass.susuki=group;
+    }
+  }
+
+  /* ---- 樹 ---- */
+  raycaster.layers.enable(HIDDEN); // 元の樹は隠しても、図鑑で指した時の当たり判定に使い続ける
+  const list=[],size=IS_TOUCH?"low":"medium";
+  const islandPines=[];world.traverse(o=>{if(o.userData.treeSpecies==="pine")islandPines.push(o);});
+  const add=(root,kind,height,turn,o)=>list.push({root,kind,height,turn,opts:o||{},old:[],tree:null,cut:[],share:-1,shown:false});
+  islandPines.forEach((r,i)=>add(r,"pine",6.4,2.2+i*2.4,{lean:.22,seed:"i"+i,padScale:.86}));
+  SEASONAL.sakura.forEach((r,i)=>add(r,"cherry",5.8+i*.3,i*2.1,{seed:"s"+i,spread:.9,limb:.76,limbs:1,fill:.8}));
+  SEASONAL.maples.forEach((r,i)=>add(r,"maple",5.2,i*1.4,{seed:"m"+(i+2),limb:.68,limbs:1,fill:.75}));
+  SEASONAL.miscTrees.forEach((r,i)=>{if(r.userData.treeSpecies==="pine")add(r,"pine",5.6+(i%3)*.8,i*1.9,{lean:.2,seed:"g"+i,padScale:.84});});
+  SEASONAL.ume.forEach((r,i)=>add(r,"ume",3.9+i*.3,1+i*2.3,{seed:"u"+i,spread:.78,lean:.22,limb:.8,fill:.4}));
+  list.forEach(e=>e.root.traverse(o=>{if(o.isMesh)e.old.push(o);}));
+
+  /* 葉の並びを混ぜておくと、描く数を減らすだけで樹全体が均等に薄くなる。 */
+  function shuffle(mesh,seed){
+    const n=mesh.count,order=Array.from({length:n},(_,i)=>i);let a=seed>>>0||1;
+    for(let i=n-1;i>0;i--){a=(Math.imul(a,1664525)+1013904223)>>>0;const j=a%(i+1),t=order[i];order[i]=order[j];order[j]=t;}
+    const list=[mesh.instanceMatrix,...Object.values(mesh.geometry.attributes).filter(x=>x.isInstancedBufferAttribute)];
+    for(const at of list){const k=at.itemSize,src=at.array.slice();for(let i=0;i<n;i++)for(let j=0;j<k;j++)at.array[i*k+j]=src[order[i]*k+j];at.needsUpdate=true;}
+  }
+  const season=()=>APP.season||"spring";
+  function dress(e){
+    const u=e.tree.userData,r=u.uniforms;u.setSeason(season());
+    if(e.kind==="ume"&&season()==="spring"){r["L.uPresence"].value=0;r["B.uPresence"].value=.8;r["B.uTint"].value.setRGB(1.0,.80,.86);}
+    if(e.kind==="cherry"&&season()==="spring"){r["L.uPresence"].value=.45;r["B.uLeafScale"].value*=1.45;} // 山桜: 花が主で、赤い若葉が少し混じる
+    if(e.kind==="maple")r["L.uLeafScale"].value*=1.22;
+    e.cut.forEach(c=>{c.scale=c.uniform.value;});e.season=season();e.share=-1;
+  }
+  let built=0;
+  function build(e){
+    const make=e.kind==="pine"?"makePine":e.kind==="maple"?"makeMaple":"makeCherry";
+    const t=TSURE_TREES[make](Object.assign({height:e.height,quality:size,season:season()},e.opts));
+    t.rotation.y=e.turn;t.name="estate-"+e.kind;t.userData.noAutoShadow=true;e.tree=t;
+    t.children.forEach((m,i)=>{
+      m.userData.noAutoShadow=true;m.raycast=()=>{};
+      if(m.name==="wood"){e.wood=m;return;}
+      if(m.name==="snow"){e.snow=m;return;}
+      const key=e.kind==="pine"?"N":m===t.children[1]?"L":"B";
+      shuffle(m,built*97+i+1);e.cut.push({mesh:m,full:m.count,key,uniform:t.userData.uniforms[key+".uLeafScale"],presence:t.userData.uniforms[key+".uPresence"],scale:1});
+    });
+    e.root.add(t);dress(e);built++;return e;
+  }
+  /* 近くは全部、遠くは2割弱まで。減らした分だけ葉を大きくする。 */
+  const NEAR=IS_TOUCH?8:11;
+  function detail(e,distance){
+    const pine=e.kind==="pine",near=pine?NEAR*1.5:NEAR,k=distance<=near?1:Math.max(IS_TOUCH?.22:.16,Math.pow(near/distance,pine?1.35:1.15)); // 松は葉を大きくすると層がつぶれるので、減らし方を緩める
+    const share=QUALITY.level>=1?k*.75:k;if(Math.abs(share-e.share)<e.share*.07)return;
+    e.share=share;
+    for(const c of e.cut){c.mesh.count=Math.max(1,Math.round(c.full*share));c.uniform.value=c.scale*(pine?Math.min(1.35,Math.pow(share,-.2)):Math.min(1.9,Math.pow(share,-.42)));}
+    const w=e.wood.geometry,ends=w.userData.levelEnds||[];
+    // 冬の楓は枝が見えるので、細い枝を一段多く残す。
+    const bare=e.cut.every(c=>c.presence&&c.presence.value<.1),deep=distance<NEAR*1.6?9:distance<NEAR*(bare?6:3)?3:2;
+    w.setDrawRange(0,ends.length&&deep<ends.length?ends[deep]:Infinity);
+  }
+  const at=new THREE.Vector3();
+  const state={active:false,list,grass,get built(){return built;},triangles:0};
+  function show(e,on){
+    if(e.shown===on)return;e.shown=on;if(e.tree)e.tree.visible=on;
+    e.old.forEach(o=>{if(on)o.layers.set(HIDDEN);else o.layers.set(0);});
+    if(renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
+  }
+  const wanted=()=>!NO_TREES&&!eco()&&QUALITY.level<2;
+  const seen=e=>{for(let o=e.root;o;o=o.parent)if(!o.visible)return false;return true;};
+  let wait=0;
+  state.buildAll=()=>{list.forEach(e=>{if(!e.tree&&wanted())build(e);});};
+  state.update=(dt,t)=>{
+    const on=wanted();state.active=on;
+    if(on&&built<list.length&&--wait<=0){
+      let best=null,bd=Infinity;
+      for(const e of list)if(!e.tree&&seen(e)){e.root.getWorldPosition(at);const d=at.distanceToSquared(camera.position);if(d<bd){bd=d;best=e;}}
+      if(best)build(best);wait=APP.mode==="title"?4:10;
+    }
+    const wet=typeof rainFall!=="undefined"&&rainFall.visible,wind=gust()?wet?.5:.32:0;
+    for(const e of list){
+      show(e,on&&!!e.tree);if(!e.shown||!seen(e))continue;
+      if(e.season!==season())dress(e);
+      e.root.getWorldPosition(at);const d=Math.hypot(at.x-camera.position.x,at.z-camera.position.z);
+      detail(e,d);
+      if(e.wind!==wind){e.wind=wind;e.tree.userData.setWind(wind);}
+      if(wind&&d<70)e.tree.userData.update(dt,t);
+    }
+  };
+  state.count=()=>{let n=0;for(const e of list)if(e.shown&&seen(e)){for(const c of e.cut)n+=c.mesh.count*(c.mesh.geometry.index.count/3);const g=e.wood.geometry;n+=Math.min(g.index.count,g.drawRange.count)/3;}return n|0;};
+  return state;
+})();
+/* APP_ESTATE_TREES_EMBED_END */
 /* APP_NIGHT_LIGHTING_EMBED_BEGIN (src/app/night-lighting.js から自動生成。ここを直接編集しない) */
 /* A fixed light budget keeps time-of-day changes from rebuilding point-light shaders. */
 var NIGHT_LIGHTING=(()=>{

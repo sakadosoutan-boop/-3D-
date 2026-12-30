@@ -574,7 +574,7 @@ function growBr(b,p0,d0,len,nSeg,r0,r1,trop,wb0,wbK,taper){let p=p0.clone(),d=d0
   b.len=len;return b;}
 function radialFor(r,Q){const b=r>.16?16:r>.08?12:r>.04?9:r>.02?7:r>.009?5:r>.004?4:3;return Math.max(3,Math.round(b*(Q.seg<1?Q.seg*1.05:1)));}
 /* o: {texU,texV, wT(p,b,i) trunk-bend weight, ao(p,b,i) crown occlusion 0..1, tint(b,i)->[r,g,b]} */
-function buildTubes(brs,o){let nv=0,ni=0;
+function buildTubes(brs,o){let nv=0,ni=0;brs=brs.slice().sort((a,b)=>a.level-b.level);const levelEnds=[]; // 太い枝から並べ、遠景では細い枝を省けるようにする
   for(const b of brs){const n=b.pts.length;if(n<2)continue;const R=b.radial;nv+=n*(R+1)+(b.cap?1:0);ni+=(n-1)*R*6+(b.cap?R*3:0);}
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),wnd=new Float32Array(nv*4),ao=new Float32Array(nv);
   const idx=nv>65000?new Uint32Array(ni):new Uint16Array(ni);let v=0,ii=0;const Tn=[],Nn=[],Bn=[],S=[];
@@ -599,10 +599,11 @@ function buildTubes(brs,o){let nv=0,ni=0;
     if(b.cap){const p=P[n-1],r=b.rad[n-1],t=Tn[n-1];pos[v*3]=p.x+t.x*r*1.2;pos[v*3+1]=p.y+t.y*r*1.2;pos[v*3+2]=p.z+t.z*r*1.2;
       nor[v*3]=t.x;nor[v*3+1]=t.y;nor[v*3+2]=t.z;uv[v*2]=.5;uv[v*2+1]=S[n-1]/o.texV+vOff+.02;const tc=o.tint?o.tint(b,n-1):[1,1,1];
       col[v*3]=tc[0];col[v*3+1]=tc[1];col[v*3+2]=tc[2];wnd[v*4]=o.wT(p,b,n-1);wnd[v*4+1]=b.wb[n-1];wnd[v*4+2]=b.phT;wnd[v*4+3]=b.phB;ao[v]=o.ao?o.ao(p,b,n-1):1;
-      const last=v0+(n-1)*(R+1);for(let k=0;k<R;k++){idx[ii++]=last+k;idx[ii++]=last+k+1;idx[ii++]=v;}v++;}}
+      const last=v0+(n-1)*(R+1);for(let k=0;k<R;k++){idx[ii++]=last+k;idx[ii++]=last+k+1;idx[ii++]=v;}v++;}
+    levelEnds[b.level]=ii;}
   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("normal",new T.BufferAttribute(nor,3));
   g.setAttribute("uv",new T.BufferAttribute(uv,2));g.setAttribute("color",new T.BufferAttribute(col,3));g.setAttribute("aWind",new T.BufferAttribute(wnd,4));
-  g.setAttribute("aAO",new T.BufferAttribute(ao,1));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();g.computeBoundingBox();return g;}
+  g.setAttribute("aAO",new T.BufferAttribute(ao,1));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();g.computeBoundingBox();for(let i=1;i<levelEnds.length;i++)if(levelEnds[i]==null)levelEnds[i]=levelEnds[i-1];g.userData.levelEnds=levelEnds;return g;}
 
 /* ------------------------------------------------------------------ cards & instanced foliage */
 /* card: x in [-w/2,w/2], y in [0,1] from attachment to tip, bent down (bend) and V-folded (fold); uv -> unit cell, base at v=1 */
@@ -829,21 +830,21 @@ function makeMaple(opts){const o=Object.assign({height:4.5,seed:1,quality:"high"
   const H=o.height,Q=QL(o.quality),rng=RNG("maple|"+o.seed),sH=H/4.5;
   const crownC=new V3(H*Math.sin(o.lean)*.55,H*.58,0),crownR=new V3(H*.70*o.spread,H*.44,H*.68*o.spread);
   const cfg={crownC,crownR,sH,opposite:true,maxLev:Q.k==="low"?3:4,leafLev:3,rOf:(len)=>.0012+.015*Math.pow(len,1.2),
-    levels:{2:{t0:.16,t1:.97,step:.36*sH,ang:1.05,flat:.38,lift:.05,out:.42,len:(t)=>1.35-.85*t,skip:.12,minLen:.25,nSeg:6,droop:(t)=>t<.5?.015:-.03,wig:.08},
+    levels:{2:{t0:.16,t1:.97,step:.36*sH,ang:1.05,flat:.38,lift:.05,out:.42,len:(t)=>1.35-.85*t+(o.fill||0)*t,skip:.12,minLen:.25,nSeg:6,droop:(t)=>t<.5?.015:-.03,wig:.08},
       3:{t0:.16,t1:.97,step:.17*sH,ang:1.0,flat:.25,lift:.03,out:.15,len:(t)=>.58-.30*t,skip:.15,minLen:.09,nSeg:4,droop:()=>-.02,wig:.10},
       4:{t0:.25,t1:1.0,step:.09*sH,ang:.9,flat:.25,lift:.05,out:.04,len:(t)=>.22-.09*t,skip:.22,minLen:.05,nSeg:2,droop:()=>0,wig:.12}}};
   const G=growDeciduous(rng,Q,cfg);const brs=G.brs;
   const trunk=Br(0),forkH=H*rng.r(.17,.24),R0=.027*H;trunk.phB=0;
   growBr(trunk,new V3(0,0,0),new V3(Math.sin(o.lean)*.9+rng.r(-.1,.1),1,rng.r(-.1,.1)),forkH*1.05,Math.max(4,Math.round(7*Q.seg)),R0,R0*.84,(d)=>{d.x+=rng.g()*.07;d.z+=rng.g()*.07;},0,0);
   const fp=[rng.r(0,TAU),rng.r(0,TAU)];trunk.rn=(i,a,p)=>1+.25*Math.exp(-p.y/.18)*(1+.6*Math.cos(3*a+fp[0]))+.05*Math.cos(2*a+fp[1]);trunk.radial=Math.round(13*Q.seg);brs.push(trunk);
-  const nL=rng.i(4,5);let az=rng.r(0,TAU);
+  const nL=rng.i(4,5)+(o.limbs||0);let az=rng.r(0,TAU);
   for(let j=0;j<=nL;j++){const central=j===nL;az+=TAU/nL+rng.r(-.3,.3);
     const tilt=central?rng.r(.08,.2):rng.r(.42,.78)+o.lean*.35*Math.cos(az),d=new V3(Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az));
     const st=brAt(trunk,rng.r(.78,1));let len=(H-forkH)*(central?rng.r(.75,.85):rng.r(.95,1.12)/Math.cos(tilt*.75));const L=Br(1);L.phB=rng.r(0,TAU);const out=new V3(Math.cos(az),0,Math.sin(az));
     growBr(L,st.p,d,len,Math.max(7,Math.round(12*Q.seg)),R0*.84*Math.sqrt(1/nL)*(central?.85:1.2),R0*.10,(dd,t)=>{if(!central)dd.addScaledVector(out,t<.6?.05:.0);dd.y+=t<.6?-.03:.05;
       if(rng.f()<.25)dd.applyAxisAngle(UP,rng.r(-.3,.3));dd.x+=rng.g()*.07;dd.z+=rng.g()*.07;},0,.3);
     /* clip to the crown envelope */
-    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],.98))k--;if(k<L.pts.length-1){L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;L.len*=k/(L.pts.length-1+ (L.pts.length-1-k));}
+    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],o.limb||.98))k--;if(k<L.pts.length-1){L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;L.len*=k/(L.pts.length-1+ (L.pts.length-1-k));}
     L.len=0;for(let i=1;i<L.pts.length;i++)L.len+=L.pts[i].distanceTo(L.pts[i-1]);
     L.radial=radialFor(L.rad[0],Q);brs.push(L);G.branchOn(L,2);G.tips.push(L);}
   for(const b of brs)if(b.level===2)G.tips.push(b);
@@ -874,19 +875,19 @@ function makeCherry(opts){const o=Object.assign({height:6,seed:1,quality:"high",
   const H=o.height,Q=QL(o.quality),rng=RNG("cherry|"+o.seed),sH=H/6;
   const crownC=new V3(H*Math.sin(o.lean)*.5,H*.60,0),crownR=new V3(H*.74*o.spread,H*.43,H*.72*o.spread);
   const cfg={crownC,crownR,sH,opposite:false,maxLev:Q.k==="low"?3:4,leafLev:3,rOf:(len)=>.0016+.013*Math.pow(len,1.2),
-    levels:{2:{t0:.16,t1:.96,step:.30*sH,ang:.80,flat:.6,lift:.10,out:.32,len:(t)=>1.7-1.0*t,skip:.05,minLen:.3,nSeg:6,droop:(t)=>t<.45?.02:-.03,wig:.08},
+    levels:{2:{t0:.16,t1:.96,step:.30*sH,ang:.80,flat:.6,lift:.10,out:.32,len:(t)=>1.7-1.0*t+(o.fill||0)*t,skip:.05,minLen:.3,nSeg:6,droop:(t)=>t<.45?.02:-.03,wig:.08},
       3:{t0:.14,t1:.97,step:.17*sH,ang:.78,flat:.55,lift:.06,out:.12,len:(t)=>.72-.36*t,skip:.10,minLen:.1,nSeg:4,droop:()=>-.02,wig:.11},
       4:{t0:.12,t1:1.0,step:.065*sH,ang:.95,flat:.6,lift:.18,out:.02,len:(t)=>.10-.03*t,skip:.15,minLen:.025,nSeg:1,droop:()=>0,wig:.1}}};
   const G=growDeciduous(rng,Q,cfg),brs=G.brs;
   const trunk=Br(0),forkH=H*rng.r(.22,.28),R0=.034*H;
   growBr(trunk,new V3(0,0,0),new V3(Math.sin(o.lean)*.9+rng.r(-.06,.06),1,rng.r(-.06,.06)),forkH*1.04,Math.max(4,Math.round(8*Q.seg)),R0,R0*.86,(d)=>{d.x+=rng.g()*.05;d.z+=rng.g()*.05;},0,0);
   const fp=[rng.r(0,TAU),rng.r(0,TAU)];trunk.rn=(i,a,p)=>1+.28*Math.exp(-p.y/.25)*(1+.7*Math.cos(4*a+fp[0]))+.05*Math.cos(2*a+fp[1]);trunk.radial=Math.round(15*Q.seg);brs.push(trunk);
-  const nS=rng.i(5,6);let az=rng.r(0,TAU);
+  const nS=rng.i(5,6)+(o.limbs||0);let az=rng.r(0,TAU);
   for(let j=0;j<nS;j++){az+=TAU/nS+rng.r(-.25,.25);const tilt=rng.r(.62,1.0)+o.lean*.3*Math.cos(az),d=new V3(Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az));
     const st=brAt(trunk,rng.r(.72,1)),len=H*rng.r(.70,.85),L=Br(1);L.phB=rng.r(0,TAU);const out=new V3(Math.cos(az),0,Math.sin(az));
     growBr(L,st.p,d,len,Math.max(7,Math.round(12*Q.seg)),R0*.86*Math.sqrt(1/nS)*1.35,R0*.09,(dd,t)=>{dd.addScaledVector(out,t<.5?.035:.0);dd.y+=t<.5?-.01:.025;
       if(rng.f()<.2)dd.applyAxisAngle(UP,rng.r(-.25,.25));dd.x+=rng.g()*.05;dd.z+=rng.g()*.05;},0,.28);
-    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],.97))k--;L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;
+    let k=L.pts.length-1;while(k>3&&!G.inside(L.pts[k],o.limb||.97))k--;L.pts.length=k+1;L.rad.length=k+1;L.wb.length=k+1;
     L.len=0;for(let i=1;i<L.pts.length;i++)L.len+=L.pts[i].distanceTo(L.pts[i-1]);
     L.radial=radialFor(L.rad[0],Q);brs.push(L);G.branchOn(L,2);G.tips.push(L);}
   for(const b of brs)if(b.level===2)G.tips.push(b);
