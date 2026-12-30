@@ -39,7 +39,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
       const u=r.userData.hull,inside=(x,z)=>[0,1,2,3].every(i=>u.uHull.value[i*3]*x+u.uHull.value[i*3+1]*z<=u.uHull.value[i*3+2]);
       out.eaves=inside(0,0)&&!inside(0,20);see([35,3,-12],[35,3,0]);tick(25);out.moves=inside(35,-12)&&!inside(0,0);
       LOW_POWER.set(true,{persist:false,silent:true});tick(1);out.eco=!r.visible;LOW_POWER.set(false,{persist:false,silent:true});
-      rainSet(false);tick(1);out.dry=!r.visible;return out;
+      out.withEstate=r.parent.parent===world;rainSet(false);tick(1);out.dry=!r.visible;return out;
     });
     assert.ok(Object.values(rain).every(Boolean),JSON.stringify(rain));passed.push('visible rain follows the weather, stays out from under the nearest roof, and stops in eco');
     const rest=await page.evaluate(()=>{

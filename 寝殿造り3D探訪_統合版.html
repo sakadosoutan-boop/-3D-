@@ -52534,7 +52534,7 @@ var ESTATE_LIGHT=(()=>{
     rainGroup=TSURE_NATURE.makeRain({area:{width:44,depth:44,height:18},drips,water:{y:WATER_Y+.012,bounds:windowBounds,shape:"rect",inside:(x,z)=>inPond(x,z)&&groundH(x,z)<.02},
       shelter:{hull:[[cx-hx,cz-hz],[cx+hx,cz-hz],[cx+hx,cz+hz],[cx-hx,cz+hz]],top:y+.1},count:[7000,3200,1800,1400][tier],rippleCount:[120,80,56,40][tier],
       dropWidth:.0034,streakLength:.5,alpha:.46,ringSky:.26,wind:[.7,.3],quality:tier?"medium":"high",seed:41});
-    rainGroup.userData.noAutoShadow=true;rainGroup.traverse(o=>{o.userData.noAutoShadow=true;});rainGroup.visible=false;scene.add(rainGroup);
+    rainGroup.userData.noAutoShadow=true;rainGroup.traverse(o=>{o.userData.noAutoShadow=true;});rainGroup.visible=false;root.add(rainGroup); // 屋敷と一緒に隠れ、草庵などへ雨を持ち込まない
     rainGroup.userData.hull=rainGroup.children[0].material.uniforms;
   }
   function shelter(){
