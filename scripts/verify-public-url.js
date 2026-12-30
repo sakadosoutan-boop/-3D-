@@ -4,8 +4,8 @@ const http = require('http');
 const baseUrl = process.argv[2] || 'https://sakadosoutan-boop.github.io/-3D-/';
 const version = process.argv[3] || Date.now().toString();
 const appPath = encodeURIComponent('寝殿造り3D探訪_統合版.html');
-// The standalone bundle includes licensed photograph copies (currently about 8.4 MB).
-const MAX_RESPONSE_BYTES = 12 * 1024 * 1024;
+// The standalone bundle includes licensed photograph copies and the baked figure shapes (currently about 12.9 MB).
+const MAX_RESPONSE_BYTES = 20 * 1024 * 1024;
 const targets = [
   new URL(`index.html?v=${encodeURIComponent(version)}`, baseUrl).toString(),
   new URL(`${appPath}?v=${encodeURIComponent(version)}`, baseUrl).toString(),
