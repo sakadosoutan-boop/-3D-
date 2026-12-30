@@ -14,9 +14,9 @@
 <aside id="raceHUD" hidden><div class="raceStats"><strong><span id="speed">0</span><small> km/h</small></strong><span id="raceTime">0:00</span><span id="rivalGap">伊都と出発</span></div><label>道のり <progress id="distance" max="1" value="0"></progress></label><label>馬の息 <progress id="stamina" max="1" value="1"></progress></label><p id="raceHint"></p></aside>
 <main id="storyPanel" class="paper"></main>
 <section id="defenseHost" aria-label="館の防衛" hidden></section>
-<div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ寄る">◀</button><button data-control="right" aria-label="右へ寄る">▶</button></div><div class="gait"><button data-control="brake">ブレーキ</button><button data-control="jump">跳ぶ</button><button data-control="throttle" aria-pressed="false">走る</button><button data-control="sprint">ダッシュ</button></div></div>
+<div id="rideControls" hidden><div class="steer"><button data-control="left" aria-label="左へ寄る">◀</button><button data-control="right" aria-label="右へ寄る">▶</button></div><div class="gait"><button data-control="jump">↑ 跳ぶ</button><button data-control="throttle" aria-pressed="false">走る</button><button data-control="sprint">疾走</button></div></div>
 <div id="keyHelp" hidden>W / ↑ 加速　S / ↓ 減速　A・D / ←・→ 操舵　Space 跳ぶ　Shift 駆ける</div>
-<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
+<dialog id="pauseDialog" class="paper"><h2>霧の道でひと休み</h2><p>再開するまで馬も戦況も止まります。</p><div class="actions"><button id="resumeBtn" class="primary">再開する</button><button id="pauseNotes">原典ノート</button><button id="retryRideBtn">この道を走り直す</button><button id="restartBtn">最初から</button></div><a href="../寝殿造り3D探訪_統合版.html?map=kamakura">武家屋敷に戻る</a></dialog>
 <dialog id="notebookDialog" class="paper"><div class="dialogTitle"><span class="eyebrow">物語の外で読む・原典ノート</span><button id="closeNotebookBtn" aria-label="原典ノートを閉じる">閉じる</button></div><div id="notebookBody"></div></dialog>
 <div id="fatal" class="paper" hidden role="alert"></div>
 <noscript>この体験版はJavaScriptを有効にすると遊べます。</noscript>

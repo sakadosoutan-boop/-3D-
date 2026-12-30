@@ -17,9 +17,18 @@ var RG_RACE=(function(){
       collisions:0,direction:"outbound",rivalDistance:0,lateral:0,heading:0,jumpHeight:0,relaxed:false};
     let ctl=controls(),jumpRequested=false,jumpVelocity=0,hitObstacles=new Set(),rivalFinishTime=Infinity;
     let hint="",hintUntil=0,finishedEmitted=false,disposed=false,lateralRate=0;
-    const look=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),desiredLook=new THREE.Vector3();
+    const look=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),leadOffset=new THREE.Vector3(),desiredLead=new THREE.Vector3();
     const routeScratch=()=>({position:new THREE.Vector3(),tangent:new THREE.Vector3(),normal:new THREE.Vector3(),width:0});
     const oldRoute=routeScratch(),newRoute=routeScratch(),rivalRoute=routeScratch(),aheadRoute=routeScratch(),behindRoute=routeScratch();
+    const gate=world.root?.getObjectByName("gate"),overhead=[];
+    const sightRay=gate&&new THREE.Ray(),sightHit=gate&&new THREE.Vector3();
+    if(gate){
+      gate.updateWorldMatrix(true,true);
+      for(const name of ["roof","gate-lintel"]){
+        const object=gate.getObjectByName(name);
+        if(object)overhead.push({object,bounds:new THREE.Box3().setFromObject(object),visible:object.visible});
+      }
+    }
 
     function sign(){return state.direction==="outbound"?1:-1;}
     function routeS(progress){return sign()>0?progress:length-progress;}
@@ -67,20 +76,52 @@ var RG_RACE=(function(){
       const yaw=Math.atan2(f.x+r.x*slope,f.z+r.z*slope);
       setPose(rival,lane,yaw,dt,state.rivalDistance>=length?0:state.relaxed?6.6:8.0,jump,0,p);
     }
+    function blocksView(bounds,target){
+      const origin=camera.position;
+      sightRay.direction.set(target.x-origin.x,target.y+.3-origin.y,target.z-origin.z);
+      const distance=sightRay.direction.length();
+      sightRay.origin.copy(origin);
+      sightRay.direction.divideScalar(distance);
+      return !!sightRay.intersectBox(bounds,sightHit)&&sightHit.distanceToSquared(origin)<distance*distance;
+    }
     function cameraFollow(point,dt,immediate){
-      const portrait=camera.aspect<.85, trailing=portrait?8:6.4;
+      const aspect=finite(camera.aspect,1.6),portrait=1-clamp((aspect-.75)/.4,0,1);
+      const trailing=7+portrait;
       const behind=sample(state.distance-trailing,behindRoute),forward=forwardAt(behind),right=rightAt(point);
-      const lead=9+state.speed*.3,ahead=sample(state.distance+lead,aheadRoute);
-      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.32;
+      const lead=8+state.speed*.25,ahead=sample(state.distance+lead,aheadRoute);
+      const overStart=Math.max(0,trailing-state.distance),side=state.lateral*.6;
       desiredCamera.set(behind.position.x-forward.x*overStart+right.x*side,
-        point.position.y+(portrait?5.5:4.1),behind.position.z-forward.z*overStart+right.z*side);
+        point.position.y+9.5+portrait*2.5,behind.position.z-forward.z*overStart+right.z*side);
       const overFinish=Math.max(0,state.distance+lead-length),endForward=forwardAt(ahead);
-      desiredLook.set(ahead.position.x+endForward.x*overFinish,ahead.position.y+1.45,ahead.position.z+endForward.z*overFinish);
-      if(immediate){camera.position.copy(desiredCamera);look.copy(desiredLook);}
-      else{const follow=1-Math.exp(-4.5*dt),aim=1-Math.exp(-6*dt);
-        camera.position.lerp(desiredCamera,follow);
-        look.lerp(desiredLook,aim);}
+      desiredLead.set((ahead.position.x+endForward.x*overFinish-point.position.x)*.65,0,
+        (ahead.position.z+endForward.z*overFinish-point.position.z)*.65);
+      if(immediate){camera.position.copy(desiredCamera);leadOffset.copy(desiredLead);}
+      else{
+        camera.position.lerp(desiredCamera,1-Math.exp(-9*dt));
+        leadOffset.lerp(desiredLead,1-Math.exp(-9*dt));
+      }
+
+      // Preview the bend while keeping the horse in frame on narrow screens.
+      const origin=camera.position,hooves=horse.position;
+      const dx=hooves.x-origin.x,dz=hooves.z-origin.z,range=Math.hypot(dx,dz);
+      const angle=Math.atan2(dx,dz);
+      const aimAhead=leadOffset.x*Math.sin(angle)+leadOffset.z*Math.cos(angle);
+      const aimAcross=leadOffset.x*Math.cos(angle)-leadOffset.z*Math.sin(angle);
+      const lens=Math.tan(finite(camera.fov,55)*Math.PI/360);
+      const yawLimit=Math.atan(lens*aspect*.46);
+      const turn=clamp(Math.atan2(aimAcross,Math.max(1,range+aimAhead)),-yawLimit,yawLimit);
+      const pitchToHorse=Math.atan2(origin.y-hooves.y,range*Math.cos(turn));
+      // A lower framing point keeps the player's view ahead of the horse.
+      const pitch=pitchToHorse-Math.atan(lens*(.70-.30*portrait));
+      const aimRange=range+Math.max(5,aimAhead);
+      look.set(origin.x+Math.sin(angle+turn)*aimRange,origin.y-Math.tan(pitch)*aimRange,
+        origin.z+Math.cos(angle+turn)*aimRange);
       camera.lookAt(look);
+      if(overhead.length){
+        const nearRoad=sample(state.distance+4,aheadRoute).position;
+        for(const {object,bounds,visible} of overhead)
+          object.visible=visible&&!blocksView(bounds,hooves)&&!blocksView(bounds,nearRoad);
+      }
     }
     function setHint(text,seconds){hint=text;hintUntil=state.time+seconds;}
     function guidance(point){
@@ -203,6 +244,7 @@ var RG_RACE=(function(){
     function stop(){
       state.active=false;state.paused=false;ctl=controls();jumpRequested=false;
       horse.visible=false;rival.visible=false;
+      for(const {object,visible} of overhead)object.visible=visible;
     }
     function dispose(){if(disposed)return;stop();hitObstacles.clear();disposed=true;}
     return {start,input,frame,pause,stop,dispose,state};

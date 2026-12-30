@@ -120,6 +120,9 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
         await runButton.tap();
         await page.waitForFunction(()=>RG_DEMO.race.state.speed>1);
         check(await runButton.innerText()==="止まる","one tap maintains speed without holding");
+        await page.touchscreen.tap(55,330);
+        await page.waitForFunction(()=>RG_DEMO.race.state.lateral<-.1);
+        check(await page.evaluate(()=>RG_DEMO.race.state.lateral<0),"brief screen tap moves left");
         await page.mouse.move(180,390);await page.mouse.down();await page.mouse.move(245,390);
         await page.waitForFunction(()=>RG_DEMO.race.state.lateral>.15);
         await page.mouse.up();await runButton.tap();
@@ -132,6 +135,9 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
         await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await session.detach();
         check(await page.evaluate(()=>[...document.querySelectorAll('[data-control]')].every(b=>b.dataset.held==="false")),"touch end clears every held control");
       }
+      check(await page.evaluate(()=>[...document.querySelectorAll("[data-control]")].every(b=>{
+        const r=b.getBoundingClientRect();return r.width>=60&&r.height>=55&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
+      })),view.width+"px all ride controls reachable");
       await page.screenshot({path:path.join(out,"08-ride-"+view.width+".png")});await drive();
       for(const id of ["pillar","well"])await page.locator('[data-clue="'+id+'"]').click();await page.locator("#revealBtn").click();
       for(let i=0;i<15&&!await page.locator("#notebookDialog").isVisible();i++)await page.locator("#storyPanel .primary").click();

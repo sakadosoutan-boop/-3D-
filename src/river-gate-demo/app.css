@@ -33,3 +33,40 @@ body[data-phase^="ride"] #objective{display:none}
 }
 @media(max-height:500px){#raceHUD{width:210px;top:60px}#rideControls button{min-height:48px}#rideControls .gait{gap:5px}}
 @media(max-width:350px){#rideControls .gait{gap:4px}#rideControls .steer button{min-width:52px}}
+/* Keep fingers and readouts off the road. */
+body[data-phase^=ride] #topbar{background:none;border:none;padding:0;top:max(8px,env(safe-area-inset-top));left:auto;right:max(10px,env(safe-area-inset-right))}
+body[data-phase^=ride] #topbar>div,body[data-phase^=ride] #topbar a{display:none}
+body[data-phase^=ride] #topbar nav{max-width:none;gap:8px}
+body[data-phase^=ride] #topbar button{background:#122e35eb;font:14px sans-serif;min-height:48px;padding:8px 12px}
+#raceHUD:not([hidden]){display:grid;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:min(300px,calc(100% - 208px));grid-template-columns:1fr 1fr;padding:6px 9px;gap:2px 8px}
+#raceHUD .raceStats,#raceHint{grid-column:1/-1;margin:0}
+#raceHUD .raceStats strong{font-size:14px}
+#raceHUD label{margin:0;font-size:11px;gap:3px}
+#raceHUD progress{min-width:0}
+#rideControls{align-items:flex-end;bottom:max(30px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right))}
+#rideControls .steer,#rideControls .gait{gap:10px}
+#rideControls .gait{grid-template-columns:repeat(2,clamp(65px,20vw,100px))}
+#rideControls .steer button,#rideControls .gait button{width:clamp(65px,20vw,100px);min-width:0;min-height:clamp(68px,10vh,90px);border-radius:18px;border:2px solid #ffefc8aa;box-shadow:0 4px 0 #10252b99;padding:2px}
+#rideControls .steer button{font-size:30px}
+#rideControls .gait button{font-size:clamp(14px,4vw,18px)}
+#rideControls .gait [data-control=jump]{grid-column:1/-1;width:100%;background:#173d50f5;font-size:20px}
+#rideControls .gait button[data-held=true],#rideControls .steer button[data-held=true]{background:#d46e34;transform:translateY(3px)}
+#rideControls button{-webkit-touch-callout:none}
+body[data-phase^=ride] #scene{touch-action:none}
+@media(max-width:600px){
+ body[data-phase^=ride] #notebookBtn,#raceTime{display:none}
+ #raceHUD:not([hidden]){width:calc(100% - 112px)}
+ #raceHint{font-size:12px}
+ #rideControls{bottom:max(18px,env(safe-area-inset-bottom))}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #rideControls{bottom:max(12px,env(safe-area-inset-bottom))}
+ #rideControls .gait button,#rideControls .steer button{width:clamp(70px,11vw,95px);min-height:clamp(58px,17vh,74px)}
+ #rideControls .gait{grid-template-columns:repeat(2,clamp(70px,11vw,95px))}
+ #raceHUD:not([hidden]){width: min(220px,34vw)}
+ #raceTime{display:none}
+}
+@media(orientation:portrait){
+ #rideControls .gait [data-control=jump]{min-height:clamp(56px,8vh,75px)}
+ #rideControls .gait button,#rideControls .steer button{min-height:clamp(64px,9vh,88px)}
+}
