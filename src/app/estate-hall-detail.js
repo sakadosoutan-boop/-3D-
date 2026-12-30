@@ -220,7 +220,7 @@ var ESTATE_HALL_DETAIL=(()=>{
       if(!o.isInstancedMesh||o.geometry!==RAIL_CAP_GEO)return;
       for(let p=o.parent;p;p=p.parent)if(skipRoots.has(p))return;
       o.geometry=gibo;o.castShadow=false;o.userData.noAutoShadow=true;rails++;
-      const g=o.parent,top=g.children.find(c=>c.isMesh&&!c.isInstancedMesh&&c.material===MAT.shu&&Math.abs(c.position.y-.78)<.01);
+      const g=o.parent,top=g.children.find(c=>c.isMesh&&!c.isInstancedMesh&&c.material===MAT.kouran&&Math.abs(c.position.y-.78)<.01);
       if(!top)return;
       const L=top.geometry.parameters.width;
       if(!kasagi.has(L)){const cg=new THREE.CylinderGeometry(.043,.043,L,10);cg.rotateZ(Math.PI/2);cg.setAttribute("uv2",cg.attributes.uv);kasagi.set(L,cg);}
@@ -232,7 +232,7 @@ var ESTATE_HALL_DETAIL=(()=>{
     });
     const kiz=interactables.kizahashi&&interactables.kizahashi.roots[0];
     if(kiz){kiz.updateWorldMatrix(true,true);kiz.children.forEach(c=>{
-      if(!c.isMesh||c.material!==MAT.shuDark)return;const hgt=c.geometry.parameters.height;
+      if(!c.isMesh||c.material!==MAT.kouranDark)return;const hgt=c.geometry.parameters.height;
       const p=new V(0,hgt/2+.04,0).applyMatrix4(new THREE.Matrix4().multiplyMatrices(toWorld,c.matrixWorld));
       (kiz.userData.hallGibo||(kiz.userData.hallGibo=[])).push(new THREE.Matrix4().makeTranslation(p.x,p.y,p.z));
     });}
@@ -243,8 +243,8 @@ var ESTATE_HALL_DETAIL=(()=>{
     [[.05,.26,.05,.61],[.11,.045,.09,.758]].forEach(([bx,by,bz,cy])=>{const b=new THREE.BoxGeometry(bx,by,bz);b.translate(0,cy,0);const o=tb.P.length/3,p=b.attributes.position,n=b.attributes.normal,u=b.attributes.uv;
       for(let i=0;i<p.count;i++){tb.P.push(p.getX(i),p.getY(i),p.getZ(i));tb.N.push(n.getX(i),n.getY(i),n.getZ(i));tb.U.push(u.getX(i),u.getY(i));}
       for(let i=0;i<b.index.count;i++)tb.I.push(o+b.index.getX(i));b.dispose();});
-    inst(geometry(tb),MAT.shuDark,tsuka,"kouran-tsuka");
-    const jg=new THREE.BoxGeometry(1,.07,.12);jg.setAttribute("uv2",jg.attributes.uv);inst(jg,MAT.shuDark,jifuku,"kouran-jifuku");
+    inst(geometry(tb),MAT.kouranDark,tsuka,"kouran-tsuka");
+    const jg=new THREE.BoxGeometry(1,.07,.12);jg.setAttribute("uv2",jg.attributes.uv);inst(jg,MAT.kouranDark,jifuku,"kouran-jifuku");
     if(kiz&&kiz.userData.hallGibo){const kg=gibo.clone();inst(kg,MAT.kin,kiz.userData.hallGibo,"kizahashi-giboshi");}
     stats.rails=rails;stats.tsuka=tsuka.length;
   }

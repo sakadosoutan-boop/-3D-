@@ -208,7 +208,8 @@ const EDG=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,
 // edges as (axis, corner offsets) for neighbour tracking
 const EDGA=[];for(let ax=0;ax<3;ax++)for(let o1=0;o1<2;o1++)for(let o2=0;o2<2;o2++)EDGA.push([ax,o1,o2]);
 let POLY_STATS={evals:0};
-function polygonize(F0,bmin,bmax,h,opt){opt=opt||{};
+let FINE=1;// 前もって形を作る時（scripts/bake-estate-figures.js）だけ、布や襟の縁が欠けないよう格子を細かくする
+function polygonize(F0,bmin,bmax,h,opt){h*=FINE;opt=opt||{};
   let evals=0;const F=(x,y,z)=>{evals++;return F0(x,y,z);};
   const Lip=opt.lip||1.2,L=opt.levels!=null?opt.levels:3,ST=1<<L;
   const ncx=Math.ceil((bmax[0]-bmin[0])/h/ST),ncy=Math.ceil((bmax[1]-bmin[1])/h/ST),ncz=Math.ceil((bmax[2]-bmin[2])/h/ST);
@@ -1076,7 +1077,10 @@ function triMat(R,map,o){o=o||{};const sc=o.scale||4;
 function m4(M,t){const m=new THREE.Matrix4();m.set(M[0],M[1],M[2],t[0],M[3],M[4],M[5],t[1],M[6],M[7],M[8],t[2],0,0,0,1);return m;}
 function placeObj(o,M,t){const m=m4(M,t);m.decompose(o.position,o.quaternion,o.scale);}
 // polygonize a local-space SDF part, AO against world SDF G through (M,t)
-const GEO_CACHE=new Map();// key -> poly typed arrays (CPU only; GPU resources are created per figure)
+const GEO_CACHE=(()=>{// key -> poly typed arrays (CPU only; GPU resources are created per figure)
+  // BAKED: 前もって作って軽くした形（estate-figures.js が入れる）。opts.baked の人物を組む間だけ、計算の代わりにこれを使う。
+  const m=new Map(),baked=new Map();let on=false;
+  return{baked,use(v){on=!!v;},has:k=>(on&&baked.has(k))||m.has(k),get:k=>on&&baked.has(k)?baked.get(k):m.get(k),set(k,v){m.set(k,v);},delete:k=>m.delete(k),keys:()=>m.keys(),get size(){return m.size;}};})();
 function cachePoly(key,make){if(key&&GEO_CACHE.has(key))return GEO_CACHE.get(key);const p=make();if(key){GEO_CACHE.set(key,p);if(GEO_CACHE.size>40)GEO_CACHE.delete(GEO_CACHE.keys().next().value);}return p;}
 function buildPart(F,bmin,bmax,h,M,t,G,aoStep,aoStr,painter,opt){opt=opt||{};
   const key=opt.key?opt.key+"|"+h:null;
@@ -2121,7 +2125,7 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
   const prox=U([T(Sc(U([sEll([0,.03,0],[.078,.10,.095]),sCap([0,-.03,-.015],[0,-.15,-.005],.045)]),NY_HS),rig.headM,headPt([0,0,0]))].concat(["L","R"].map(k=>T(sCap([0,-.03,0],[0,.09,0],.024),hands[k].M,hands[k].W))),0);
   const fB=body.F.f,fSL=slv.L.F.f,fSR=slv.R.F.f,fK=KG?KG.F.f:null,fM=MO?MO.F.f:null,fP=prox.f;
   const Gall=(x,y,z)=>{let d=mn(fB(x,y,z),fSL(x,y,z),fSR(x,y,z),fP(x,y,z),y+.0);if(fK)d=mn(d,fK(x,y,z));if(fM)d=mn(d,fM(x,y,z));return d;};
-  const key="nyobo|"+pose+"|"+attire+"|"+q;
+  const loose=!!opts.looseHair;const key="nyobo|"+pose+"|"+attire+"|"+q+(loose?"|loose":"");
   const hB=q==="low"?.021:q==="medium"?.017:.0148,hS=q==="low"?.017:q==="medium"?.0135:.0115,hK=q==="low"?.016:q==="medium"?.013:.011,hMo=q==="low"?.021:q==="medium"?.018:.0165;
   const clothM=nyClothMat(R,nyMaskTex(R));nyApplyKasane(clothM.userData.uni,kas,attire);
   const shade=(x,y,z)=>1+.05*N1(x*13,y*13,z*13)+.03*N2(x*41,y*41,z*41);
@@ -2147,7 +2151,7 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
   const capMesh=nyMesh(R,pCap,hairM);capMesh.name="ny_hairCap";hd.group.add(capMesh);
   const Fall=(x,y,z)=>{let d=fB(x,y,z);if(fK)d=mn(d,fK(x,y,z));if(fM)d=mn(d,fM(x,y,z));return mn(d,y);};
   const hb=apM(rig.headM,[0,.25,-1]);const HPth=nyHairPath(rig,headPt,Fall,nrm3(hb));
-  const tie=kara?0:(rig.seated?.22:.36);const longF=nySweep(HPth.pts,HPth.nr,{w:tie?(t=>t<.12?lerp(.085,.120,sstep(0,.12,t)):t<tie?lerp(.120,.040,sstep(.12,tie,t)):(rig.seated?lerp(.044,.085,sstep(tie,.62,t))*(1-.35*sstep(.85,1,t)):lerp(.042,.026,sstep(tie,1,t)))):(t=>t<.15?lerp(.085,.150,sstep(0,.15,t)):lerp(.150,.048,sstep(.15,1,t)*(.35+.65*sstep(.40,1,t)))),th:tie?(t=>t<tie?lerp(.020,.017,t/tie):lerp(.019,.012,sstep(tie,1,t))):(t=>lerp(.022,.010,sstep(0,1,t))),curv:t=>lerp(2.0,1.0,sstep(.0,.35,t))*(1-.7*sstep(.5,.7,t)),rr:.012,
+  const tie=kara||loose?0:(rig.seated?.22:.36);const longF=nySweep(HPth.pts,HPth.nr,{w:tie?(t=>t<.12?lerp(.085,.120,sstep(0,.12,t)):t<tie?lerp(.120,.040,sstep(.12,tie,t)):(rig.seated?lerp(.044,.085,sstep(tie,.62,t))*(1-.35*sstep(.85,1,t)):lerp(.042,.026,sstep(tie,1,t)))):(t=>t<.15?lerp(.085,.150,sstep(0,.15,t)):lerp(.150,.048,sstep(.15,1,t)*(.35+.65*sstep(.40,1,t)))),th:tie?(t=>t<tie?lerp(.020,.017,t/tie):lerp(.019,.012,sstep(tie,1,t))):(t=>lerp(.022,.010,sstep(0,1,t))),curv:t=>lerp(2.0,1.0,sstep(.0,.35,t))*(1-.7*sstep(.5,.7,t)),rr:.012,
     off:(t,b)=>(.0010*Math.sin(b*230+Math.sin(b*57)*2.2)+.0005*Math.sin(b*610+1.3))*sstep(.0,.08,t)+(tie?.004*Math.sin(b*95+t*7)*sstep(.75,1,t):0)});
   const lb0=[1e9,1e9,1e9],lb1=[-1e9,-1e9,-1e9];for(const p of HPth.pts)for(let i=0;i<3;i++){lb0[i]=mn(lb0[i],p[i]-.13);lb1[i]=mx(lb1[i],p[i]+.13);}lb0[1]=mx(lb0[1],-.006);
   const hL=q==="low"?.014:q==="medium"?.012:.0105;
@@ -2205,5 +2209,5 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
   T_.total=performance.now()-t0;g.userData.timings=T_;g.userData.stats={ms:T_.total,tris,meshes:ms};
   return g;}
 
-return{makeKenko,makeRoujin,makeMago,makeJuusha,makeNyobo,NYOBO_KASANE:Object.keys(NY_KASANE),_dev:{headSDF,polygonize,bakeAO,POLY_STATS,kenkoRig,kenkoRobe,handSDF,footSDF,HANDP,T,U}};
+return{makeKenko,makeRoujin,makeMago,makeJuusha,makeNyobo,NYOBO_KASANE:Object.keys(NY_KASANE),_dev:{GEO_CACHE,setFine(v){FINE=v||1;},headSDF,polygonize,bakeAO,POLY_STATS,kenkoRig,kenkoRobe,handSDF,footSDF,HANDP,T,U}};
 })();
