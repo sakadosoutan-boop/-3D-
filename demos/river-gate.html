@@ -237,9 +237,8 @@ var RG_WORLD=(function(){
     function horseModel(name,coatColor,riderMat){
       var h=group(root,name),body=group(h,'horse-body');
       var coat=material(coatColor,{roughness:.76});
-      var lightCoat=material(coat.color.clone().lerp(new T.Color(0xffe1bb),.17).getHex());
       var darkCoat=material(coat.color.clone().multiplyScalar(.68).getHex());
-      var muzzle=material(0x766660),mane=material(0x352924),hairLight=material(0x4c3b32);
+      var muzzle=material(0x503932),mane=material(0x352924),hairLight=material(0x4c3b32);
       var hoof=material(0x413936,{roughness:.62}),shoe=material(0x393b3c,{metalness:.48});
       var leather=material(0x503227),trim=material(0x895038),braid=material(0xc3a271);
       var brass=material(0xa9864b,{roughness:.41,metalness:.57});
@@ -257,56 +256,124 @@ var RG_WORLD=(function(){
         return item;
       }
 
-      muscle(body,coat,0,1.36,-.10,.425,.43,.82,'ribcage',-.05);
-      muscle(body,coat,0,1.44,-.64,.405,.39,.49,'croup',-.16);
-      muscle(body,darkCoat,0,1.11,-.22,.295,.22,.53,'underbody');
-      var chest=muscle(body,coat,0,1.40,.46,.375,.455,.44,'brisket',.20);
-      muscle(body,coat,0,1.69,.26,.25,.22,.51,'withers',.09);
+      // Each station gives distance along the spine, lower/upper silhouette and half-width.
+      // Vertical sections use the same winding with the transverse axis pointing back.
+      function profile(parent,label,mat,stations,vertical){
+        var geometry=geo('equine-'+label,function(){
+          var vertices=[],faces=[],count=20;
+          stations.forEach(function(row,i){
+            for(var n=0;n<count;n++){
+              var angle=n*Math.PI*2/count,x=row[3]*Math.cos(angle);
+              var edge=(row[1]+row[2]+(row[2]-row[1])*Math.sin(angle)*(vertical?-1:1))*.5;
+              vertices.push(x,vertical?row[0]:edge,vertical?edge:row[0]);
+              if(i){
+                var a=(i-1)*count+n,b=(i-1)*count+(n+1)%count;
+                faces.push(a,b,a+count,b,b+count,a+count);
+              }
+            }
+          });
+          var end=(stations.length-1)*count;
+          for(var n=1;n<count-1;n++)faces.push(0,n+1,n,end,end+n,end+n+1);
+          var g=new T.BufferGeometry();
+          g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+          g.setIndex(faces);
+          g.computeVertexNormals();
+          return g;
+        });
+        return mesh(parent,geometry,mat,0,0,0,1,1,1,label);
+      }
+      var chest=profile(body,'barrel',coat,[
+        [-1.13,1.39,1.49,.065],[-1.09,1.26,1.62,.226],[-1,1.14,1.72,.339],
+        [-.84,1.06,1.8,.408],[-.66,1.04,1.82,.424],[-.48,1.01,1.79,.391],
+        [-.28,.943,1.775,.397],[0,.90,1.79,.431],[.25,.91,1.85,.429],
+        [.46,.947,1.89,.404],[.63,1.006,1.85,.364],[.79,1.13,1.76,.27],
+        [.868,1.29,1.64,.16],[.896,1.41,1.51,.054]
+      ]);
       var neck=group(body,'neck-pivot',0,1.49,.46);
-      muscle(neck,coat,0,.34,.18,.268,.56,.31,'neck-base',.50);
-      muscle(neck,coat,0,.62,.35,.187,.43,.225,'poll-to-throat',.50);
-      muscle(neck,lightCoat,0,.44,.31,.20,.38,.187,'throatlatch',.53);
-      var head=group(neck,'head-pivot',0,.89,.48);
-      muscle(head,coat,0,-.03,.10,.181,.212,.26,'skull',.18);
-      muscle(head,coat,0,-.17,.31,.146,.148,.31,'nasal-bridge',-.55);
-      var nose=muscle(head,muzzle,0,-.267,.521,.154,.095,.116,'muzzle');
-      muscle(head,darkCoat,0,-.309,.398,.114,.041,.144,'lower-jaw',-.20);
+      profile(neck,'arched-neck',coat,[
+        [-.29,-.18,.25,.18],[-.13,-.28,.401,.301],[.06,-.31,.464,.33],
+        [.25,-.274,.496,.304],[.4,-.15,.525,.256],[.54,.013,.55,.219],
+        [.69,.153,.604,.186],[.82,.285,.687,.159],[.92,.402,.69,.142],
+        [.978,.512,.645,.082]
+      ],true);
+      var head=group(neck,'head-pivot',0,.87,.57);
+      profile(head,'skull',coat,[
+        [-.121,-.102,.046,.063],[-.072,-.198,.119,.14],[.012,-.248,.151,.172],
+        [.108,-.253,.14,.181],[.186,-.228,.103,.165],[.252,-.219,.046,.143],
+        [.335,-.266,-.042,.115],[.426,-.326,-.128,.11],[.489,-.36,-.188,.115],
+        [.548,-.355,-.26,.084]
+      ]);
+      var nose=profile(head,'muzzle',muzzle,[
+        [.395,-.284,-.233,.064],[.46,-.362,-.19,.112],[.503,-.387,-.204,.127],
+        [.555,-.38,-.241,.119],[.593,-.351,-.278,.088],[.603,-.324,-.302,.055]
+      ]);
       var bridleBits=[],ears=[];
       for(var side=-1;side<=1;side+=2){
-        var ear=group(head,'ear-pivot',side*.104,.135,-.035);
-        muscle(ear,coat,0,.121,0,.050,.155,.071,'ear',.15);
-        muscle(ear,darkCoat,0,.125,.043,.025,.102,.027,'ear-inner',.13);
-        ear.rotation.z=-side*.18;
+        var ear=group(head,'ear-pivot',side*.092,.098,.002);
+        profile(ear,'ear',coat,[[0,-.048,.036,.037],[.071,-.049,.058,.052],
+          [.138,-.025,.066,.045],[.201,.021,.072,.025],[.227,.059,.066,.004]],true);
+        muscle(ear,darkCoat,0,.122,.055,.031,.079,.012,'ear-inner',.145);
+        ear.rotation.z=-side*.21;
         ears.push(ear);
-        muscle(head,lightCoat,side*.118,-.113,.07,.069,.147,.149,'cheekbone',.30);
-        muscle(head,material(0x241712),side*.160,.019,.235,.032,.043,.051,'eye-socket',.38);
-        muscle(head,material(0x130f0c,{roughness:.12}),side*.178,.023,.245,.025,.028,.033,'eye');
-        muscle(head,material(0xeee0c6),side*.196,.032,.253,.006,.008,.006,'eye-glint');
-        muscle(head,darkCoat,side*.119,-.253,.586,.027,.018,.019,'nostril',.28);
-        beam(head,leather,[side*.156,.125,.075],[side*.168,-.252,.405],.014,.012,'cheekpiece');
-        beam(head,trim,[side*.156,.112,.075],[side*.152,.065,.229],.014,.011,'browband');
-        ring(head,brass,side*.15,-.265,.425,.033,'bit-ring');
-        bridleBits.push(new T.Vector3(side*.15,-.265,.425));
+        muscle(head,darkCoat,side*.15,.003,.183,.026,.038,.052,'eye-socket',.37);
+        muscle(head,material(0x160f0a,{roughness:.19}),side*.164,.004,.19,.017,.025,.035,'eye',.36);
+        muscle(head,material(0xeee0c6),side*.18,.014,.198,.004,.005,.005,'eye-glint');
+        muscle(head,material(0x33201d),side*.106,-.266,.543,.018,.019,.03,'nostril',.54);
+        beam(head,leather,[side*.146,.088,.026],[side*.189,-.09,.148],.013,.013,'cheekpiece');
+        beam(head,leather,[side*.189,-.09,.148],[side*.124,-.313,.46],.013,.012,'cheekpiece');
+        beam(head,trim,[side*.146,.088,.026],[side*.116,.083,.156],.014,.011,'browband');
+        beam(head,trim,[side*.116,.083,.156],[0,.103,.193],.012,.012,'browband');
+        muscle(head,brass,side*.149,.088,.026,.016,.017,.017,'bridle-stud');
+        ring(head,brass,side*.124,-.313,.46,.031,'bit-ring');
+        bridleBits.push(new T.Vector3(side*.124,-.313,.46));
+        beam(head,trim,[side*.124,-.313,.46],[side*.113,-.194,.438],.014,.014,'noseband');
+        beam(head,trim,[side*.113,-.194,.438],[0,-.128,.438],.014,.014,'noseband');
+        beam(head,leather,[side*.115,-.333,.48],[side*.091,-.348,.577],.005,.005,'lip');
       }
-      beam(head,trim,[-.140,-.200,.469],[.140,-.200,.469],.018,.018,'noseband');
-      muscle(head,mane,.014,.133,.095,.071,.092,.136,'forelock',.32);
+      profile(head,'forelock',mane,[[-.071,.091,.166,.057],[.032,.119,.185,.086],
+        [.118,.117,.162,.067],[.21,.059,.105,.041],[.252,.027,.05,.005]]);
+      profile(neck,'crest',mane,[[.255,-.287,-.202,.059],[.41,-.227,-.061,.092],
+        [.625,-.024,.161,.093],[.831,.195,.374,.085],[.975,.39,.552,.075],
+        [1.022,.488,.61,.032]],true);
+      // Breast strap follows the shoulder and meets at the central brass boss.
+      for(var flank of [-1,1]){
+        var path=[[.36,1.7,.15],[.382,1.602,.52],[.304,1.52,.757],[.188,1.468,.875],[0,1.46,.922]];
+        for(var n=0;n<path.length;n++){
+          path[n][0]*=flank;
+          if(n)beam(body,leather,path[n-1],path[n],.025,.025,'breast-strap');
+        }
+        muscle(body,brass,flank*.304,1.52,.757,.035,.035,.035,'breast-stud');
+      }
+      muscle(body,brass,0,1.46,.927,.061,.061,.019,'breast-boss');
       var locks=[];
       for(var j=0;j<7;j++){
-        var lock=group(neck,'mane-lock',.045,.13+j*.109,-.095+j*.051);
-        muscle(lock,j%3===0?hairLight:mane,.023,-.045,-.02,.073,.135,.097,'mane-hair',.35);
+        var lock=group(neck,'mane-lock',.06,.433+j*.089,-.127+j*.104);
+        profile(lock,'mane-hair',j%3===0?hairLight:mane,[
+          [-.237,-.205,-.197,.003],[-.143,-.16,-.085,.038],
+          [-.055,-.109,.04,.053],[.029,-.03,.075,.032]
+        ],true).rotation.z=.42;
         locks.push(lock);
       }
-      var tail=group(body,'tail-root',0,1.54,-.975),tailLinks=[];
-      var linkParent=tail;
-      for(j=0;j<5;j++){
-        var link=group(linkParent,'tail-lock',0,j?-.115:0,j?-.115:0);
-        var thickness=.101-j*.013;
-        beam(link,mane,[0,.018,.018],[0,-.147,-.147],thickness,thickness*.86,'tail-hair');
-        muscle(link,mane,0,0,0,thickness,thickness,thickness,'tail-base');
-        muscle(link,hairLight,.035,-.076,-.086,thickness*.49,.105,.143,'tail-strand',.67);
-        tailLinks.push(link);
-        linkParent=link;
+      var tail=group(body,'tail-root',0,1.54,-.975);
+      function shapedLimb(key,rings){
+        return geo(key,function(){
+          var outline=rings.map(function(ring){return new T.Vector2(ring[1],ring[0]);});
+          var shape=new T.LatheGeometry(outline,14),vertices=shape.attributes.position;
+          for(var i=0;i<vertices.count;i++){
+            var ring=rings[i%rings.length];
+            vertices.setZ(i,vertices.getZ(i)*ring[2]+ring[3]);
+          }
+          shape.computeVertexNormals();
+          return shape;
+        });
       }
+      var tailGeo=shapedLimb('horse-tail-profile',[
+        [-.76,0,1,-.43],[-.70,.031,1.10,-.42],[-.59,.055,1.24,-.39],
+        [-.45,.073,1.31,-.35],[-.31,.086,1.23,-.29],[-.18,.088,1.06,-.22],
+        [-.08,.076,1.04,-.12],[-.015,.061,1.08,-.043],[.05,0,1,.016]
+      ]);
+      mesh(tail,tailGeo,mane,0,0,0,1.25,1.24,1,'tail-hair');
+      mesh(tail,tailGeo,hairLight,.049,-.016,-.030,.66,1.14,1,'tail-strand');
 
       var legs=[];
       var rig=[];
@@ -319,12 +386,22 @@ var RG_WORLD=(function(){
         var pastern=group(leg,'fetlock');
         var foot=group(leg,'hoof-pivot');
         var upperLength=front?.680:.741,lowerLength=front?.750:.720;
-        muscle(upper,coat,0,-(front?.175:.165),front?-.015:-.018,front?.129:.183,front?.313:.34,front?.152:.202,'proximal-muscle',front?.14:-.27);
-        beam(upper,coat,[0,-.235,0],[0,-upperLength,0],front?.090:.104,.062,'upper-limb');
-        muscle(lower,front?coat:darkCoat,0,0,0,.082,.102,.088,'joint');
-        beam(lower,darkCoat,[0,-.012,0],[0,-lowerLength,0],.060,.046,'cannon-bone');
-        muscle(pastern,darkCoat,0,0,0,.061,.068,.060,'fetlock-joint');
-        beam(pastern,darkCoat,[0,0,0],[0,-.157,0],.050,.057,'pastern');
+        var upperGeo=shapedLimb(front?'horse-forearm-profile':'horse-gaskin-profile',[
+          [-1.04,0,1,0],[-1,.060,1.18,0],[-.89,.064,1.17,front?.006:-.010],
+          [-.66,front?.080:.096,1.22,front?.018:-.018],
+          [-.40,front?.106:.132,1.27,front?.016:-.028],
+          [-.18,front?.134:.177,1.20,front?-.016:-.038],
+          [.06,front?.119:.148,1.19,-.023],[.26,0,1,0]
+        ]);
+        var lowerGeo=shapedLimb(front?'horse-fore-cannon-profile':'horse-hind-cannon-profile',[
+          [-1.05,0,1,0],[-1,.048,1.15,.001],[-.90,.046,1.20,-.004],
+          [-.75,.038,1.29,-.006],[-.38,.041,1.29,-.009],
+          [-.14,.054,1.28,front?-.006:-.015],[0,.068,1.22,front?0:-.016],[.09,0,1,0]
+        ]);
+        mesh(upper,upperGeo,coat,0,0,0,1,upperLength,1,'proximal-muscle');
+        mesh(lower,lowerGeo,darkCoat,0,0,0,1,lowerLength,1,'cannon-bone');
+        muscle(pastern,darkCoat,0,-.008,-.003,.058,.069,.067,'fetlock-joint');
+        muscle(pastern,darkCoat,0,-.097,0,.045,.061,.050,'pastern',-.08);
         mesh(foot,hoofGeo,hoof,0,.065,.025,.075,.117,.102,'hoof-wall');
         mesh(foot,hoofGeo,shoe,0,.014,.025,.076,.026,.106,'horseshoe');
         legs.push(leg);
@@ -423,7 +500,7 @@ var RG_WORLD=(function(){
         object.quaternion.setFromUnitVectors(up,span.divideScalar(length||1));
         object.scale.y=length;
       }
-      function solveLeg(limb,toeLocal,fold,plant){
+      function solveLeg(limb,toeLocal,fold,plant,extension){
         // Sole, fetlock and shoulder targets use the same body coordinate frame.
         var hoofAngle=plant?0:fold*(limb.front?-1.02:.71);
         rotation.setFromAxisAngle(axis.set(1,0,0),hoofAngle);
@@ -434,11 +511,14 @@ var RG_WORLD=(function(){
         var reach=clamp(distance,.20,u+v-.005);
         var projection=(u*u-v*v+reach*reach)/(2*reach);
         bend.set(0,0,limb.front?-1:1).addScaledVector(d,limb.front?d.z:-d.z).normalize();
-        b.copy(limb.hip).addScaledVector(d,projection).addScaledVector(bend,Math.sqrt(Math.max(0,u*u-projection*projection)));
+        var flexion=Math.sqrt(Math.max(0,u*u-projection*projection));
+        b.copy(limb.hip).addScaledVector(d,projection).addScaledVector(bend,flexion*mix(limb.front?.13:.36,1,extension));
         // Preserve the sole lock under lateral motion and bridge approaches.
         c.copy(limb.hip).addScaledVector(d,reach);
-        aim(limb.upper,limb.hip,b,false);
-        aim(limb.lower,b,c,false);
+        aim(limb.upper,limb.hip,b,true);
+        limb.upper.scale.y/=u;
+        aim(limb.lower,b,c,true);
+        limb.lower.scale.y/=v;
         aim(limb.pastern,c,toeLocal,true);
         limb.pastern.scale.y/=.157;
         limb.foot.position.copy(toeLocal);
@@ -468,14 +548,14 @@ var RG_WORLD=(function(){
           a.set(s*.188,.505,.033).applyMatrix4(torsoFrame);
           b.set(s*.273,.315,.154).applyMatrix4(torsoFrame);
           b.z-=.085*drive;
-          c.set(s*.191,1.997+.07*drive+jumpBlend*.145,.346+drive*.289+jumpBlend*.145+wave*.027);
+          c.set(s*.238,1.997+.07*drive+jumpBlend*.145,.346+drive*.289+jumpBlend*.145+wave*.027);
           arm.hand.position.copy(c);
           aim(arm.upper,a,b,true);
           aim(arm.lower,b,c,true);
           a.copy(bridleBits[k]).applyMatrix4(headFrame);
           b.copy(a).lerp(c,.52);
           b.y-=.038-drive*.023;
-          b.x+=s*.051;
+          b.x=s*(.312-drive*.041);
           connect(arm.front,a,b);
           connect(arm.back,b,c);
           a.set(s*.153,.045,.025).add(rider.position);
@@ -522,18 +602,16 @@ var RG_WORLD=(function(){
         neck.rotation.x=(Math.cos(p-.64)*.124*trotToGallop+Math.sin(p)*.035*(1-trotToGallop))*activity-bodyJumpPitch*.50+landingLoad*.065;
         neck.rotation.y=lean*.16+roll*.038*activity;
         head.rotation.x=-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
-        chest.scale.x=.375*(1+breathing*.021);
-        nose.scale.x=.154*(1+breathing*.042);
+        chest.scale.x=(1+breathing*.021);
+        nose.scale.x=(1+breathing*.042);
         for(var k=0;k<ears.length;k++)ears[k].rotation.x=.075*Math.sin(time*3.35+k*1.4)-trotToGallop*.13;
         for(k=0;k<locks.length;k++){
           locks[k].rotation.x=-trotToGallop*.28+Math.sin(p-k*.40)*activity*.30;
           locks[k].rotation.z=.10+Math.sin(p-k*.25)*activity*.23;
         }
-        tail.rotation.y=lean*.42+.15*Math.sin(time*2.5)+roll*.17*activity;
-        for(k=0;k<tailLinks.length;k++){
-          tailLinks[k].rotation.x=(k===0?.52:.09)*trotToGallop+Math.sin(p-k*.47)*activity*(k===0?.24:.14);
-          tailLinks[k].rotation.y=Math.sin(time*3-k*.53)*(.07+k*.012)+Math.sin(p-k*.49)*activity*.10;
-        }
+        tail.rotation.x=.55*trotToGallop+Math.sin(p-.32)*activity*.16;
+        tail.rotation.y=lean*.42+.12*Math.sin(time*2.5)+roll*.17*activity;
+        tail.rotation.z=.07*Math.sin(time*2.5-.8)+Math.sin(p-.75)*activity*.09;
         poseRider(.025*activity+(.135+wave*.056)*trotToGallop+jumpBlend*.24,trotToGallop,jumpBlend,wave);
         h.updateMatrix();
         alignment();
@@ -582,7 +660,7 @@ var RG_WORLD=(function(){
           }
           limb.last.copy(goal);
           toe.copy(goal).applyMatrix4(inverse);
-          solveLeg(limb,toe,fold,contact);
+          solveLeg(limb,toe,fold,contact,jumping?1:activity);
           limb.planted=contact;
         }
         moveRider(trotToGallop,jumpBlend,wave);
@@ -596,7 +674,7 @@ var RG_WORLD=(function(){
       animate(0,0,0,0,0);
       return h;
     }
-    var horse=horseModel('your-horse',0x89715b,rust),rival=horseModel('ito-horse',0x5f5c53,indigo);horse.position.copy(sampleRoute(0).position);rival.position.copy(sampleRoute(3).position);
+    var horse=horseModel('your-horse',0x804a30,rust),rival=horseModel('ito-horse',0x5f5c53,indigo);horse.position.copy(sampleRoute(0).position);rival.position.copy(sampleRoute(3).position);
     var obstacles=[{s:routeLength*.19,lateral:-.75,width:2.1,height:.48,type:'log'},{s:routeLength*.42,lateral:1.4,width:1.25,height:.65,type:'rock'},{s:routeLength*.65,lateral:.3,width:2.2,height:.48,type:'log'},{s:routeLength*.79,lateral:-1.5,width:1.1,height:.58,type:'rock'}];obstacles.forEach(function(o){var p=sampleRoute(o.s),g=group(land,'obstacle-'+o.type,p.position.x+p.normal.x*o.lateral,p.position.y,p.position.z+p.normal.z*o.lateral);g.rotation.y=Math.atan2(p.tangent.x,p.tangent.z);if(o.type==='log'){beam(g,trunk,[-o.width/2,o.height/2,0],[o.width/2,o.height/2,0],o.height/2);for(var k=0;k<3;k++)beam(g,darkWood,[-o.width/2+.2+k*.65,o.height*.65,-.16],[-o.width/2+.2+k*.65,o.height*.8,.16],.025);}else{mesh(g,treeGeo,stone,0,o.height*.45,0,o.width*.5,o.height*.55,.50);}});
     var defense=group(root,'defense-cast'),defenders=[],civilians=[],enemies=[],targets=[];
     for(i=0;i<6;i++){var soldier=person(defense,'defender-'+i,i<2?indigo:cloth);beam(soldier,wood,[.32,.15,.2],[.32,2.5,.2],.035);mesh(soldier,coneGeo,iron,.32,2.63,.2,.07,.30,.04,'spearhead');defenders.push(soldier);targets.push(new T.Vector3());var civ=person(defense,'civilian-'+i,i%2?rust:cloth,i===3||i===5?.73:1);civilians.push(civ);var enemy=person(defense,'distant-threat-'+i,darkWood,.95);enemy.position.set(-6+i*2.1,0,43+i%2*2);enemies.push(enemy);}
