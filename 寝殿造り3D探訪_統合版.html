@@ -52698,7 +52698,7 @@ var ESTATE_TREES=(()=>{
   /* ---- 樹 ---- */
   raycaster.layers.enable(HIDDEN); // 元の樹は隠しても、図鑑で指した時の当たり判定に使い続ける
   const list=[],size=IS_TOUCH?"low":"medium";
-  const islandPines=[];world.traverse(o=>{if(o.userData.treeSpecies==="pine")islandPines.push(o);});
+  const islandPines=[];world.traverse(o=>{if(o.userData.treeSpecies==="pine"&&!SEASONAL.miscTrees.includes(o))islandPines.push(o);});
   const add=(root,kind,height,turn,o)=>list.push({root,kind,height,turn,opts:o||{},old:[],tree:null,cut:[],share:-1,shown:false});
   islandPines.forEach((r,i)=>add(r,"pine",6.4,2.2+i*2.4,{lean:.22,seed:"i"+i,padScale:.86}));
   SEASONAL.sakura.forEach((r,i)=>add(r,"cherry",5.8+i*.3,i*2.1,{seed:"s"+i,spread:.9,limb:.76,limbs:1,fill:.8}));
@@ -52725,7 +52725,7 @@ var ESTATE_TREES=(()=>{
   let built=0;
   function build(e){
     const make=e.kind==="pine"?"makePine":e.kind==="maple"?"makeMaple":"makeCherry";
-    const t=TSURE_TREES[make](Object.assign({height:e.height,quality:size,season:season()},e.opts));
+    const t=TSURE_TREES[make](Object.assign({height:e.height,quality:e.kind==="pine"?"medium":size,season:season()},e.opts));
     t.rotation.y=e.turn;t.name="estate-"+e.kind;t.userData.noAutoShadow=true;e.tree=t;
     t.children.forEach((m,i)=>{
       m.userData.noAutoShadow=true;m.raycast=()=>{};
@@ -52736,13 +52736,14 @@ var ESTATE_TREES=(()=>{
     });
     e.root.add(t);dress(e);built++;return e;
   }
+  /* 自動調整で画質が上下しても、樹が元の形と行き来しないよう、下げるときは葉の数だけを減らす。 */
   /* 近くは全部、遠くは2割弱まで。減らした分だけ葉を大きくする。 */
   const NEAR=IS_TOUCH?8:11;
   function detail(e,distance){
-    const pine=e.kind==="pine",near=pine?NEAR*1.5:NEAR,k=distance<=near?1:Math.max(IS_TOUCH?.22:.16,Math.pow(near/distance,pine?1.35:1.15)); // 松は葉を大きくすると層がつぶれるので、減らし方を緩める
-    const share=QUALITY.level>=1?k*.75:k;if(Math.abs(share-e.share)<e.share*.07)return;
+    const pine=e.kind==="pine",near=pine?NEAR*(IS_TOUCH?1.2:1.7):NEAR,k=distance<=near?1:Math.max(IS_TOUCH?.22:.16,Math.pow(near/distance,pine?1.1:1.15)); // 松は葉を大きくすると層がつぶれるので、減らし方を緩める
+    const share=Math.pow(.92,Math.round(Math.log(k*[1,.75,.5][QUALITY.level])/Math.log(.92)));if(share===e.share)return; // 段を決め、同じ場所ならいつも同じ数にする
     e.share=share;
-    for(const c of e.cut){c.mesh.count=Math.max(1,Math.round(c.full*share));c.uniform.value=c.scale*(pine?Math.min(1.35,Math.pow(share,-.2)):Math.min(1.9,Math.pow(share,-.42)));}
+    for(const c of e.cut){c.mesh.count=Math.max(1,Math.round(c.full*share));c.uniform.value=c.scale*(pine?Math.min(1.5,Math.pow(share,-.27)):Math.min(1.9,Math.pow(share,-.42)));}
     const w=e.wood.geometry,ends=w.userData.levelEnds||[];
     // 冬の楓は枝が見えるので、細い枝を一段多く残す。
     const bare=e.cut.every(c=>c.presence&&c.presence.value<.1),deep=distance<NEAR*1.6?9:distance<NEAR*(bare?6:3)?3:2;
@@ -52755,7 +52756,7 @@ var ESTATE_TREES=(()=>{
     e.old.forEach(o=>{if(on)o.layers.set(HIDDEN);else o.layers.set(0);});
     if(renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
   }
-  const wanted=()=>!NO_TREES&&!eco()&&QUALITY.level<2;
+  const wanted=()=>!NO_TREES&&!eco()&&QUALITY.level<3;
   const seen=e=>{for(let o=e.root;o;o=o.parent)if(!o.visible)return false;return true;};
   let wait=0;
   state.buildAll=()=>{list.forEach(e=>{if(!e.tree&&wanted())build(e);});};

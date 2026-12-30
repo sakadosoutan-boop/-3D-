@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
       E.update(.05,0);const n=E.built;out.gradual=n<=1+E.list.length&&n<E.list.length;
       E.buildAll();E.update(.05,0);
       out.all=E.list.every(e=>e.tree&&e.shown&&e.tree.visible&&e.old.every(o=>!o.layers.test(camera.layers)));
-      out.kinds=['pine','maple','cherry','ume'].every(k=>E.list.some(e=>e.kind===k));
+      out.once=new Set(E.list.map(e=>e.root)).size===E.list.length;out.kinds=['pine','maple','cherry','ume'].every(k=>E.list.some(e=>e.kind===k));
       window.tick=(k=1)=>{for(let i=0;i<k;i++){window.__SHINDEN_BENCH_PAUSE=false;clock.oldTime=performance.now()-60;__lastFrameMs=0;animate(performance.now());window.__SHINDEN_BENCH_PAUSE=true;}};
       return out;
     });

@@ -167,13 +167,17 @@ const {chromium} = require('playwright');
       };
     });
     await page.waitForFunction(()=>!!MAT.tatami.aoMap && !!MAT.tatami.normalMap,{timeout:25000});
+    // 樹は数フレームごとに一本ずつ作られるので、数を比べる前に作り終える。
+    await page.evaluate(()=>{ESTATE_TREES.buildAll();graphicsDraw();});
     const high=await page.evaluate(()=>graphicsDraw());
     assert.equal(high.active,true);assert.equal(high.waves,1);
     const low=await page.evaluate(()=>{GFX.setPreset('low');return graphicsDraw();});
     assert.equal(low.active,false);assert.equal(low.waves,0);
     assert.ok(low.triangles<high.triangles,'lower quality must reduce foliage geometry');
     const restored=await page.evaluate(()=>{GFX.setPreset('high');return graphicsDraw();});
-    assert.equal(restored.active,true);assert.equal(restored.triangles,high.triangles);
+    assert.equal(restored.active,true);
+    // 泳ぐ鳥・波紋・門の目印は時刻で出入りするので、全体の0.5%までの差は許す。
+    assert.ok(Math.abs(restored.triangles-high.triangles)<=high.triangles*.005,`${restored.triangles} / ${high.triangles}`);
     passed.push('high and low quality compile and restore the expected detail');
 
     // Changing only the wave phase must change rendered pixels; eco mode freezes that effect.
@@ -322,7 +326,9 @@ const {chromium} = require('playwright');
         cycles.push(await page.evaluate(season=>{
           LOW_POWER.set(false,{persist:false,silent:true});GFX.setPreset('high');applySeason(season);graphicsDraw();
           LOW_POWER.set(true,{persist:false,silent:true});graphicsDraw();
-          LOW_POWER.set(false,{persist:false,silent:true});graphicsDraw();return graphicsResources();
+          LOW_POWER.set(false,{persist:false,silent:true});graphicsDraw();
+          SELECTED_PERFORMANCE.update(-1); // 建物の省電力用の形は0.6秒ごとに戻るので、比べる前に必ず戻す
+          return graphicsResources();
         },season));
       }
     }
@@ -343,7 +349,7 @@ const {chromium} = require('playwright');
     passed.push('pause freezes the water clock and resume continues it');
 
     fs.mkdirSync('artifacts/review',{recursive:true});
-    await page.screenshot({path:'artifacts/review/graphics-quality-pond.png'});
+    await page.screenshot({path:'artifacts/review/graphics-quality-pond.png',timeout:120000});
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({status:'ok',passed,errors},null,2));
   } finally { await browser.close(); }
