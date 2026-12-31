@@ -58,7 +58,7 @@ function wakaMeta(w){
   const text=w.poem+"／"+(w.interp||"");
   const themes=[];
   for(const th in UTAKAI_THEME_KW){if(UTAKAI_THEME_KW[th].some(k=>text.includes(k)))themes.push(th);}
-  const st=_UK_SEASON_TH[w.season];if(st&&!themes.includes(st))themes.push(st);
+  const st=_UK_SEASON_TH[w.kind]||{love:"恋",travel:"旅"}[w.kind];if(st&&!themes.includes(st))themes.push(st);
   const tech=[];
   for(const kw in UTAKAI_KAKE){if(w.poem.includes(kw)){tech.push({name:"掛詞",note:UTAKAI_KAKE[kw]});break;}}
   const en=["波","水","川","瀬","流れ","滝","浦","潮","氷","遣水","澪","しづく"].filter(k=>w.poem.includes(k));
@@ -530,7 +530,7 @@ function scoreWaka(card,ctx,prevOpp,focus,side){
   const hits=ctx.topic.themes.filter(t=>m.themes.includes(t));
   if(hits.length)add("題「"+ctx.topic.label+"」適合",Math.min(25,9+hits.length*8),"題の心〔"+hits.join("・")+"〕を捉えた");
   else add("題との隔たり",-4,"題の景がやや薄い");
-  if(ctx.topic.season!=="all"&&card.season===ctx.topic.season)add("季節の一致",12,"題の季節に適う");
+  if(ctx.topic.season!=="all"&&card.kind===ctx.topic.season)add("季節の一致",12,"題の季節に適う");
   if(m.places.includes(ctx.place)){
     const sp={"釣殿":["水","月","夏"],"池泉庭園":["水","月","夏"],"南庭":["桜","梅","春","秋","花","紅葉"],"寝殿":["月","恋","夜"],"東の対":["恋"],"西の対":["恋"]};
     const strong=sp[ctx.place]&&sp[ctx.place].some(t=>m.themes.includes(t));
@@ -562,7 +562,7 @@ function chooseOpponentCard(ctx,prevPlayer,used){
   const pool=WAKA_DATA.filter(w=>!used.has(w.id));if(!pool.length)return null;
   const sample=[];const tmp=pool.slice();
   for(let i=0;i<7&&tmp.length;i++)sample.push(tmp.splice(Math.floor(Math.random()*tmp.length),1)[0]);
-  pool.filter(w=>w.season===ctx.topic.season).slice(0,3).forEach(w=>{if(!sample.includes(w))sample.push(w);});
+  pool.filter(w=>w.kind===ctx.topic.season).slice(0,3).forEach(w=>{if(!sample.includes(w))sample.push(w);});
   let best=pool[0],bestS=-1e9;
   sample.forEach(w=>{const s=scoreWaka(w,ctx,prevPlayer,"good","R").total+(Math.random()*9-2);
     if(s>bestS){bestS=s;best=w;}});
