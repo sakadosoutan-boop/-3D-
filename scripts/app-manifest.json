@@ -7,6 +7,13 @@
     "end": "/* APP_CSS_EMBED_END */"
   },
   {
+    "name": "icon-font-css",
+    "src": "src/app/icon-font.css",
+    "kind": "markers-exist",
+    "begin": "/* APP_ICON_FONT_CSS_EMBED_BEGIN (src/app/icon-font.css から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ICON_FONT_CSS_EMBED_END */"
+  },
+  {
     "name": "items",
     "src": "src/app/items.js",
     "kind": "markers-exist",

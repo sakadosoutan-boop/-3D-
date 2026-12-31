@@ -7,10 +7,11 @@
   --gofun:#f4ecdc;       /* 胡粉 */
   --sumi:#2e261f;
   --moegi:#7a8c52;       /* 萌黄 */
-  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
-  --sans:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --serif:"ShindenIcon","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --sans:"ShindenIcon","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-variant-emoji:text}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--serif);touch-action:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;display:block}
 button{font-family:var(--serif);cursor:pointer}
