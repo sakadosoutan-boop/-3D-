@@ -282,20 +282,59 @@ var RG_WORLD=(function(){
         });
         return mesh(parent,geometry,mat,0,0,0,1,1,1,label);
       }
-      var chest=profile(body,'barrel',coat,[
-        [-1.13,1.39,1.49,.065],[-1.09,1.26,1.62,.226],[-1,1.14,1.72,.339],
-        [-.84,1.06,1.8,.408],[-.66,1.04,1.82,.424],[-.48,1.01,1.79,.391],
-        [-.28,.943,1.775,.397],[0,.90,1.79,.431],[.25,.91,1.85,.429],
-        [.46,.947,1.89,.404],[.63,1.006,1.85,.364],[.79,1.13,1.76,.27],
-        [.868,1.29,1.64,.16],[.896,1.41,1.51,.054]
-      ]);
+      // Oblique rings turn the barrel into the neck without a seam at the shoulder.
+      // Each row runs from the underside to the topline (z,y), then width and neck weight.
       var neck=group(body,'neck-pivot',0,1.49,.46);
-      profile(neck,'arched-neck',coat,[
-        [-.29,-.18,.25,.18],[-.13,-.28,.401,.301],[.06,-.31,.464,.33],
-        [.25,-.274,.496,.304],[.4,-.15,.525,.256],[.54,.013,.55,.219],
-        [.69,.153,.604,.186],[.82,.285,.687,.159],[.92,.402,.69,.142],
-        [.978,.512,.645,.082]
-      ],true);
+      var sections=[
+        [-1.13,1.39,-1.13,1.49,.065,0],[-1.09,1.23,-1.09,1.64,.226,0],
+        [-1,1.115,-1,1.745,.343,0],[-.84,1.06,-.84,1.81,.415,0],
+        [-.66,1.048,-.66,1.826,.43,0],[-.48,1.014,-.48,1.79,.402,0],
+        [-.28,.943,-.28,1.775,.409,0],[0,.90,-.065,1.795,.435,0],
+        [.26,.896,.11,1.84,.445,0],[.48,.927,.224,1.901,.44,0],
+        [.645,.986,.308,1.962,.413,.015],[.786,1.093,.385,2.025,.38,.06],
+        [.878,1.227,.466,2.105,.331,.13],[.918,1.374,.55,2.187,.289,.25],
+        [.929,1.523,.632,2.258,.253,.43],[.946,1.667,.717,2.322,.219,.61],
+        [.99,1.817,.802,2.381,.194,.8],[1.055,1.978,.89,2.427,.171,.94],
+        [1.138,2.115,.99,2.454,.15,1],[1.194,2.236,1.099,2.45,.113,1],
+        [1.185,2.316,1.168,2.397,.053,1]
+      ];
+      var mix=T.MathUtils.lerp,sides=24,restSkin=[],skinFaces=[];
+      sections.forEach(function(row,i){
+        for(var n=0;n<sides;n++){
+          var theta=2*Math.PI*n/sides,t=.5+.5*Math.sin(theta);
+          restSkin.push(row[4]*Math.cos(theta),mix(row[1],row[3],t),mix(row[0],row[2],t));
+          if(i){
+            var a=(i-1)*sides+n,b=(i-1)*sides+(n+1)%sides;
+            skinFaces.push(a,b,a+sides,b,b+sides,a+sides);
+          }
+        }
+      });
+      var end=(sections.length-1)*sides;
+      for(var n=1;n<sides-1;n++)skinFaces.push(0,n+1,n,end,end+n,end+n+1);
+      // Independent buffers allow the two horses to animate out of phase.
+      var skinGeo=new T.BufferGeometry(),coords=new T.Float32BufferAttribute(restSkin,3);
+      geometries.add(skinGeo);
+      skinGeo.setAttribute('position',coords.setUsage(T.DynamicDrawUsage));
+      skinGeo.setIndex(skinFaces);
+      skinGeo.computeBoundingSphere();
+      skinGeo.boundingSphere.radius+=.45;
+      mesh(body,skinGeo,coat,0,0,0,1,1,1,'barrel');
+      var point=new T.Vector3();
+      function poseSkin(geometry,rest,ringSize,start,breathing){
+        var coords=geometry.attributes.position;
+        for(var i=0;i<coords.count/ringSize;i++){
+          var weight=sections[start+i][5];
+          for(var k=i*ringSize;k<(i+1)*ringSize;k++){
+            var x=rest[3*k],y=rest[3*k+1],z=rest[3*k+2];
+            if(!weight){coords.setX(k,x*(1+.021*breathing));continue;}
+            point.set(x,y,z).sub(neck.position).applyQuaternion(neck.quaternion).add(neck.position);
+            coords.setXYZ(k,mix(x*(1+.021*breathing),point.x,weight),mix(y,point.y,weight),mix(z,point.z,weight));
+          }
+        }
+        coords.needsUpdate=true;
+        geometry.computeVertexNormals();
+      }
+      poseSkin(skinGeo,restSkin,sides,0,0);
       var head=group(neck,'head-pivot',0,.87,.57);
       profile(head,'skull',coat,[
         [-.121,-.102,.046,.063],[-.072,-.198,.119,.14],[.012,-.248,.151,.172],
@@ -332,9 +371,14 @@ var RG_WORLD=(function(){
       }
       profile(head,'forelock',mane,[[-.071,.091,.166,.057],[.032,.119,.185,.086],
         [.118,.117,.162,.067],[.21,.059,.105,.041],[.252,.027,.05,.005]]);
-      profile(neck,'crest',mane,[[.255,-.287,-.202,.059],[.41,-.227,-.061,.092],
-        [.625,-.024,.161,.093],[.831,.195,.374,.085],[.975,.39,.552,.075],
-        [1.022,.488,.61,.032]],true);
+      // The mane follows the same weighted topline as the moving shoulder.
+      var crestRows=sections.slice(9,20).map(function(r,i){
+        var radius=Math.min(1,(i+.5)/2,(11-i)/2);
+        return [r[3],r[2]-.098*radius,r[2]+.097*radius,.084*radius];
+      });
+      var crest=profile(body,'crest-'+name,mane,crestRows,true);
+      var crestCoords=crest.geometry.attributes.position,crestRest=crestCoords.array.slice();
+      crestCoords.setUsage(T.DynamicDrawUsage);
       // Breast strap follows the shoulder and meets at the central brass boss.
       for(var flank of [-1,1]){
         var path=[[.36,1.7,.15],[.382,1.602,.52],[.304,1.52,.757],[.188,1.468,.875],[0,1.46,.922]];
@@ -347,7 +391,7 @@ var RG_WORLD=(function(){
       muscle(body,brass,0,1.46,.927,.061,.061,.019,'breast-boss');
       var locks=[];
       for(var j=0;j<7;j++){
-        var lock=group(neck,'mane-lock',.06,.433+j*.089,-.127+j*.104);
+        var lock=group(body,'mane-lock');
         profile(lock,'mane-hair',j%3===0?hairLight:mane,[
           [-.237,-.205,-.197,.003],[-.143,-.16,-.085,.038],
           [-.055,-.109,.04,.053],[.029,-.03,.075,.032]
@@ -387,11 +431,11 @@ var RG_WORLD=(function(){
         var foot=group(leg,'hoof-pivot');
         var upperLength=front?.680:.741,lowerLength=front?.750:.720;
         var upperGeo=shapedLimb(front?'horse-forearm-profile':'horse-gaskin-profile',[
-          [-1.04,0,1,0],[-1,.060,1.18,0],[-.89,.064,1.17,front?.006:-.010],
-          [-.66,front?.080:.096,1.22,front?.018:-.018],
-          [-.40,front?.106:.132,1.27,front?.016:-.028],
-          [-.18,front?.134:.177,1.20,front?-.016:-.038],
-          [.06,front?.119:.148,1.19,-.023],[.26,0,1,0]
+          [-1.04,0,1,0],[-1,.077,1.18,0],[-.89,.079,1.17,front?.006:-.010],
+          [-.66,front?.108:.124,1.26,front?.018:-.018],
+          [-.40,front?.14:.168,1.33,front?.016:-.028],
+          [-.18,front?.164:.198,1.32,front?-.016:-.038],
+          [.06,front?.137:.166,1.36,-.023],[.26,0,1,0]
         ]);
         var lowerGeo=shapedLimb(front?'horse-fore-cannon-profile':'horse-hind-cannon-profile',[
           [-1.05,0,1,0],[-1,.048,1.15,.001],[-.90,.046,1.20,-.004],
@@ -399,11 +443,12 @@ var RG_WORLD=(function(){
           [-.14,.054,1.28,front?-.006:-.015],[0,.068,1.22,front?0:-.016],[.09,0,1,0]
         ]);
         mesh(upper,upperGeo,coat,0,0,0,1,upperLength,1,'proximal-muscle');
-        mesh(lower,lowerGeo,darkCoat,0,0,0,1,lowerLength,1,'cannon-bone');
-        muscle(pastern,darkCoat,0,-.008,-.003,.058,.069,.067,'fetlock-joint');
-        muscle(pastern,darkCoat,0,-.097,0,.045,.061,.050,'pastern',-.08);
-        mesh(foot,hoofGeo,hoof,0,.065,.025,.075,.117,.102,'hoof-wall');
-        mesh(foot,hoofGeo,shoe,0,.014,.025,.076,.026,.106,'horseshoe');
+        muscle(lower,darkCoat,0,0,0,.084,.09,.098,'knee-joint');
+        mesh(lower,lowerGeo,darkCoat,0,0,0,1.26,lowerLength,1.26,'cannon-bone');
+        muscle(pastern,darkCoat,0,-.008,-.003,.074,.081,.078,'fetlock-joint');
+        muscle(pastern,darkCoat,0,-.096,0,.057,.083,.06,'pastern',-.08);
+        mesh(foot,hoofGeo,hoof,0,.065,.025,.084,.122,.113,'hoof-wall');
+        mesh(foot,hoofGeo,shoe,0,.014,.025,.085,.026,.116,'horseshoe');
         legs.push(leg);
         rig.push({front:front,hip:localHip,upper:upper,lower:lower,pastern:pastern,foot:foot,
           upperLength:upperLength,lowerLength:lowerLength,anchor:new T.Vector3(),launch:new T.Vector3(),
@@ -484,7 +529,7 @@ var RG_WORLD=(function(){
       var torsoFrame=new T.Matrix4(),headFrame=new T.Matrix4();
       var phase=0,pace=0,lastTime=-1,airborne=false,lastHeight=0,landingLoad=0,bodyJumpPitch=0;
       var walkOffsets=[0,.50,.75,.25],trotOffsets=[0,.50,.50,0],gallopOffsets=[0,.13,.54,.39];
-      var clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,fullTurn=Math.PI*2;
+      var clamp=T.MathUtils.clamp,fullTurn=Math.PI*2;
       function smooth(t){return t*t*(3-2*t);}
       function aim(object,start,end,scale){
         span.subVectors(end,start);
@@ -602,11 +647,16 @@ var RG_WORLD=(function(){
         neck.rotation.x=(Math.cos(p-.64)*.124*trotToGallop+Math.sin(p)*.035*(1-trotToGallop))*activity-bodyJumpPitch*.50+landingLoad*.065;
         neck.rotation.y=lean*.16+roll*.038*activity;
         head.rotation.x=-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
-        chest.scale.x=(1+breathing*.021);
+        poseSkin(skinGeo,restSkin,sides,0,breathing);
+        poseSkin(crest.geometry,crestRest,20,9,0);
         nose.scale.x=(1+breathing*.042);
         for(var k=0;k<ears.length;k++)ears[k].rotation.x=.075*Math.sin(time*3.35+k*1.4)-trotToGallop*.13;
         for(k=0;k<locks.length;k++){
-          locks[k].rotation.x=-trotToGallop*.28+Math.sin(p-k*.40)*activity*.30;
+          var crestIndex=(k+2)*20+5;
+          locks[k].position.fromBufferAttribute(crestCoords,crestIndex);
+          locks[k].position.x+=.057;
+          locks[k].position.z+=.052;
+          locks[k].rotation.x=neck.rotation.x*sections[k+11][5]-trotToGallop*.28+Math.sin(p-k*.40)*activity*.30;
           locks[k].rotation.z=.10+Math.sin(p-k*.25)*activity*.23;
         }
         tail.rotation.x=.55*trotToGallop+Math.sin(p-.32)*activity*.16;
@@ -622,6 +672,7 @@ var RG_WORLD=(function(){
           var standing=speed<.10,contact=!jumping&&(standing||localPhase<duty);
           var reach=Math.min(.61,speed*duty/(2*Math.max(.25,frequency)))*activity;
           var rest=limb.hip.z+(limb.front?.105:-.075);
+          if(standing)rest+=(k%2?1:-1)*(limb.front?.085:.107);
           var fold=0;
           if(jumping){
             var tuck=limb.front?(rising?1:.68):rising?.39:.86;
