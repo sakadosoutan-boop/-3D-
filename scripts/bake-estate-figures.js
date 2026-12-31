@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..'),OUT=path.join(root,'src/app/estate-figur
   await page.addInitScript(()=>{window.__SHINDEN_BENCH_PAUSE=true;window.SHINDEN_ONLINE_CONFIG={enabled:false};});
   await page.goto(pathToFileURL(path.join(root,'寝殿造り3D探訪_統合版.html')).href);await page.waitForFunction(()=>typeof ESTATE_FIGURES!=='undefined'&&ESTATE_FIGURES.SPECS,null,{timeout:90000});
   const parts=new Map();
-  for(const name of await page.evaluate(()=>Object.keys(ESTATE_FIGURES.SPECS))){
+  for(const name of await page.evaluate(()=>Object.keys(ESTATE_FIGURES.SPECS).filter(k=>!['keishi','zuishin','toneri','genan'].includes(k)))){
     const got=await page.evaluate(name=>{
       const c=TSURE_FIGURES._dev.GEO_CACHE;c.baked.clear();for(const k of [...c.keys()])c.delete(k);TSURE_FIGURES._dev.setFine(.5);ESTATE_FIGURES.make(name).userData.dispose();TSURE_FIGURES._dev.setFine(1);
       const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);};

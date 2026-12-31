@@ -1346,7 +1346,7 @@ function makeRoujin(opts){opts=opts||{};const R=Res();const q=opts.quality||"hig
   const rig=roujinRig(pose,sY);
   const smile=pose==="hold"?.85:pose==="count"?-.15:.18;
   const HP=Object.assign({},ROUJIN_HEAD,{gazePitch:rig.gazeP,smile},opts.headParams||{});
-  const hd=buildHead(R,HP,q);T_.head=performance.now()-t0;
+  const ext=opts.head||null,hd=ext?{group:ext.group,H:{eyes:[]}}:buildHead(R,HP,q);T_.head=performance.now()-t0;
   const G=roujinGarments(rig);const SZ=sashinukiSDF(rig);
   // hands
   const hands={};for(const k of["L","R"]){const A=rig.arm[k];const hs=handSDF(HANDP[A.hp]||HANDP.relax,{bony:1});let F=hs.F;if(k==="L")F=mirrorX(F);hands[k]={F,M:basisYZ(A.fwd,A.dor),W:A.W,hd:hs.hd};}
@@ -1415,6 +1415,7 @@ function makeRoujin(opts){opts=opts||{};const R=Res();const q=opts.quality||"hig
     for(const k of["L","R"]){const sm=meshOf(R,sockPolys[k],sockM);placeObj(sm,feet[k].M,feet[k].A);g.add(sm);}}
   root.add(kUM,inM,pivot,handPiv.L,handPiv.R,chest);
   // props
+  anchors.hand=handPiv.R;
   if(pose==="walk"&&opts.fan!==false){const fan=new THREE.Mesh(fanGeom(R),R.add(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5})));fan.castShadow=true;
     fan.position.set(-.006,.050,-.012);fan.rotation.set(0,0,PI/2+.15);handPiv.R.add(fan);anchors.fan=fan;}
   if(pose==="count"){const box=coinBoxGroup(R,q);box.position.set(0,0,.50);g.add(box);anchors.box=box;
@@ -1422,9 +1423,10 @@ function makeRoujin(opts){opts=opts||{};const R=Res();const q=opts.quality||"hig
     cs.position.set(-.004,.075,-.034);cs.rotation.set(0,0,PI/2);cs.castShadow=true;handPiv.R.add(cs);}
   let lap=null;if(pose==="hold"){lap=new THREE.Object3D();lap.position.set(0,sY+.135,.165);lap.name="lapAnchor";g.add(lap);anchors.lap=lap;}
   g.userData.lapAnchor=lap;g.userData.anchors=anchors;g.userData.head=pivot;g.userData.walking=false;g.userData.walkSpeed=.6;
-  const pivR=pivot.quaternion.clone(),pivP=pivot.position.clone(),eu=new THREE.Euler(),qq=new THREE.Quaternion();
+  let blinkAt=2,blinkT=-1;const pivR=pivot.quaternion.clone(),pivP=pivot.position.clone(),eu=new THREE.Euler(),qq=new THREE.Quaternion();
   const hR0=handPiv.R.position.clone(),hL0=handPiv.L.position.clone();
   g.userData.update=function(dt,t){dt=Math.min(dt||0,.1);const br=Math.sin(t*1.2);
+    if(ext){if(blinkT<0&&t>blinkAt)blinkT=0;if(blinkT>=0){blinkT+=dt;ext.setBlink(Math.max(0,Math.sin(Math.min(1,blinkT/.18)*PI)));if(blinkT>=.18){blinkT=-1;blinkAt=t+3+Math.random()*3;}}}
     let bob=0,sway=0;
     if(walkRig){const W=walkRig;const on=!!g.userData.walking;const sp=g.userData.walkSpeed||.6;
       W.amp=lerp(W.amp||0,on?1:0,1-Math.exp(-dt*5));if(on)W.phase+=dt*2*PI*sp/.84;const ph=W.phase,a=W.amp;
@@ -1928,7 +1930,7 @@ function nyHairCapSDF(P){const cr=P.cran||[1,1,1],co=P.cranOff||[0,0,0];
 function nyHairPath(R,headPt,Fall,headBack){
   const ctrl=[headPt([0,-.020,-.096]),headPt([0,-.070,-.090])];let last=ctrl[1];
   const ys=R.seated?[.63,.57,.50,.43,.36,.29,.22]:[1.20,1.10,1.00,.90,.80,.70,.60,.50,.40,.30,.20];
-  for(const y of ys){if(y>last[1]-.035)continue;const s=nyProbe(Fall,[last[0]*.5,y,-1.6],[0,0,1],2.0,.006);if(!s)continue;const nn=nyGrad(Fall,s);ctrl.push(add3(s,scl3(nn,.013)));last=ctrl[ctrl.length-1];}
+  for(const y of ys){if(y>last[1]-.035)continue;const s=nyProbe(Fall,[last[0]*.5,y,-1.6],[0,0,1],2.0,.006);if(!s)continue;const nn=nyGrad(Fall,s);ctrl.push(add3(s,scl3(nn,R.hairLift||.013)));last=ctrl[ctrl.length-1];}
   if(R.seated){const zl=last[2];for(const z of[zl-.07,zl-.18,zl-.34,zl-.52,zl-.70,zl-.86]){const s=nyProbe(Fall,[0,.9,z],[0,-1,0],1.2,.006);ctrl.push([0,mx(s?s[1]:0,0)+.011,z]);}}
   const pts=nyCR(ctrl,44);const X=apM(R.TM,[1,0,0]);
   const nr=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];return nrm3(cross3(X,nrm3(sub3(b,a))));});
@@ -2088,17 +2090,17 @@ function makeNyobo(opts){opts=opts||{};const R=Res();const q=["high","medium","l
   const rig=nyRig(pose,attire);
   const HP=Object.assign({},NYOBO_HEAD,{gazePitch:rig.gazeP,polyH:q==="low"?.0056:q==="medium"?.0047:.0040},kara?{}:{eyeScale:.96,eyeSep:1.02,irisC:[0x22130e,0x5e3e2a],skin:0xe8c4ac,hairC:0x1a1410,seed:67,eyeW:.0152,eyeOpenU:.0056,nose:.88,lipU:.0042,mouthW:.0188,taper:.03,smile:1.0,browAmt:.45,browDrop:.003,browW:1.1,softBrow:.35},opts.headParams||{});
   // ---- head (scaled), own eyes (runtime gaze) ----
-  const anime=HP.anime!==false;const hd=anime?nyAnimeHead(R,HP,q):buildHead(R,HP,q);T_.head=performance.now()-t0;
+  const ext=opts.head||null,anime=!ext&&HP.anime!==false;const hd=ext?{group:ext.group,H:{eyes:[]}}:anime?nyAnimeHead(R,HP,q):buildHead(R,HP,q);T_.head=performance.now()-t0;
   const pivot=new THREE.Object3D();placeObj(pivot,rig.headM,rig.pivot);pivot.scale.setScalar(NY_HS);hd.group.position.set(-HEAD_PIV[0],-HEAD_PIV[1],-HEAD_PIV[2]);pivot.add(hd.group);g.add(pivot);
   const headPt=v=>add3(rig.pivot,apM(rig.headM,scl3(sub3(v,HEAD_PIV),NY_HS)));
   const eyes=[],lids=[];
-  if(!anime){const eOld=hd.group.children.find(o=>o!==hd.mesh&&o.isMesh);const eyeMat=eOld.material;hd.group.remove(eOld);
+  if(!anime&&!ext){const eOld=hd.group.children.find(o=>o!==hd.mesh&&o.isMesh);const eyeMat=eOld.material;hd.group.remove(eOld);
     for(const e of hd.H.eyes){const sg=R.add(new THREE.SphereGeometry(hd.H.er,28,20));sg.rotateX(PI/2);const m=new THREE.Mesh(sg,eyeMat);m.position.set(e[0],e[1],e[2]);m.rotation.order="YXZ";m.rotation.set(HP.gazePitch||0,rig.gazeY,0);m.receiveShadow=true;hd.group.add(m);eyes.push(m);}
     const lidCol=lin(HP.skin),lash=lin(0x2a1c18);
     for(const e of hd.H.eyes){const lg=R.add(new THREE.SphereGeometry(hd.H.er+.0011,22,10,PI*.06,PI*.88,.28,1.56));const pa=lg.attributes.position,n=pa.count,c=new Float32Array(n*3);
       for(let i=0;i<n;i++){const y=pa.getY(i)/(hd.H.er+.0011);const k=sstep(-.10,-.22,y);c.set(mixc(mulc(lidCol,.92),lash,k),i*3);}lg.setAttribute("color",new THREE.BufferAttribute(c,3));
       const m=new THREE.Mesh(lg,R.add(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0})));m.position.set(e[0],e[1],e[2]);m.rotation.x=-1.35;m.visible=false;hd.group.add(m);lids.push(m);}}
-  if(!anime){const fm=hd.mesh.material,ob=fm.onBeforeCompile;fm.onBeforeCompile=sh=>{ob(sh);sh.fragmentShader=sh.fragmentShader.replace("#include <lights_physical_pars_fragment>",`#include <lights_physical_pars_fragment>
+  if(!anime&&!ext){const fm=hd.mesh.material,ob=fm.onBeforeCompile;fm.onBeforeCompile=sh=>{ob(sh);sh.fragmentShader=sh.fragmentShader.replace("#include <lights_physical_pars_fragment>",`#include <lights_physical_pars_fragment>
 void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricContext geometry,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
   float ndl=dot(geometry.normal,directLight.direction);float w=max(0.0,(ndl+0.18)/1.18);
   vec3 tint=mix(vec3(1.0,0.55,0.45),vec3(1.0),smoothstep(-0.05,0.5,ndl));
@@ -2109,7 +2111,7 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
 #define RE_Direct RE_Direct_NySkin`);};fm.customProgramCacheKey=()=>"nySkinWrap";fm.needsUpdate=true;}
   const eyeU=anime?hd.eyeMat.userData.uni:null;if(eyeU)eyeU.uBlink.value=HP.lidRest!=null?HP.lidRest:(rig.seated&&pose!=="tend"?.15:.24);
   const setEyes=(yaw,pitch)=>{if(eyeU){eyeU.uGaze.value.set(clamp(yaw*.9,-.42,.42),clamp(-pitch*.9,-.32,.26));}else for(const e of eyes){e.rotation.x=pitch;e.rotation.y=yaw;}};
-  const lidRest=HP.lidRest!=null?HP.lidRest:(!anime?0:rig.seated&&pose!=="tend"?.15:.24);const setBlink=c=>{c=mx(c,lidRest);if(eyeU)eyeU.uBlink.value=c;else for(const l of lids){l.visible=c>.02;l.rotation.x=-1.35*(1-c);}};
+  const lidRest=ext?0:HP.lidRest!=null?HP.lidRest:(!anime?0:rig.seated&&pose!=="tend"?.15:.24);const setBlink=c=>{c=mx(c,lidRest);if(ext){ext.setBlink(c);return;}if(eyeU)eyeU.uBlink.value=c;else for(const l of lids){l.visible=c>.02;l.rotation.x=-1.35*(1-c);}};
   // ---- garments (SDF) ----
   // fan: the right hand holds the open fan so that its arc hides the mouth
   let fanFrame=null;
@@ -2142,16 +2144,16 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
   if(MO){meshes.push(nyMesh(R,nyPart(key+"|mo",MO.F,[-.60,-.006,-1.32],[.60,.36,-.04],hMo,Gall,AO,cloth(()=>11.5)),clothM));meshes[meshes.length-1].name="ny_mo";T_.mo=performance.now()-t0;}
   for(const m of meshes)g.add(m);
   // ---- hair ----
-  const hairM=nyHairMat(R);const hc=lin(HP.hairC);
-  const capF=nyHairCapSDF(HP);const hq=q==="low"?.0064:q==="medium"?.0056:.0050;
+  const hairM=nyHairMat(R);const hc=lin(ext?0x2a262c:HP.hairC);if(ext){hairM.userData.uni.uHs1.value.setRGB(.42,.38,.37);hairM.userData.uni.uHs2.value.setRGB(.17,.12,.10);}
+  if(!ext){const capF=nyHairCapSDF(HP);const hq=q==="low"?.0064:q==="medium"?.0056:.0050;
   const pCap=nyPart(key+"|hcap|"+HP.seed,capF,[-.115,-.18,-.135],[.115,.15,.125],hq,(x,y,z)=>mn(capF.f(x,y,z),hd.H.F.f(x,y,z)),[.004,1.2,3,.35],(x,y,z,nx,ny,nz,v,o,a)=>{
       const c=mulc(hc,a*(.88+.12*N2(x*300,y*60,z*300)));o.col.set(c,v*3);
       const top=sstep(.05,.11,y),sd=x<0?-1:1;let d=[sd*(.9*top+.25*(1-top)),-(.35*top+1)*(1-.0),-.30];const dn=d[0]*nx+d[1]*ny+d[2]*nz;d=nrm3([d[0]-nx*dn,d[1]-ny*dn,d[2]-nz*dn]);
       o.dir.set(d,v*3);o.hs[v*2]=Math.atan2(x,-z+.02)*.075;o.hs[v*2+1]=0;},{hair:true});
-  const capMesh=nyMesh(R,pCap,hairM);capMesh.name="ny_hairCap";hd.group.add(capMesh);
+  const capMesh=nyMesh(R,pCap,hairM);capMesh.name="ny_hairCap";hd.group.add(capMesh);}
   const Fall=(x,y,z)=>{let d=fB(x,y,z);if(fK)d=mn(d,fK(x,y,z));if(fM)d=mn(d,fM(x,y,z));return mn(d,y);};
-  const hb=apM(rig.headM,[0,.25,-1]);const HPth=nyHairPath(rig,headPt,Fall,nrm3(hb));
-  const tie=kara||loose?0:(rig.seated?.22:.36);const longF=nySweep(HPth.pts,HPth.nr,{w:tie?(t=>t<.12?lerp(.085,.120,sstep(0,.12,t)):t<tie?lerp(.120,.040,sstep(.12,tie,t)):(rig.seated?lerp(.044,.085,sstep(tie,.62,t))*(1-.35*sstep(.85,1,t)):lerp(.042,.026,sstep(tie,1,t)))):(t=>t<.15?lerp(.085,.150,sstep(0,.15,t)):lerp(.150,.048,sstep(.15,1,t)*(.35+.65*sstep(.40,1,t)))),th:tie?(t=>t<tie?lerp(.020,.017,t/tie):lerp(.019,.012,sstep(tie,1,t))):(t=>lerp(.022,.010,sstep(0,1,t))),curv:t=>lerp(2.0,1.0,sstep(.0,.35,t))*(1-.7*sstep(.5,.7,t)),rr:.012,
+  if(ext)rig.hairLift=.021;const slim=ext?t=>lerp(.56,1,sstep(.03,.22,t)):()=>1;const hb=apM(rig.headM,[0,.25,-1]);const HPth=nyHairPath(rig,headPt,Fall,nrm3(hb));
+  const tie=kara||loose?0:(rig.seated?.22:.36);const longW=tie?(t=>t<.12?lerp(.085,.120,sstep(0,.12,t)):t<tie?lerp(.120,.040,sstep(.12,tie,t)):(rig.seated?lerp(.044,.085,sstep(tie,.62,t))*(1-.35*sstep(.85,1,t)):lerp(.042,.026,sstep(tie,1,t)))):(t=>t<.15?lerp(.085,.150,sstep(0,.15,t)):lerp(.150,.048,sstep(.15,1,t)*(.35+.65*sstep(.40,1,t))));const longF=nySweep(HPth.pts,HPth.nr,{w:t=>longW(t)*slim(t),th:tie?(t=>t<tie?lerp(.020,.017,t/tie):lerp(.019,.012,sstep(tie,1,t))):(t=>lerp(.022,.010,sstep(0,1,t))),curv:t=>lerp(2.0,1.0,sstep(.0,.35,t))*(1-.7*sstep(.5,.7,t)),rr:.012,
     off:(t,b)=>(.0010*Math.sin(b*230+Math.sin(b*57)*2.2)+.0005*Math.sin(b*610+1.3))*sstep(.0,.08,t)+(tie?.004*Math.sin(b*95+t*7)*sstep(.75,1,t):0)});
   const lb0=[1e9,1e9,1e9],lb1=[-1e9,-1e9,-1e9];for(const p of HPth.pts)for(let i=0;i<3;i++){lb0[i]=mn(lb0[i],p[i]-.13);lb1[i]=mx(lb1[i],p[i]+.13);}lb0[1]=mx(lb0[1],-.006);
   const hL=q==="low"?.014:q==="medium"?.012:.0105;

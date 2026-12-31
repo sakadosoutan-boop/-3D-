@@ -359,6 +359,20 @@
     "end": "/* APP_ESTATE_TREES_EMBED_END */"
   },
   {
+    "name": "genji-heads-data",
+    "src": "src/app/genji-heads-data.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_GENJI_HEADS_DATA_EMBED_BEGIN (src/app/genji-heads-data.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_GENJI_HEADS_DATA_EMBED_END */"
+  },
+  {
+    "name": "genji-heads",
+    "src": "src/app/genji-heads.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_GENJI_HEADS_EMBED_BEGIN (src/app/genji-heads.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_GENJI_HEADS_EMBED_END */"
+  },
+  {
     "name": "estate-figure-data",
     "src": "src/app/estate-figure-data.js",
     "kind": "markers-exist",
