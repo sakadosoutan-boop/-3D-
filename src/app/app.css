@@ -3329,3 +3329,13 @@ canvas,#joy{touch-action:none}
 .fm-spot{outline:3px solid #ffd66e!important;outline-offset:3px;animation:fmSpot 1.1s ease-in-out infinite alternate!important}
 @keyframes fmSpot{to{outline-color:rgba(255,214,110,.35);outline-offset:7px}}
 @media (prefers-reduced-motion:reduce){.fm-spot,#firstMove.fm-in{animation:none!important}}
+
+/* 古文の再現: 広い画面では本文を右側の縦の枠に置き、場面の絵を隠さない(切り替えは src/app/saigen-side.js) */
+body.sg-side #saigenHud .sg-stage-cap{left:auto;right:14px;bottom:14px;transform:none;width:clamp(330px,29vw,430px)}
+body.sg-side #saigenHud.sg-view .sg-stage-cap{transform:translateX(24px)}
+body.sg-side #saigenHud .sg-honbun-wrap{height:min(46vh,430px);max-height:none}
+body.sg-side #saigenHud .sg-yaku{max-height:24vh}
+body.sg-side #saigenHud .sg-honbun{font-size:calc(18px*var(--read,1))}
+body.sg-side #saigenHud .sg-honbun.sg-waka-text{font-size:calc(17px*var(--read,1));padding:16px}
+body.sg-side #saigenHud .sg-yaku{font-size:calc(14px*var(--read,1));line-height:1.8}
+body.sg-side #ukCut.saigen-waka-cut{padding-right:clamp(344px,calc(29vw + 14px),444px)}
