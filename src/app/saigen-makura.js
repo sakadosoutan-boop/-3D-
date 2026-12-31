@@ -724,6 +724,7 @@ const SAIGEN_MAKURA=(()=>{
   }
   // frameUp: 主役を画面のやや上に置く(下半分は本文パネルが覆うため)
   function setCamera(pos,look,frameUp,fovDeg){
+    if(typeof SAIGEN_SIDE!=="undefined"&&SAIGEN_SIDE)frameUp=SAIGEN_SIDE.frameUp(frameUp);
     player.pos.copy(pos);
     const dx=look.x-pos.x,dy=look.y-pos.y,dz=look.z-pos.z,len=Math.hypot(dx,dy,dz)||1;
     player.yaw=Math.atan2(-dx,-dz);

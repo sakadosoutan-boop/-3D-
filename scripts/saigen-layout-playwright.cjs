@@ -1,6 +1,7 @@
 /* Real replay text, warm-up overlay and button hit tests at phone viewports. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/review');
+const innerHalf=w=>w/2;
 (async()=>{const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'}),errors=[];try{
   const page=await browser.newPage({viewport:{width:844,height:390}});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__SHINDEN_BENCH_PAUSE=true;window.SHINDEN_ONLINE_CONFIG={enabled:false};localStorage.setItem('shinden3d-onboard-v1','1');});
@@ -14,7 +15,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/review');
   await page.click('#sgMenu');assert(await page.evaluate(()=>getComputedStyle(document.getElementById('sgPicker')).display==='flex'));
   await page.click('#sgPickerList .sg-pick-btn');await page.evaluate(()=>{ukHideCut();showLoading();});await page.click('#sgQuit');assert(await page.evaluate(()=>APP.mode==='title'));
   const records=[];
-  for(const [width,height] of [[844,390],[568,320],[390,844]]){
+  for(const [width,height] of [[844,390],[568,320],[390,844],[1366,768]]){
     await page.setViewportSize({width,height});
     const data=await page.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));enterMode('saigen');document.getElementById('sgPicker').style.display='none';hideLoadingSoon(0);const out=[];
       for(const id of ['makura_haru','chomon_uta']){startSaigen(id);for(let i=0;i<APP.saigen.scene.beats.length;i++){
@@ -31,5 +32,14 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/review');
       await page.screenshot({path:path.join(out,`saigen-layout-${width}x${height}-${id}-${index+1}.png`)});
     }
   }
-  assert.deepEqual(errors,[]);const report={warm,records,errors};fs.writeFileSync(path.join(out,'saigen-layout-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({warm,viewports:records.map(r=>({width:r.width,height:r.height,beats:r.beats.length,minGap:Math.min(...r.beats.map(b=>b.gap))})),errors},null,2));
+  // 広い画面では本文を右の枠へ寄せ、絵の中心を左の空きの真ん中に置く。「絵を見る」で真ん中へ戻り、終えると元のカメラに戻る
+  const step=()=>page.evaluate(()=>{window.__SHINDEN_BENCH_PAUSE=false;for(let i=0;i<40;i++)SAIGEN_SIDE.update(.05);animate(performance.now());window.__SHINDEN_BENCH_PAUSE=true;
+    const c=document.querySelector('#saigenHud .sg-stage-cap').getBoundingClientRect(),v=new THREE.Vector3(0,0,-10);camera.updateMatrixWorld();v.applyMatrix4(camera.matrixWorld).project(camera);
+    return {on:SAIGEN_SIDE.on,left:c.left,center:(v.x+1)/2*innerWidth,middle:(v.y+1)/2,view:!!(camera.view&&camera.view.enabled)};});
+  await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>{enterMode('saigen');document.getElementById('sgPicker').style.display='none';startSaigen('makura_haru');ukHideCut();});
+  const side={wide:await step()};assert(side.wide.on&&side.wide.left>innerHalf(1366)&&Math.abs(side.wide.center-side.wide.left/2)<2&&Math.abs(side.wide.middle-.5)<.01,JSON.stringify(side.wide));
+  await page.evaluate(()=>setSaigenViewOnly(true));side.view=await step();assert(Math.abs(side.view.center-683)<2,JSON.stringify(side.view));await page.evaluate(()=>setSaigenViewOnly(false));
+  await page.setViewportSize({width:844,height:390});side.phone=await step();assert(!side.phone.on&&!side.phone.view,JSON.stringify(side.phone));
+  await page.setViewportSize({width:1366,height:768});await step();await page.click('#sgQuit');side.quit=await step();assert(!side.quit.on&&!side.quit.view,JSON.stringify(side.quit));
+  assert.deepEqual(errors,[]);const report={warm,records,side,errors};fs.writeFileSync(path.join(out,'saigen-layout-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({warm,viewports:records.map(r=>({width:r.width,height:r.height,beats:r.beats.length,minGap:Math.min(...r.beats.map(b=>b.gap))})),errors},null,2));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

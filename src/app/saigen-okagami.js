@@ -596,6 +596,7 @@ const SAIGEN_OKAGAMI=(()=>{
   ============================================================ */
   function zoneWorld(zone,p){const o=ZONES[zone]||[0,0,0];return new THREE.Vector3(o[0]+p[0],o[1]+p[1],o[2]+p[2]);}
   function setCamera(pos,look,frameUp,fovDeg){
+    if(typeof SAIGEN_SIDE!=="undefined"&&SAIGEN_SIDE)frameUp=SAIGEN_SIDE.frameUp(frameUp);
     player.pos.copy(pos);
     const dx=look.x-pos.x,dy=look.y-pos.y,dz=look.z-pos.z,len=Math.hypot(dx,dy,dz)||1;
     player.yaw=Math.atan2(-dx,-dz);

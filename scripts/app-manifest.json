@@ -415,6 +415,13 @@
     "end": "/* APP_SAIGEN_LINKS_EMBED_END */"
   },
   {
+    "name": "saigen-side",
+    "src": "src/app/saigen-side.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_SAIGEN_SIDE_EMBED_BEGIN (src/app/saigen-side.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_SAIGEN_SIDE_EMBED_END */"
+  },
+  {
     "name": "estate-sights",
     "src": "src/app/estate-sights.js",
     "kind": "markers-exist",
