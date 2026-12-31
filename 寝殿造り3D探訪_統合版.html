@@ -16557,7 +16557,7 @@ function koyomiWalkBuildDeco(){
     const kaji=new THREE.Shape();[[0,-.13],[.05,-.10],[.12,-.09],[.09,-.03],[.15,.04],[.07,.05],[.045,.10],[0,.17],[-.045,.10],[-.07,.05],[-.15,.04],[-.09,-.03],[-.12,-.09],[-.05,-.10]].forEach((p,i)=>i?kaji.lineTo(p[0],p[1]):kaji.moveTo(p[0],p[1])); // 梶の葉: 深く裂けた大きな葉
     const kajiGeo=new THREE.ShapeGeometry(kaji),kajiMat=M({color:0x4f8a45,roughness:.85,side:THREE.DoubleSide});
     [[.93,.02,.3],[1.03,-.09,-.5]].forEach(p=>{const l=new THREE.Mesh(kajiGeo,kajiMat);l.position.set(p[0],.752+Math.abs(p[2])*.01,p[1]);l.rotation.set(-Math.PI/2,0,p[2]);l.castShadow=false;g.add(l);});
-    g.position.set(7.2,groundH(7.2,18.5),18.5);g.visible=false;world.add(g);koyomiWalkDeco.tanabata=g;
+    g.position.set(5.9,groundH(5.9,19.6),19.6);g.visible=false;world.add(g);koyomiWalkDeco.tanabata=g;
   }
   // 観月: 低い月見台+団子の盛り(白い球を三段に積む)
   {
