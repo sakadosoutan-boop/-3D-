@@ -3339,3 +3339,10 @@ body.sg-side #saigenHud .sg-honbun{font-size:calc(18px*var(--read,1))}
 body.sg-side #saigenHud .sg-honbun.sg-waka-text{font-size:calc(17px*var(--read,1));padding:16px}
 body.sg-side #saigenHud .sg-yaku{font-size:calc(14px*var(--read,1));line-height:1.8}
 body.sg-side #ukCut.saigen-waka-cut{padding-right:clamp(344px,calc(29vw + 14px),444px)}
+
+/* 図鑑: 説明の手がかり(どんな資料によるか)と、3Dの姿の作り方 */
+.item-basis{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(184,155,86,.6);font-size:12.5px;line-height:1.7}
+.item-basis dt{font-weight:700;font-family:var(--sans);font-size:11.5px;letter-spacing:.06em;color:var(--shu)}
+.item-basis dd{margin:2px 0 7px}
+.item-basis .ib-tag{display:inline-block;margin:0 6px 3px 0;padding:0 8px;border:1px solid currentColor;border-radius:4px;font-size:11.5px;white-space:nowrap}
+.item-basis a{color:inherit;text-decoration:underline;text-underline-offset:3px}
