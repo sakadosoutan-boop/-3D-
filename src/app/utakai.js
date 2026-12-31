@@ -118,7 +118,8 @@ function ukEnsureFairHand(u){
   if(removed)u.drawPile.push(removed);
   if(!u.deck.some(w=>w.id===candidate.id)){u.deck.push(candidate);u.loanedIds.add(candidate.id);}
 }
-/* 歌合の座(3D): 左方=青・右方=赤のモブ貴族、中央奥に判者。南庭の開けた場に常設(初回のみ生成) */
+/* 歌合の座(3D): 左方=赤・右方=青のモブ貴族、中央奥に判者。左右の色は天徳内裏歌合(960年)の例に合わせる。
+   南庭の開けた場に常設(初回のみ生成) */
 const UTAKAI_STAGE_CENTER=new THREE.Vector3(0,0,15);
 function buildUtakaiStage(){
   if(window.UTAKAI_STAGE)return window.UTAKAI_STAGE;
@@ -128,17 +129,17 @@ function buildUtakaiStage(){
   // 敷物(むしろ)と朱の縁
   const edge=box(13.6,0.05,9.6,M({color:0x8a3b2c,roughness:.8}),cx,gY+0.03,cz,false);edge.receiveShadow=true;stage.add(edge);
   const mat=box(13,0.06,9,M({color:0xcabb8c,roughness:.92}),cx,gY+0.05,cz,false);mat.receiveShadow=true;stage.add(mat);
-  const blue=[],red=[];
-  const bluePal=[0x27407e,0x35589c,0xcbb36a],redPal=[0x7c241f,0x9c352c,0xcbb36a];
+  const left=[],right=[];
+  const leftPal=[0x7c241f,0x9c352c,0xcbb36a],rightPal=[0x27407e,0x35589c,0xcbb36a];
   const rowZ=[cz+3.6,cz+1.0,cz-1.6];
   rowZ.forEach((z,i)=>{
     const bx=cx-4.3,rx=cx+4.3;
-    const bf=makeHeianFigure({role:"kikoshi",palette:bluePal,scale:1.0,prop:"shaku"});
+    const bf=makeHeianFigure({role:"kikoshi",palette:leftPal,scale:1.0,prop:"shaku"});
     bf.position.set(bx,groundH(bx,z),z);bf.rotation.y=Math.PI/2; // 中央(+x=右方)を向く=向かい合わせ
-    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);blue.push(bf);
-    const rf=makeHeianFigure({role:"kikoshi",palette:redPal,scale:1.0,prop:"shaku"});
+    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);left.push(bf);
+    const rf=makeHeianFigure({role:"kikoshi",palette:rightPal,scale:1.0,prop:"shaku"});
     rf.position.set(rx,groundH(rx,z),z);rf.rotation.y=-Math.PI/2; // 中央(-x=左方)を向く=向かい合わせ
-    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);red.push(rf);
+    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);right.push(rf);
   });
   // 判者: 中央奥・一段高い台・紫白の装束で他と差をつける
   const jx=cx,jz=cz-3.6,dY=groundH(jx,jz);
@@ -151,11 +152,11 @@ function buildUtakaiStage(){
   stage.add(box(2.8,1.9,0.08,M({color:0xece3cf,roughness:.85}),jx,dY+1.5,jz-1.1,false));
   stage.add(box(3.0,0.13,0.18,M({color:0x8a3b2c}),jx,dY+2.5,jz-1.1,false));
   stage.visible=false;scene.add(stage);
-  stage.userData.teams={blue,red,judge};
+  stage.userData.teams={left,right,judge};
   window.UTAKAI_STAGE=stage;return stage;
 }
 function frameUtakaiCamera(){
-  // 座の南側に着座し、北を向いて左方(青)=左・右方(赤)=右・判者=正面奥を望む
+  // 座の南側に着座し、北を向いて左方(赤)=左・右方(青)=右・判者=正面奥を望む
   APP.view="fp";
   player.pos.set(UTAKAI_STAGE_CENTER.x,1.68,UTAKAI_STAGE_CENTER.z+12);
   player.yaw=0;player.pitch=-0.12;
@@ -186,8 +187,8 @@ function showUtakaiReactions(pScore,oScore,outcome){
   const st=window.UTAKAI_STAGE;if(!st||!st.userData.teams)return;
   const tm=st.userData.teams,pick=a=>a[Math.floor(Math.random()*a.length)];
   const strong=pScore.total>=oScore.total;
-  spawnUtakaiBubble(pick(tm.blue),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
-  spawnUtakaiBubble(pick(tm.red),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
+  spawnUtakaiBubble(pick(tm.left),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
+  spawnUtakaiBubble(pick(tm.right),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
   spawnUtakaiBubble(tm.judge,pick(UK_REACT.judge),"judge",2300);
 }
 /* ===== 改善: 判者の好み・連勝の勢い・段位(通算成績) ===== */
@@ -482,7 +483,7 @@ function utakaiUpdate(dt){
       const pulse=(fig.userData.cheerUntil&&now<fig.userData.cheerUntil)?(1+Math.abs(Math.sin(t*9))*0.07):1;
       fig.scale.setScalar(fig.userData.baseScale*pulse);
     });
-    anim(st.userData.teams.blue);anim(st.userData.teams.red);
+    anim(st.userData.teams.left);anim(st.userData.teams.right);
     const j=st.userData.teams.judge;j.position.y=j.userData.baseY+Math.sin(t*1.05)*0.008;
   }
   // 反応ふき出しを図形の頭上へ追従させ、寿命が来たら消す
@@ -602,7 +603,7 @@ function resolveUtakaiRound(){
   // 勝った側の方人が3D空間で歓喜する
   const st=window.UTAKAI_STAGE;
   if(st&&st.userData.teams){
-    const team=outcome==="win"?st.userData.teams.blue:outcome==="lose"?st.userData.teams.red:[];
+    const team=outcome==="win"?st.userData.teams.left:outcome==="lose"?st.userData.teams.right:[];
     team.forEach(f=>f.userData.cheerUntil=performance.now()+1500);
   }
   // 出した歌に応じて味方・相手・判者がふき出しで反応
@@ -681,8 +682,8 @@ function endUtakai(){
   u.rounds.forEach(r=>{
     h+='<div style="margin-bottom:9px">';
     h+='<b style="color:#b3402a">第'+r.n+'番</b>　'+(r.outcome==="win"?"左方の勝":r.outcome==="lose"?"右方の勝":"持")+'<br>';
-    h+='<span style="color:#3a6ea5">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
-    h+='<span style="color:#a8412a">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
+    h+='<span style="color:#a8412a">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
+    h+='<span style="color:#3a6ea5">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
     h+='</div>';
   });
   h+='</div>';

@@ -585,11 +585,11 @@ function kmrDrawPaper(ctx){
   // 鞠の輪(懸の内側の見当)
   ctx.strokeStyle="rgba(120,96,58,.30)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.ellipse(W/2,groundY+30,268,60,0,0,Math.PI*2);ctx.stroke();
-  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近
+  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近。奥が北なので、北西に松・北東に桜・南東(右手前)に柳・南西(左手前)に楓
   kmrDrawTree(ctx,KEMARI_KAKARI[0],58,groundY-18,.86);
   kmrDrawTree(ctx,KEMARI_KAKARI[1],W-58,groundY-18,.86);
-  kmrDrawTree(ctx,KEMARI_KAKARI[2],34,groundY+52,1.18);
-  kmrDrawTree(ctx,KEMARI_KAKARI[3],W-34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[3],34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[2],W-34,groundY+52,1.18);
 }
 function kmrDrawTrajectory(ctx,S,ball){
   const d=S.delivery;if(!d||!ball)return;

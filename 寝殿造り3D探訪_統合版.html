@@ -1961,10 +1961,10 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #utakaiHud .uk-topic{color:#ffe9a8;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.16em;text-shadow:0 0 10px rgba(201,162,63,.5)} /* 波AL: 題は常時ひと目で分かる大きさに */
 #utakaiHud .uk-c-gaugechip{flex-direction:column;align-items:stretch;gap:2px;min-width:138px;padding:4px 9px 5px}
 #utakaiHud .uk-gauge{position:relative;height:11px;border:1px solid rgba(201,162,63,.6);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.45);display:flex}
-#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#5e9bd4,#3a6ea5);transition:width .5s}
-#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#d4502f,#a8412a);transition:width .5s;margin-left:auto}
+#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#d4502f,#a8412a);transition:width .5s}
+#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#5e9bd4,#3a6ea5);transition:width .5s;margin-left:auto}
 #utakaiHud .uk-score{font-size:11px;color:#e6d9bb;letter-spacing:.04em;text-align:center}
-#utakaiHud .uk-score b.win{color:#9bd0ff}#utakaiHud .uk-score b.lose{color:#ff9a7a}
+#utakaiHud .uk-score b.win{color:#ff9a7a}#utakaiHud .uk-score b.lose{color:#9bd0ff}
 #utakaiHud .uk-c-turnchip{font-size:11px;color:#e6d9bb;letter-spacing:.06em}
 #utakaiHud .uk-c-turnchip b{color:var(--kin)}
 #utakaiHud #ukQuit{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:9px;
@@ -2024,8 +2024,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
   white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
 #ukBubbles .uk-bub.show{opacity:1}
 #ukBubbles .uk-bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(252,246,230,.96);border-bottom:0}
-#ukBubbles .uk-bub.ally{border-color:#5e9bd4}
-#ukBubbles .uk-bub.opp{border-color:#d4502f}
+#ukBubbles .uk-bub.ally{border-color:#d4502f}
+#ukBubbles .uk-bub.opp{border-color:#5e9bd4}
 #ukBubbles .uk-bub.judge{border-color:#caa84a;background:rgba(247,238,214,.97)}
 @media (max-width:520px){
   #utakaiHud .uk-top{right:44px;gap:5px}
@@ -2099,8 +2099,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #ukCut.saigen-waka-cut .sg-waka-line{writing-mode:vertical-rl;text-orientation:mixed;display:block;text-align:start;line-height:1.65;max-height:34vh;white-space:nowrap}
 #ukCut.saigen-waka-cut .sg-waka-line:first-child{margin-top:0}
 .uk-cut-sub{font-size:13px;letter-spacing:.16em;color:#e6d9bb;margin-top:12px;font-family:var(--serif)}
-#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
-#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
 /* 遊び方(初回オンボーディング) */
 #ukOnboard{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.82);pointer-events:auto}
 #ukOnboard.on{display:flex}
@@ -4039,6 +4039,17 @@ body.tour-mode #joy,body.tour-mode #interactBtn,body.tour-mode #crosshair{displa
   #bootLoader .bl-petals{display:none}
   #bootLoader .bl-ring,#bootLoader .bl-mari,#bootLoader .bl-shadow{animation-duration:6s}
 }
+/* 起動できない時の案内(#bootGuard が中身を入れ替える) */
+#bootLoader.failed{overflow:auto;align-items:flex-start;-webkit-user-select:text;user-select:text}
+#bootLoader.failed .bl-petals{display:none}
+#bootLoader.failed .bl-inner{margin:auto;padding:28px 22px;max-width:520px;gap:14px}
+#bootLoader.failed .bl-title{font-size:16px;color:#c9b88f}
+#bootLoader .bl-fail-title{margin:0;font-size:23px;line-height:1.5;font-weight:600;color:#fff3d6}
+#bootLoader .bl-fail-why{margin:0;font-size:15px;line-height:1.85;color:#eadcb8;text-align:left}
+#bootLoader .bl-fail-steps{margin:0;padding:0 0 0 1.5em;font-size:15px;line-height:1.85;color:#f6ecd2;text-align:left}
+#bootLoader .bl-fail-steps li+li{margin-top:6px}
+#bootLoader .bl-fail-retry{min-height:48px;padding:10px 30px;font:inherit;font-size:16px;color:#2a1a0c;background:#e4c676;border:0;border-radius:8px;cursor:pointer}
+#bootLoader .bl-fail-code{margin:0;font-size:12px;line-height:1.6;color:#b5a582}
 @media (max-width:520px){
   #bootLoader .bl-title{font-size:22px}
   #bootLoader .bl-mon{width:88px;height:88px}
@@ -4529,6 +4540,47 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
     <div class="bl-note">しばらく　お待ちくださいませ</div>
   </div>
 </div>
+<!-- 起動の見張り。3D表示(WebGL)が使えない時や本体が途中で止まった時に、待たせ続けず理由と対処を出す。
+     本体のスクリプトが落ちても動くよう、独立した短いスクリプトにして本体より前に置く -->
+<script id="bootGuard">
+(function(){
+  var shown=false,lastError="";
+  function webgl(){
+    try{
+      var c=document.createElement("canvas"),names=["webgl2","webgl","experimental-webgl"];
+      for(var i=0;i<names.length;i++){
+        var g=c.getContext(names[i]);
+        if(g){var x=g.getExtension&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext();return true;}
+      }
+    }catch(e){}
+    return false;
+  }
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
+  function show(kind){
+    var root=document.getElementById("bootLoader");if(shown||!root)return;shown=true;
+    var no3d=kind==="webgl";
+    root.classList.add("failed");root.setAttribute("role","alert");root.setAttribute("aria-label",no3d?"3Dを表示できません":"読み込みが止まりました");
+    var inner=root.querySelector(".bl-inner");inner.textContent="";
+    inner.appendChild(el("div","bl-title","寝殿造り探訪"));
+    inner.appendChild(el("h1","bl-fail-title",no3d?"この端末では3Dを表示できません":"読み込みが途中で止まりました"));
+    inner.appendChild(el("p","bl-fail-why",no3d
+      ?"ブラウザの3D表示（WebGL）が使えない状態です。待っていても始まりません。回線の遅さが原因ではありません。"
+      :"待っていても始まりません。端末の空き容量やメモリが足りない時や、通信が途切れた時に起こります。"));
+    var ol=el("ol","bl-fail-steps");
+    (no3d?["Chrome・Edge・Safari のうち、別のブラウザで開き直す。","ブラウザの設定で「ハードウェア（グラフィック）アクセラレーション」を入にして、開き直す。","直らない時は、別の端末で開く。学校の端末なら、先生に伝える。"]
+      :["ほかのタブやアプリを閉じて、下のボタンでもう一度開く。","別のブラウザ（Chrome・Edge・Safari）で開いてみる。","直らない時は、別の端末で開く。学校の端末なら、先生に伝える。"]).forEach(function(t){ol.appendChild(el("li","",t));});
+    inner.appendChild(ol);
+    var b=el("button","bl-fail-retry","もう一度開く");b.type="button";b.onclick=function(){location.reload();};inner.appendChild(b);
+    inner.appendChild(el("p","bl-fail-code","先生・管理者の方へ：" +(no3d?"WebGL を利用できません":"起動エラー "+(lastError||"不明"))));
+  }
+  window.addEventListener("error",function(e){if(e&&e.message&&!lastError)lastError=String(e.message).slice(0,120);});
+  if(!webgl()){show("webgl");return;}
+  // 本体は一続きの処理なので、読み終えた時に閉じる役(closeBootLoader)がなければ、途中で止まっている
+  document.addEventListener("DOMContentLoaded",function(){
+    if(typeof window.closeBootLoader!=="function")show(/webgl/i.test(lastError)?"webgl":"stopped");
+  });
+})();
+</script>
 <!-- 和風ラインアイコン(単色・currentColor継承)。絵文字を統一感のあるアイコンへ置換するためのスプライト -->
 <svg id="waIcons" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
   <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 11.3 12 4.8l9 6.5"/><path d="M5.4 10.4V19h13.2v-8.6"/><path d="M9.8 19v-4.6h4.4V19"/></symbol>
@@ -5338,7 +5390,7 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
     <li>画面下の<b>短冊（手札）</b>から一首を選ぶ。</li>
     <li><b>題</b>・開催の<b>場</b>・<b>判者の好み</b>に適い、<b>掛詞・縁語</b>などの技ある歌ほど高評価。</li>
     <li>「精神統一」で<b>光の帯</b>を中央で止める（Space／タップ）。決まるほど加点。</li>
-    <li>右方（赤）と点を競い、<b>三番勝負で二勝</b>すれば勝ち。勝ち続ければ<b>段位</b>が上がる。</li>
+    <li>左方（赤）の詠み手として右方（青）と点を競い、<b>三番勝負で二勝</b>すれば勝ち。勝ち続ければ<b>段位</b>が上がる。</li>
   </ol>
   <button id="ukObStart" class="uk-btn gold">承知。歌合を始める</button>
 </div></div>
@@ -5821,10 +5873,10 @@ biwa:{n:"琵琶",k:"びわ",cat:"c",d:"胴に短い頸(くび)をつけ、撥(�
 koto:{n:"箏",k:"そう(こと)",cat:"c",d:"細長い胴に十三本の弦を張り、柱(じ)という可動式の駒で音程を整える弦楽器。座って爪で弦を弾く。",t:"古文では広く「琴(こと)」と書かれることもある。平安貴族にとって管弦の技量は重要な教養で、合奏だけでなく男女の交流にも結びついた。"},
 sho:{n:"笙",k:"しょう",cat:"c",d:"細い竹管を円形に立てた雅楽の管楽器。息を吸っても吐いても音が鳴り、複数音を重ねて天から差す光のような響きを作る。",t:"十七本の竹管を束ねた姿は鳳凰が翼を休める形にたとえられる。管弦では和音を受け持ち、龍笛や篳篥を包む。"},
 ryuteki:{n:"龍笛",k:"りゅうてき",cat:"c",d:"竹で作られた横笛。雅楽の管弦で主旋律を受け持ち、低音から高音まで大きくうねる音を響かせる。",t:"笙を天、篳篥を地にたとえるのに対し、龍笛は天地の間を舞う<b>龍の声</b>を表すと説明される。"},
-hioke:{n:"火桶",k:"ひおけ",cat:"c",d:"木をくりぬいて作った丸い火鉢。中に灰を入れ、炭火をおこして手をあぶった。冬の必需品。",t:"<b>『枕草子』冬はつとめて</b>—「火桶の火も白き灰がちになりてわろし」。朝の火桶の描写、教科書でおなじみ!"},
+hioke:{n:"火桶",k:"ひおけ",cat:"c",d:"木をくりぬいて作った丸い火鉢。中に灰を入れ、炭火をおこして手をあぶった。冬の必需品。",t:"<b>『枕草子』冬はつとめて</b>—「昼になりて、ぬるくゆるびもていけば、火桶の火も白き灰がちになりてわろし」。朝は炭を持って渡る姿が似つかわしく、寒さのゆるむ昼には白い灰ばかりになってよくない、という場面。教科書でおなじみ!"},
 subitsu:{n:"炭櫃",k:"すびつ",cat:"c",d:"四角い形の火鉢。床を切って作るいろり型のものも炭櫃と呼んだ。火桶とともに冬の暖房の中心。",t:"『枕草子』雪のいと高う降りたるを—<b>「炭櫃に火おこして」</b>の場面に登場。香炉峰の雪の段!"},
 iko:{n:"衣桁",k:"いこう",cat:"c",d:"装束を掛けて置く鳥居形の家具。掛けた衣のしわを伸ばし、香をたきしめた。北の対(正妻の御殿)らしい調度。",t:"重ねた装束の色の調和を<b>「かさね(襲)の色目」</b>と呼び、季節や場面にふさわしい配色が住む人の教養と美意識を映した。"},
-kyoudai:{n:"鏡台",k:"きょうだい",cat:"c",d:"銅鏡を立てて使う化粧道具の台。引き出しに櫛(くし)や白粉(おしろい)などを納めた。",t:"鏡は磨いた銅製でやや暗く映った。和歌や物語で<b>鏡は「面影」を映すもの</b>として繰り返し詠まれた。"},
+kyoudai:{n:"鏡台",k:"きょうだい",cat:"c",d:"銅鏡を掛けて使う化粧道具の台。平安時代のものは、五本足の台に柱を立てて鏡を掛ける形だった。櫛(くし)や化粧道具を入れる引き出しが付くのは、室町から桃山時代のこと。",t:"鏡は磨いた銅製でやや暗く映った。和歌や物語で<b>鏡は「面影」を映すもの</b>として繰り返し詠まれた。"},
 nikaizushi:{n:"二階厨子",k:"にかいずし",cat:"c",d:"扉のついた二段重ねの棚。書物・硯(すずり)・文房具・身のまわりの道具を納めた。",t:"「厨子」はもともと物を納める戸棚のこと。貴族の教養=書物と筆まめさは、この棚から。"},
 karabitsu:{n:"唐櫃",k:"からびつ",cat:"c",d:"6本の脚がついた、ふた付きの大きな木箱。衣類や調度をしまう収納家具で、運搬にも使った。",t:"脚があるのは湿気とネズミから守るため。「唐」とつくが日本製。<b>大切な物は唐櫃へ</b>が貴族の常識。"},
 kyousoku:{n:"脇息",k:"きょうそく",cat:"c",d:"座ったとき脇に置き、ひじをのせて体をあずける肘掛け。貴人がゆったりと寄りかかるための調度。",t:"<b>「脇息にもたれて」</b>は物語で高貴な人がくつろぐ姿の定番表現。病に伏す人が寄りかかる場面にも使われる。"},
@@ -5974,7 +6026,7 @@ const JUKEN_KAISETSU={
   koto:"十三弦を持つ楽器。古文では単に「琴」と書かれることもある。管弦楽の技量は男女交流に結びつく重要な教養で、『源氏物語』では人物評価に使われた。",
   sho:"十七本の竹管で和音を担当する管楽器。吸っても吐いても音が出る独特の楽器。姿を鳳凰に見立て、天からの光のような響きを求めた。",
   ryuteki:"雅楽で主旋律を担当する竹製の横笛。笙と篳篥が天と地を表すのに対し、龍笛は天地の間を舞う龍の声にたとえられる花形の楽器。",
-  hioke:"丸い火鉢で、冬の暖房器具。『枕草子』の冬の段で「火桶の火も白き灰がち」と朝の火桶の衰えた様が描かれた教科書有名箇所。",
+  hioke:"丸い火鉢で、冬の暖房器具。『枕草子』の冬の段では、寒さのゆるむ昼に「火桶の火も白き灰がち」になるのを「わろし」とする。炭を持って渡る朝の場面と、昼の火桶の場面を読み分けたい。",
   subitsu:"四角い火鉢で、冬の暖房。『枕草子』の「香炉峰の雪」の段で、炭櫃に火をおこして雪を愛でる貴族の優雅な光景が描かれた。",
   iko:"衣を掛ける鳥居形の台。掛けた装束の色の組み合わせ「襲（かさね）の色目」は季節や場面に合わせ、住む人の美意識を表現した。",
   kyoudai:"銅製の鏡を立てた化粧台。銅鏡は暗くやや映りが悪かった。古文では鏡は「面影（おもかげ）」の象徴として和歌に繰り返し詠まれた。",
@@ -14836,7 +14888,7 @@ const NPC_DIALOGUES={
     "和歌の返しは、三日のうちにお届けするのが恋の作法とか。",
     "几帳の陰から覗くのは、はしたないことと承知の上でございます。"],
   kikoshi:["簀子より先へ進むには、まだ便りが足りぬようだ。","一目だけでも、お姿を拝したいものだ。","この歌を、女房どのに託していただけまいか。",
-    "直衣の色を選ぶにも品格が要る。今日は控えめな鈍色にしてみた。",
+    "直衣の色を選ぶにも品格が要る。今日は控えめな縹(はなだ)色にしてみた。",
     "牛車の榻(しじ)に足をかける仕草にも、家柄が表れるというもの。",
     "垣間見とは無粋な真似だが、御簾の内の気配だけでも心が乱れる。",
     "和歌の返しが遅れれば、それだけで見限られてしまうのが恋の怖さよ。"],
@@ -16380,17 +16432,17 @@ $("historyPanel").addEventListener("click",e=>{if(e.target===$("historyPanel"))h
    前後にずれるため、gm/gd に代表的な新暦の時期(概算)を持たせる。今日は何の日/散策演出の判定は
    新暦(gm,gd)で行い、表示では旧暦と新暦の両方を示す。 */
 const KOYOMI_EVENTS=[
-  {m:1,d:1,gm:2,gd:4,title:"元日節会",kana:"がんじつのせちえ",text:"天皇が大極殿・清涼殿で年始の政をはじめ、群臣から祝賀を受ける。一年で最も重んじられた宮中儀式。旧暦元日は新暦では立春前後にあたる。"},
-  {m:1,d:7,gm:2,gd:10,title:"白馬節会",kana:"あおうまのせちえ",text:"左右馬寮が引く白馬(あおうま)を清涼殿の庭で天覧し、一年の邪気を払う。七草粥を食す日でもある。"},
+  {m:1,d:1,gm:2,gd:4,title:"元日節会",kana:"がんじつのせちえ",text:"元日の祝賀のあと、天皇が群臣をもてなす宴。はじめは豊楽院(ぶらくいん)、のちに紫宸殿(ししんでん)で開かれた。旧暦元日は新暦では立春前後にあたる。"},
+  {m:1,d:7,gm:2,gd:10,title:"白馬節会",kana:"あおうまのせちえ",text:"左右馬寮が引く白馬(あおうま)を天皇が見て、一年の邪気を払う。場所は、はじめは豊楽院、のちに紫宸殿の前庭。七草粥を食す日でもある。"},
   {m:1,d:10,gm:2,gd:12,title:"子日の遊び",kana:"ねのひのあそび",text:"正月最初の子(ね)の日、野に出て若菜を摘み、小松を根ごと引いて長寿を祈る春の行楽(旧暦の干支の日にあたるため日は目安)。"},
   {m:1,d:15,gm:2,gd:19,title:"望粥",kana:"もちがゆ",text:"小豆を入れた粥を食べて一年の無病息災を祈る。十五日粥ともいう。旧暦十五日は満月にあたる。"},
   {m:2,d:4,gm:3,gd:6,title:"祈年祭",kana:"としごいのまつり",text:"神祇官が諸国の神々を祀り、その年の五穀豊穣をあらかじめ祈る国家的な祭儀。"},
   {m:3,d:3,gm:4,gd:5,title:"上巳・曲水の宴",kana:"じょうし・きょくすいのえん",text:"水辺で身の穢れを祓い、流れる盃が前を過ぎるまでに和歌を詠む雅な遊び。のちの雛祭りの源流とされる。"},
-  {m:4,d:8,gm:5,gd:12,title:"灌仏会",kana:"かんぶつえ",text:"釈迦の誕生を祝う仏事。誕生仏の像に甘茶を注いでまつる。花祭りともいう(現在は新暦4月8日に行う寺も多い)。"},
+  {m:4,d:8,gm:5,gd:12,title:"灌仏会",kana:"かんぶつえ",text:"釈迦の誕生を祝う仏事。誕生仏の像に、香りをつけた水を注いでまつる(甘茶を注ぐのは江戸時代から)。花祭りともいう(現在は新暦4月8日に行う寺も多い)。"},
   {m:4,d:17,gm:5,gd:15,title:"賀茂祭(葵祭)",kana:"かもまつり(あおいまつり)",text:"賀茂神社の例祭で、都をあげての一大行事。見物の牛車の場所取り「車争ひ」は『源氏物語』にも描かれる(旧暦四月の酉の日にあたるため日は目安。現在の葵祭は新暦5月15日)。"},
   {m:5,d:5,gm:6,gd:8,title:"端午節会",kana:"たんごのせちえ",text:"菖蒲や蓬で邪気を払い、天皇の御前で騎射(きしゃ)や競馬(くらべうま)を行って武を競う。"},
   {m:6,d:30,gm:8,gd:1,title:"夏越の祓",kana:"なごしのはらえ",text:"一年前半の罪穢れを祓う大祓(おおはらえ)。茅の輪(ちのわ)をくぐって残り半年の無病息災を祈る。"},
-  {m:7,d:7,gm:8,gd:14,title:"七夕・乞巧奠",kana:"たなばた・きっこうでん",text:"織女と牽牛の二星に手芸や和歌の上達を願う。梶の葉に歌をしたためる風習もあった。旧暦七夕は新暦では八月中旬にあたり「伝統的七夕」として今も残る。"},
+  {m:7,d:7,gm:8,gd:14,title:"七夕・乞巧奠",kana:"たなばた・きっこうでん",text:"織女と牽牛の二星に手芸や和歌の上達を願う。宮中では清涼殿の東庭に机を置いて供え物をした。梶の葉に歌をしたためる風習もあった(笹竹を立てるのは江戸時代から)。旧暦七夕は新暦では八月中旬にあたり「伝統的七夕」として今も残る。"},
   {m:7,d:15,gm:8,gd:22,title:"盂蘭盆会",kana:"うらぼんえ",text:"祖先の霊を供養する仏事。灯籠や供物を捧げる。旧暦盆は新暦八月の月遅れ盆にあたる。"},
   {m:8,d:15,gm:9,gd:21,title:"中秋観月の宴",kana:"ちゅうしゅうかんげつのえん",text:"一年で最も美しいとされる名月を眺めながら、詩歌管弦を楽しむ観月の宴が催された。中秋の名月は新暦では九月から十月上旬に巡ってくる。"},
   {m:9,d:9,gm:10,gd:16,title:"重陽節会",kana:"ちょうようのせちえ",text:"菊の花を浮かべた菊花酒を飲み、前夜に菊にかぶせた綿(着せ綿)で肌を拭って長寿を祈る。"},
@@ -16455,7 +16507,7 @@ $("koyomiPanel").addEventListener("click",e=>{if(e.target===$("koyomiPanel"))koy
 const KOYOMI_WALK_VISUALS={
   "上巳・曲水の宴":{key:"joushi",seasons:["spring"],announce:"本日は上巳・曲水の宴の頃。南庭に雛人形が飾られています。"},
   "端午節会":{key:"tango",seasons:["summer"],announce:"本日は端午節会の頃。軒先に菖蒲が飾られています。"},
-  "七夕・乞巧奠":{key:"tanabata",seasons:["summer"],announce:"本日は七夕・乞巧奠の頃。笹に願いごとの短冊が結ばれています。"},
+  "七夕・乞巧奠":{key:"tanabata",seasons:["summer"],announce:"本日は七夕・乞巧奠の頃。朱塗りの机に、瓜や桃と五色の糸、梶の葉が供えられています。"},
   "中秋観月の宴":{key:"kangetsu",seasons:["autumn"],announce:"本日は中秋観月の宴の頃。南庭に月見の支度が整えられています。"}
 };
 const koyomiWalkDeco={joushi:null,tango:null,tanabata:null,kangetsu:null};
@@ -16486,20 +16538,25 @@ function koyomiWalkBuildDeco(){
     g.add(cyl(.055,.06,.10,M({color:0x5a3b22,roughness:.86}),0,.10,0,8,false));
     g.position.set(-7.2,groundH(-7.2,13.5),13.5);g.visible=false;world.add(g);koyomiWalkDeco.tango=g;
   }
-  // 七夕: 笹の葉に願いごとの短冊(五色の紙片)を結ぶ
+  // 乞巧奠: 朱塗りの高机を二脚並べ、瓜・茄子・桃・梨と、五色の糸、梶の葉を供える(清涼殿の東庭の飾りにならう。笹と短冊は江戸時代から)
   {
-    const g=new THREE.Group();
-    g.add(cyl(.045,.07,2.3,M({color:0x4a7a3a,roughness:.86}),0,1.15,0,8));
-    const leafMat=M({color:0x5c9448,roughness:.88,side:THREE.DoubleSide});
-    for(let i=0;i<9;i++){
-      const y=.55+i*.20,side=i%2?1:-1,a=side*.55;
-      const leaf=box(.30,.05,.010,leafMat,Math.sin(a)*.30*side,y,0,false);leaf.rotation.z=a;leaf.rotation.y=side*.3;g.add(leaf);
-    }
-    const tanColors=[0xd8394a,0xe8c94a,0x4a86d8,0x3fa860,0xe8e8e8];
-    tanColors.forEach((c,i)=>{
-      const strip=box(.045,.24,.006,M({color:c,roughness:.7}),(i-2)*.10,1.55-i*.06,.02,false);
-      strip.rotation.z=(i-2)*.08;g.add(strip);
+    const g=new THREE.Group(),shu=M({color:0xa8321f,roughness:.5}),dish=M({color:0x2a1c14,roughness:.45});
+    const ball=(r,c,x,y,z,sy,sx)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),M({color:c,roughness:.62}));m.position.set(x,y,z);m.scale.set(sx||1,sy||1,1);m.castShadow=false;g.add(m);return m;};
+    [-.62,.62].forEach(cx=>{
+      g.add(box(1.05,.05,.56,shu,cx,.72,0));g.add(box(.98,.07,.50,shu,cx,.665,0,false));
+      [-1,1].forEach(sx=>[-1,1].forEach(sz=>g.add(box(.055,.64,.055,shu,cx+sx*.45,.32,sz*.21))));
+      [-1,1].forEach(sx=>g.add(box(.05,.05,.40,shu,cx+sx*.45,.14,0,false)));
     });
+    [-.92,-.62,-.32,.32].forEach(x=>g.add(cyl(.125,.09,.035,dish,x,.765,.02,14,false)));
+    ball(.062,0x8fae4a,-.95,.83,.0,.82,1.35);ball(.062,0x9dba55,-.89,.83,.07,.82,1.35);                 // 瓜
+    [[-.66,0],[-.58,.05],[-.62,-.06]].forEach(p=>ball(.045,0x3c2350,p[0],.825,p[1]+.02,1.25));          // 茄子
+    [[-.36,0],[-.28,.03],[-.32,.08]].forEach(p=>ball(.05,0xe39a86,p[0],.83,p[1]));ball(.045,0xe8ad98,-.32,.90,.03); // 桃
+    [[.28,0],[.36,.03],[.32,-.06]].forEach(p=>ball(.05,0xc9a25a,p[0],.83,p[1]+.02));                    // 梨
+    [0x3f7d55,0xc23a2c,0xe0b83c,0xf0ece0,0x3a3145].forEach((c,i)=>{                                    // 五色の糸の綛(かせ)
+      const k=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,7,16),M({color:c,roughness:.8}));k.position.set(.56+i*.052,.762,.10);k.rotation.set(-Math.PI/2+.12,0,.5);k.scale.y=1.7;k.castShadow=false;g.add(k);});
+    const kaji=new THREE.Shape();[[0,-.13],[.05,-.10],[.12,-.09],[.09,-.03],[.15,.04],[.07,.05],[.045,.10],[0,.17],[-.045,.10],[-.07,.05],[-.15,.04],[-.09,-.03],[-.12,-.09],[-.05,-.10]].forEach((p,i)=>i?kaji.lineTo(p[0],p[1]):kaji.moveTo(p[0],p[1])); // 梶の葉: 深く裂けた大きな葉
+    const kajiGeo=new THREE.ShapeGeometry(kaji),kajiMat=M({color:0x4f8a45,roughness:.85,side:THREE.DoubleSide});
+    [[.93,.02,.3],[1.03,-.09,-.5]].forEach(p=>{const l=new THREE.Mesh(kajiGeo,kajiMat);l.position.set(p[0],.752+Math.abs(p[2])*.01,p[1]);l.rotation.set(-Math.PI/2,0,p[2]);l.castShadow=false;g.add(l);});
     g.position.set(7.2,groundH(7.2,18.5),18.5);g.visible=false;world.add(g);koyomiWalkDeco.tanabata=g;
   }
   // 観月: 低い月見台+団子の盛り(白い球を三段に積む)
@@ -19591,11 +19648,11 @@ function kmrDrawPaper(ctx){
   // 鞠の輪(懸の内側の見当)
   ctx.strokeStyle="rgba(120,96,58,.30)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.ellipse(W/2,groundY+30,268,60,0,0,Math.PI*2);ctx.stroke();
-  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近
+  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近。奥が北なので、北西に松・北東に桜・南東(右手前)に柳・南西(左手前)に楓
   kmrDrawTree(ctx,KEMARI_KAKARI[0],58,groundY-18,.86);
   kmrDrawTree(ctx,KEMARI_KAKARI[1],W-58,groundY-18,.86);
-  kmrDrawTree(ctx,KEMARI_KAKARI[2],34,groundY+52,1.18);
-  kmrDrawTree(ctx,KEMARI_KAKARI[3],W-34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[3],34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[2],W-34,groundY+52,1.18);
 }
 function kmrDrawTrajectory(ctx,S,ball){
   const d=S.delivery;if(!d||!ball)return;
@@ -24560,7 +24617,8 @@ function ukEnsureFairHand(u){
   if(removed)u.drawPile.push(removed);
   if(!u.deck.some(w=>w.id===candidate.id)){u.deck.push(candidate);u.loanedIds.add(candidate.id);}
 }
-/* 歌合の座(3D): 左方=青・右方=赤のモブ貴族、中央奥に判者。南庭の開けた場に常設(初回のみ生成) */
+/* 歌合の座(3D): 左方=赤・右方=青のモブ貴族、中央奥に判者。左右の色は天徳内裏歌合(960年)の例に合わせる。
+   南庭の開けた場に常設(初回のみ生成) */
 const UTAKAI_STAGE_CENTER=new THREE.Vector3(0,0,15);
 function buildUtakaiStage(){
   if(window.UTAKAI_STAGE)return window.UTAKAI_STAGE;
@@ -24570,17 +24628,17 @@ function buildUtakaiStage(){
   // 敷物(むしろ)と朱の縁
   const edge=box(13.6,0.05,9.6,M({color:0x8a3b2c,roughness:.8}),cx,gY+0.03,cz,false);edge.receiveShadow=true;stage.add(edge);
   const mat=box(13,0.06,9,M({color:0xcabb8c,roughness:.92}),cx,gY+0.05,cz,false);mat.receiveShadow=true;stage.add(mat);
-  const blue=[],red=[];
-  const bluePal=[0x27407e,0x35589c,0xcbb36a],redPal=[0x7c241f,0x9c352c,0xcbb36a];
+  const left=[],right=[];
+  const leftPal=[0x7c241f,0x9c352c,0xcbb36a],rightPal=[0x27407e,0x35589c,0xcbb36a];
   const rowZ=[cz+3.6,cz+1.0,cz-1.6];
   rowZ.forEach((z,i)=>{
     const bx=cx-4.3,rx=cx+4.3;
-    const bf=makeHeianFigure({role:"kikoshi",palette:bluePal,scale:1.0,prop:"shaku"});
+    const bf=makeHeianFigure({role:"kikoshi",palette:leftPal,scale:1.0,prop:"shaku"});
     bf.position.set(bx,groundH(bx,z),z);bf.rotation.y=Math.PI/2; // 中央(+x=右方)を向く=向かい合わせ
-    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);blue.push(bf);
-    const rf=makeHeianFigure({role:"kikoshi",palette:redPal,scale:1.0,prop:"shaku"});
+    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);left.push(bf);
+    const rf=makeHeianFigure({role:"kikoshi",palette:rightPal,scale:1.0,prop:"shaku"});
     rf.position.set(rx,groundH(rx,z),z);rf.rotation.y=-Math.PI/2; // 中央(-x=左方)を向く=向かい合わせ
-    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);red.push(rf);
+    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);right.push(rf);
   });
   // 判者: 中央奥・一段高い台・紫白の装束で他と差をつける
   const jx=cx,jz=cz-3.6,dY=groundH(jx,jz);
@@ -24593,11 +24651,11 @@ function buildUtakaiStage(){
   stage.add(box(2.8,1.9,0.08,M({color:0xece3cf,roughness:.85}),jx,dY+1.5,jz-1.1,false));
   stage.add(box(3.0,0.13,0.18,M({color:0x8a3b2c}),jx,dY+2.5,jz-1.1,false));
   stage.visible=false;scene.add(stage);
-  stage.userData.teams={blue,red,judge};
+  stage.userData.teams={left,right,judge};
   window.UTAKAI_STAGE=stage;return stage;
 }
 function frameUtakaiCamera(){
-  // 座の南側に着座し、北を向いて左方(青)=左・右方(赤)=右・判者=正面奥を望む
+  // 座の南側に着座し、北を向いて左方(赤)=左・右方(青)=右・判者=正面奥を望む
   APP.view="fp";
   player.pos.set(UTAKAI_STAGE_CENTER.x,1.68,UTAKAI_STAGE_CENTER.z+12);
   player.yaw=0;player.pitch=-0.12;
@@ -24628,8 +24686,8 @@ function showUtakaiReactions(pScore,oScore,outcome){
   const st=window.UTAKAI_STAGE;if(!st||!st.userData.teams)return;
   const tm=st.userData.teams,pick=a=>a[Math.floor(Math.random()*a.length)];
   const strong=pScore.total>=oScore.total;
-  spawnUtakaiBubble(pick(tm.blue),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
-  spawnUtakaiBubble(pick(tm.red),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
+  spawnUtakaiBubble(pick(tm.left),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
+  spawnUtakaiBubble(pick(tm.right),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
   spawnUtakaiBubble(tm.judge,pick(UK_REACT.judge),"judge",2300);
 }
 /* ===== 改善: 判者の好み・連勝の勢い・段位(通算成績) ===== */
@@ -24924,7 +24982,7 @@ function utakaiUpdate(dt){
       const pulse=(fig.userData.cheerUntil&&now<fig.userData.cheerUntil)?(1+Math.abs(Math.sin(t*9))*0.07):1;
       fig.scale.setScalar(fig.userData.baseScale*pulse);
     });
-    anim(st.userData.teams.blue);anim(st.userData.teams.red);
+    anim(st.userData.teams.left);anim(st.userData.teams.right);
     const j=st.userData.teams.judge;j.position.y=j.userData.baseY+Math.sin(t*1.05)*0.008;
   }
   // 反応ふき出しを図形の頭上へ追従させ、寿命が来たら消す
@@ -25044,7 +25102,7 @@ function resolveUtakaiRound(){
   // 勝った側の方人が3D空間で歓喜する
   const st=window.UTAKAI_STAGE;
   if(st&&st.userData.teams){
-    const team=outcome==="win"?st.userData.teams.blue:outcome==="lose"?st.userData.teams.red:[];
+    const team=outcome==="win"?st.userData.teams.left:outcome==="lose"?st.userData.teams.right:[];
     team.forEach(f=>f.userData.cheerUntil=performance.now()+1500);
   }
   // 出した歌に応じて味方・相手・判者がふき出しで反応
@@ -25123,8 +25181,8 @@ function endUtakai(){
   u.rounds.forEach(r=>{
     h+='<div style="margin-bottom:9px">';
     h+='<b style="color:#b3402a">第'+r.n+'番</b>　'+(r.outcome==="win"?"左方の勝":r.outcome==="lose"?"右方の勝":"持")+'<br>';
-    h+='<span style="color:#3a6ea5">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
-    h+='<span style="color:#a8412a">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
+    h+='<span style="color:#a8412a">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
+    h+='<span style="color:#3a6ea5">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
     h+='</div>';
   });
   h+='</div>';
@@ -25180,8 +25238,8 @@ const SAIGEN_CHARS={
   samurai:    {name:"侍",       role:"kikoshi",  palette:[0x394a2c,0x55633f,0xa99a5e],          scale:1.00, prop:null,  standing:true}, // 下臈=麻色、立位
   nyoboL:     {name:"女房",     role:"nyobo",    palette:[0x6a3550,0x9a5e78,0xcda7b6,0xe8d6de], scale:0.96, prop:"fan"},
   nyoboR:     {name:"女房",     role:"nyobo",    palette:[0x7a3d42,0xb86468,0xdba6a6,0xf0d8d0], scale:0.92, prop:"fan"},
-  tomonori:   {name:"紀友則",   role:"kikoshi",  palette:[0x27407e,0x35589c,0xcbb36a],          scale:1.05, prop:"shaku"}, // 寛平歌合の左方=青
-  umakata:    {name:"右方の人", role:"kikoshi",  palette:[0x7c241f,0x9c352c,0xcbb36a],          scale:1.00, prop:"shaku"}  // 右方=赤
+  tomonori:   {name:"紀友則",   role:"kikoshi",  palette:[0x7c241f,0x9c352c,0xcbb36a],          scale:1.05, prop:"shaku"}, // 寛平歌合の左方=赤
+  umakata:    {name:"右方の人", role:"kikoshi",  palette:[0x27407e,0x35589c,0xcbb36a],          scale:1.00, prop:"shaku"}  // 右方=青
 };
 // 母屋内の既存内装(几帳・屏風・御帳台・畳・調度品)を再現中だけ非表示にして
 // 大臣の姿が見えるようにする。退出時に visible=true へ戻す。
@@ -40691,7 +40749,7 @@ const RENAI_STEPS=[
     id:"waka",label:"第四段・和歌を詠む",
     situation:"{name}への想いを五・七・五・七・七の一首に込める。枕詞・受け句・下句を順に選び、一首を組みなさい。",
     choices:[],
-    note:"和歌は教養と季節感を相手に伝える対話です。春の季語と慎みある結びが上品とされます。",
+    note:"和歌は教養と季節感を相手に伝える対話です。お相手の好む季節の言葉と慎みある結びが上品とされます。",
     isWaka:true
   },
   {
@@ -40708,7 +40766,7 @@ const RENAI_STEPS=[
     id:"kaeshi",label:"第六段・返歌を受け取る",
     situation:"しばらくすると、女房を通じて返事が届けられた。",
     choices:[],
-    note:"返歌の内容は、あなたの振る舞いの積み重ねによって変わります。",
+    note:"返歌は、お相手の季節と、あなたの振る舞いの積み重ねによって変わります。歌はこのゲームのための創作です。",
     isKaeshi:true
   },
   {
@@ -40721,19 +40779,59 @@ const RENAI_STEPS=[
 ];
 
 const RENAI_KAESHI={
-  high:{
-    poem:"春霞\n立つや小野の\n山陰に\n君が心は\n花と咲きぬらむ",
-    text:"あなたの春の心、確かに受け取りました。ほのかな霞のように、あなたの誠実なお心が伝わってまいります。"
+  spring:{
+    high:{
+      poem:"春霞\n立つや小野の\n山陰に\n君が心は\n花と咲きぬらむ",
+      text:"あなたの春の心、確かに受け取りました。ほのかな霞のように、あなたの誠実なお心が伝わってまいります。"
+    },
+    mid:{
+      poem:"いつとなく\n待ちわびぬれど\n春の日の\n霞のよそに\n見えぬもあはれ",
+      text:"お文は確かに届きました。ただいまはまだ、霞のかなたに春を見る思いでございます。"
+    },
+    low:{poem:"春の野の\n霞の空に\n消えぬれば\n文とも見えず\n夢ともなりぬ"}
   },
-  mid:{
-    poem:"いつとなく\n待ちわびぬれど\n春の日の\n霞のよそに\n見えぬもあはれ",
-    text:"お文は確かに届きました。ただいまはまだ、霞のかなたに春を見る思いでございます。"
+  summer:{
+    high:{
+      poem:"夕闇に\n蛍ほのめく\nわが宿を\n訪ふ言の葉ぞ\n月と見えける",
+      text:"夕闇の宿を訪ねてくださったお言葉が、月の光のように見えました。蛍の灯ほどの小さな宿にも、夏の夜の明るさが満ちてまいります。"
+    },
+    mid:{
+      poem:"夏の夜の\n月待つほどの\n短さに\n君が心を\n見ぞ分かねつる",
+      text:"お文は確かに届きました。月の出を待つ間さえ短い夏の夜ゆえ、お心のほどは、まだ見定めかねております。"
+    },
+    low:{poem:"夕顔の\n花はしぼみて\n明くる夜に\n蛍の影も\n見えずなりにき"}
   },
-  low:{
-    poem:"春の野の\n霞の空に\n消えぬれば\n文とも見えず\n夢ともなりぬ",
-    text:"女房より「姫君はただいま物忌み中にてご返事が難しい旨」とのみ伝えられた。"
+  autumn:{
+    high:{
+      poem:"竜田川\n深き心の\n色見えて\n渡る紅葉を\nふみて知るかな",
+      text:"「ふみ」に、紅葉を踏む「踏み」とお手紙の「文」を掛けました。川面の色の深さに、あなたのお心の深さを知る思いでございます。"
+    },
+    mid:{
+      poem:"色づくと\n見れどもまだき\n初紅葉\n時雨を待ちて\nまたも染めなむ",
+      text:"お文は確かに届きました。まだ色の浅い初紅葉のようでございます。時雨のあとに葉が深く染まるように、もう一度お言葉を重ねてくださいませ。"
+    },
+    low:{poem:"秋風に\n散りぬる文の\n言の葉は\n色も分かれず\n朽ち果てにけり"}
+  },
+  winter:{
+    high:{
+      poem:"降る雪に\n跡つけがたき\nわが庭を\n香をしるべにて\n訪ふ人ぞある",
+      text:"足跡をつけるのもためらわれる雪の庭へ、ほのかな香を道しるべに訪ねてくださる方がいる。降り積む雪のように静かで、品のよいお文でございました。"
+    },
+    mid:{
+      poem:"白雪の\n積もるばかりに\n日はふれど\n人の心の\n跡ぞまだ見ぬ",
+      text:"お文は確かに届きました。雪の「降る」ように日は「経る」ばかりで、お心の跡は、まだ見えてまいりません。"
+    },
+    low:{poem:"冬の夜の\n氷に閉ぢし\n池水は\n影も映さず\n音もせぬかな"}
   }
 };
+const RENAI_KAESHI_LOW_TEXT="女房より「姫君はただいま物忌み中にてご返事が難しい旨」とのみ伝えられた。";
+/* 贈った相手の季節と成績帯に合う返歌。歌はどれもこのゲームのための創作 */
+function renaiKaeshiFor(target,tier){
+  const set=RENAI_KAESHI[target&&target.season]||RENAI_KAESHI.spring,k=set[tier]||set.low;
+  return {poem:k.poem,text:k.text||RENAI_KAESHI_LOW_TEXT};
+}
+/* 結果の文に使う、季節ごとのたとえ */
+const RENAI_SEASON_SIMILE={spring:"春の霞",summer:"夏の夜の月",autumn:"秋の澄んだ空",winter:"冬の朝の雪"};
 
 /* 短編の累計スコア→成績帯しきい値。近似の到達域(実測): 各段「良」選択+waka理想=近似32点(葵は理想形ボーナスで36点)。
    near-optimal(全段で作法に適い、対象の季節の下句・正しい枕詞対応・慎みある選択)がbestに届き、
@@ -40751,7 +40849,7 @@ function renaiKaeshiTier(total){
 }
 
 const RENAI_RESULT_LABELS={
-  best:  {rank:"好印象",      detail:"{name}の心を動かしました。慎みと教養ある振る舞いが、春の霞のように清らかな印象を与えたのです。"},
+  best:  {rank:"好印象",      detail:"{name}の心を動かしました。慎みと教養ある振る舞いが、{simile}のように清らかな印象を与えたのです。"},
   good:  {rank:"まだ脈あり",  detail:"悪くはありません。ただ、いくつかの点で平安の礼儀から外れてしまいました。次は慎みを忘れずに。"},
   bad:   {rank:"無粋がすぎた",detail:"残念ながら、姫君の心には届かなかったようです。方違えの心得と女房への礼を今一度見直しましょう。"},
   worst: {rank:"噂になりすぎ",detail:"あなたの振る舞いは邸内の噂になってしまいました。平安の恋は慎みと作法が命です。"}
@@ -40872,7 +40970,7 @@ function renaiFillTargetTokens(str){
   if(!str)return str;
   const t=(APP.renai&&APP.renai.target)||RENAI_TARGETS[0];
   const seasonJp=RENAI_SIM_SEASON_JP[t.season]||"";
-  return str.split("{name}").join(t.name).split("{season}").join(seasonJp);
+  return str.split("{name}").join(t.name).split("{season}").join(seasonJp).split("{simile}").join(RENAI_SEASON_SIMILE[t.season]||RENAI_SEASON_SIMILE.spring);
 }
 /* 関係性メーターを現在値で更新する。変化量があれば軽いきらめき演出(reduce時は省略・即時反映) */
 let _renaiUiLastPct=null;
@@ -41091,11 +41189,11 @@ function renaiStandifyFigure(fig,liftY){
 }
 function renaiIntroSpawnNyobo(){
   if(!APP.renai)return;
-  const fig=makeHeianFigure({role:"nyobo",palette:[0x415c35,0x7d3b36,0xb09a69,0xe9dfc8],scale:.96,prop:"scroll"});
+  // 出迎えなので立ち姿にする(座った姿を伸ばすと、庭に浮いて見える)
+  const fig=makeHeianFigure({role:"nyobo",palette:[0x415c35,0x7d3b36,0xb09a69,0xe9dfc8],scale:.96,prop:"scroll",pose:"standing"});
   const gh=groundH(RENAI_INTRO_NYOBO_POS.x,RENAI_INTRO_NYOBO_POS.z);
-  fig.position.set(RENAI_INTRO_NYOBO_POS.x,gh+0.02,RENAI_INTRO_NYOBO_POS.z);
-  fig.rotation.y=Math.PI; // playerのいる南を向く
-  renaiStandifyFigure(fig,0.04); // 地べた直座りに見えないよう立位化(縁の高さ相当のリフト)
+  fig.position.set(RENAI_INTRO_NYOBO_POS.x,gh,RENAI_INTRO_NYOBO_POS.z);
+  fig.rotation.y=0; // 人物は+zが正面。playerのいる南(+z)を向く
   scene.add(fig);
   APP.renai.introNyobo=fig;
   // 頭上の控えめなマーカー(簡素な光輪状コーン、prompt表示の目印)
@@ -42328,7 +42426,7 @@ function renaiSimEnding(){
   if(R.affection>=60&&R.stats.reputation>=15&&R.stats.modesty>=8){
     rank="best";rankLabel="恋、成就す";
     detail="あなたの誠実な振る舞いと豊かな教養が、"+tgtName+"の心を動かしました。"+
-      "慎みと和歌の才が、春の霞のように清らかな恋を実らせたのです。";
+      "慎みと和歌の才が、"+(RENAI_SEASON_SIMILE[R.target&&R.target.season]||RENAI_SEASON_SIMILE.spring)+"のように清らかな恋を実らせたのです。";
   }else if(R.affection>=35){
     rank="good";rankLabel="文の往来は続く";
     detail=tgtName+"との文のやり取りは続いています。まだ心の距離は縮まりつつあります。"+
@@ -42484,7 +42582,7 @@ function renderRenaiStep(){
   if(s.isKaeshi){
     const total=APP.renai.score;
     const tier=renaiKaeshiTier(total);
-    const kl=RENAI_KAESHI[tier];
+    const kl=renaiKaeshiFor(APP.renai.target,tier);
     sit.textContent=kl.text;
     $("rnKaeshiPoem").textContent=kl.poem;
     kw.style.display="block";
@@ -54815,10 +54913,10 @@ var ITEM_BASIS=(()=>{
     kusado:["草戸千軒町遺跡出土品（文化庁）","https://kunishitei.bunka.go.jp/heritage/detail/201/00010625"],suzuri:["鎌倉国宝館の出品一覧","https://www.city.kamakura.kanagawa.jp/kokuhoukan/documents/2025-07komonjo-list.pdf"],
     yoshitoki:["北条義時書状（三重県）","https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail551.html"],koi:["新潟県の解説","https://www.pref.niigata.lg.jp/sec/suisan/1229630479974.html"],
     kitsunebi:["コトバンク「狐火」","https://kotobank.jp/word/狐火"],kappa:["コトバンク「河童」","https://kotobank.jp/word/河童"],amida:["奈良国立博物館の阿弥陀如来坐像","https://www.narahaku.go.jp/collection/p-1112-0.html"],
-    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
+    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],kyoudai:["コトバンク「鏡台」","https://kotobank.jp/word/鏡台-52869"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
   };
   const ADD={kouran:[["ref","shinden"]],himegimi:[["ref","robe"],["ref","wear"]],nyobo:[["ref","robe"]],juni:[["ref","robe"]],kikoshi:[["ref","wear"]],aruji:[["ref","wear"]],kita_no_kata:[["ref","wear"]],
-    koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
+    kyoudai:[["ref","kyoudai"]],koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
     seiryu:[["ref","shijin"]],suzaku:[["ref","shijin"]],byakko:[["ref","shijin"]],genbu:[["ref","shijin"]],
     magemono:[["dig","maibun"]],hashi_k:[["dig","maibun"]],haizendai:[["dig","maibun"]],haizen_k:[["dig","shikki"]],urushiwan:[["dig","shikki"]],nifuda:[["dig","kusado"]],suzuri_k:[["dig","suzuri"]],
     shojo_k:[["doc","yoshitoki"]],kakite_k:[["doc","yoshitoki"]],amidabutsu:[["ref","amida"]]};
@@ -54828,7 +54926,7 @@ var ITEM_BASIS=(()=>{
   const PLAY="emaki_frag1 emaki_frag2 emaki_frag3 emaki_frag4 emaki_frag5 emaki_frag6 emaki_desk oni shikigami seimei hitodama kappa chochin kitsunebi yukionna seiryu suzaku byakko genbu niuke haizendai kakite_k tsukai_k nihakobi_k haizen_k warawa";
   const CHECKED={kouran:"白木のままにしたのは、寝殿造りは木地だったとする説に合わせたため。金物の形や色は推定。",nyobo:"唐衣と裳の取り合わせは解説で確かめた。私邸でふだんどこまで正装したかは分かっていない。",
     himegimi:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",kita_no_kata:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",aruji:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",
-    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
+    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",kyoudai:"銅鏡を柱に掛けるところは合わせた。五本足の台は、箱の形に簡略にしている。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
   function basis(id){
     const it=ITEMS[id];if(!it)return null;const text=(it.d+it.t).replace(/<[^>]+>/g,""),src=[],seen=new Set();
     const push=(kind,label,url)=>{const k=kind+(label||"");if(!seen.has(k)){seen.add(k);src.push({kind,label,url});}};

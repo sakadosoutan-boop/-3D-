@@ -908,10 +908,10 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #utakaiHud .uk-topic{color:#ffe9a8;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.16em;text-shadow:0 0 10px rgba(201,162,63,.5)} /* 波AL: 題は常時ひと目で分かる大きさに */
 #utakaiHud .uk-c-gaugechip{flex-direction:column;align-items:stretch;gap:2px;min-width:138px;padding:4px 9px 5px}
 #utakaiHud .uk-gauge{position:relative;height:11px;border:1px solid rgba(201,162,63,.6);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.45);display:flex}
-#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#5e9bd4,#3a6ea5);transition:width .5s}
-#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#d4502f,#a8412a);transition:width .5s;margin-left:auto}
+#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#d4502f,#a8412a);transition:width .5s}
+#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#5e9bd4,#3a6ea5);transition:width .5s;margin-left:auto}
 #utakaiHud .uk-score{font-size:11px;color:#e6d9bb;letter-spacing:.04em;text-align:center}
-#utakaiHud .uk-score b.win{color:#9bd0ff}#utakaiHud .uk-score b.lose{color:#ff9a7a}
+#utakaiHud .uk-score b.win{color:#ff9a7a}#utakaiHud .uk-score b.lose{color:#9bd0ff}
 #utakaiHud .uk-c-turnchip{font-size:11px;color:#e6d9bb;letter-spacing:.06em}
 #utakaiHud .uk-c-turnchip b{color:var(--kin)}
 #utakaiHud #ukQuit{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:9px;
@@ -971,8 +971,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
   white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
 #ukBubbles .uk-bub.show{opacity:1}
 #ukBubbles .uk-bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(252,246,230,.96);border-bottom:0}
-#ukBubbles .uk-bub.ally{border-color:#5e9bd4}
-#ukBubbles .uk-bub.opp{border-color:#d4502f}
+#ukBubbles .uk-bub.ally{border-color:#d4502f}
+#ukBubbles .uk-bub.opp{border-color:#5e9bd4}
 #ukBubbles .uk-bub.judge{border-color:#caa84a;background:rgba(247,238,214,.97)}
 @media (max-width:520px){
   #utakaiHud .uk-top{right:44px;gap:5px}
@@ -1046,8 +1046,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #ukCut.saigen-waka-cut .sg-waka-line{writing-mode:vertical-rl;text-orientation:mixed;display:block;text-align:start;line-height:1.65;max-height:34vh;white-space:nowrap}
 #ukCut.saigen-waka-cut .sg-waka-line:first-child{margin-top:0}
 .uk-cut-sub{font-size:13px;letter-spacing:.16em;color:#e6d9bb;margin-top:12px;font-family:var(--serif)}
-#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
-#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
 /* 遊び方(初回オンボーディング) */
 #ukOnboard{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.82);pointer-events:auto}
 #ukOnboard.on{display:flex}
@@ -2986,6 +2986,17 @@ body.tour-mode #joy,body.tour-mode #interactBtn,body.tour-mode #crosshair{displa
   #bootLoader .bl-petals{display:none}
   #bootLoader .bl-ring,#bootLoader .bl-mari,#bootLoader .bl-shadow{animation-duration:6s}
 }
+/* 起動できない時の案内(#bootGuard が中身を入れ替える) */
+#bootLoader.failed{overflow:auto;align-items:flex-start;-webkit-user-select:text;user-select:text}
+#bootLoader.failed .bl-petals{display:none}
+#bootLoader.failed .bl-inner{margin:auto;padding:28px 22px;max-width:520px;gap:14px}
+#bootLoader.failed .bl-title{font-size:16px;color:#c9b88f}
+#bootLoader .bl-fail-title{margin:0;font-size:23px;line-height:1.5;font-weight:600;color:#fff3d6}
+#bootLoader .bl-fail-why{margin:0;font-size:15px;line-height:1.85;color:#eadcb8;text-align:left}
+#bootLoader .bl-fail-steps{margin:0;padding:0 0 0 1.5em;font-size:15px;line-height:1.85;color:#f6ecd2;text-align:left}
+#bootLoader .bl-fail-steps li+li{margin-top:6px}
+#bootLoader .bl-fail-retry{min-height:48px;padding:10px 30px;font:inherit;font-size:16px;color:#2a1a0c;background:#e4c676;border:0;border-radius:8px;cursor:pointer}
+#bootLoader .bl-fail-code{margin:0;font-size:12px;line-height:1.6;color:#b5a582}
 @media (max-width:520px){
   #bootLoader .bl-title{font-size:22px}
   #bootLoader .bl-mon{width:88px;height:88px}
