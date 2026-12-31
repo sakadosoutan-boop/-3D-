@@ -373,7 +373,7 @@ function renderUtakaiDetail(){
   const w=u.deck.find(x=>x.id===u.selectedId)||u.prevPlayer;if(!w){el.textContent="";return;}
   const m=wakaMeta(w);
   let h='<div class="uk-poem">'+w.poem+'</div>';
-  h+='<div style="font-size:10px;color:#bdae8c;margin:2px 0 4px">'+w.auth+'　—　'+(w.interp||"")+'</div>';
+  h+='<div style="font-size:11px;color:#bdae8c;margin:2px 0 4px">'+w.auth+'　—　'+(w.interp||"")+'</div>';
   m.themes.forEach(t=>h+='<span class="uk-tag">'+t+'</span>');
   m.tech.forEach(t=>h+='<span class="uk-tag" style="border-color:rgba(212,80,47,.6);color:#f0b89a">'+t.name+'</span>');
   if(u.loanedIds.has(w.id))h+='<span class="uk-tag">貸し札・未収集</span>';
@@ -390,9 +390,9 @@ function renderUtakaiLog(){
     return '<div style="margin-bottom:7px">'+
       '<div class="uk-rd-head">第'+r.n+'番　'+res+'</div>'+
       '<div><b>左方</b> '+r.pCard.auth+'「'+r.pCard.poem.slice(0,13)+'…」<span class="uk-pts"> '+r.pScore.total+'点</span></div>'+
-      '<div style="font-size:10px">'+fmt(r.pScore)+'</div>'+
+      '<div style="font-size:11px">'+fmt(r.pScore)+'</div>'+
       '<div style="margin-top:2px"><b>右方</b> '+(r.oCard?r.oCard.auth+'「'+r.oCard.poem.slice(0,13)+'…」':'(歌なし)')+'<span class="uk-pts"> '+r.oScore.total+'点</span></div>'+
-      '<div style="font-size:10px">'+fmt(r.oScore)+'</div></div>';
+      '<div style="font-size:11px">'+fmt(r.oScore)+'</div></div>';
   }).join("");
 }
 function renderUtakaiActions(){

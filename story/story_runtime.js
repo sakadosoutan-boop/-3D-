@@ -65,15 +65,15 @@ function stInject(){
     "#storyHud .st-chip{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);pointer-events:auto;",
     " background:linear-gradient(180deg,rgba(28,18,10,.94),rgba(16,10,6,.95));border:1px solid var(--kin);border-radius:7px;",
     " padding:4px 12px;color:#e6d9bb;font-size:12px;font-family:var(--serif);letter-spacing:.08em;white-space:nowrap}",
-    "#storyHud .st-chip small{color:#9a8a6a;font-family:var(--sans);font-size:10px;margin-left:8px}",
+    "#storyHud .st-chip small{color:#9a8a6a;font-family:var(--sans);font-size:11px;margin-left:8px}",
     /* 波AN: HUDのED分岐ゲージは横長・低背に。スマホで画面上部を埋めすぎないよう小さな円を一列で */
     "#storyHud .st-param-viz{display:flex;gap:4px;align-items:center;justify-content:center;margin:1px 0 0;flex-wrap:nowrap}",
     "#storyHud .st-param-viz .st-edviz{margin:0;padding:0;background:transparent;border:0;box-shadow:none}",
     "#storyHud .st-param-viz .st-ed-row{gap:4px;flex-wrap:nowrap}",
     "#storyHud .st-param-viz .st-ed-cell{min-width:0;gap:0}",
-    "#storyHud .st-param-viz .st-ed-orb{width:22px;height:22px;font-size:7px}",
+    "#storyHud .st-param-viz .st-ed-orb{width:22px;height:22px;font-size:11px}",
     "#storyHud .st-param-viz .st-ed-orb:after{inset:3px}",
-    "#storyHud .st-param-viz .st-ed-orb b{font-size:8px}",
+    "#storyHud .st-param-viz .st-ed-orb b{font-size:11px}",
     "#storyHud .st-param-viz .st-ed-label{display:none}",
     "#storyHud #stQuit{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:9px;pointer-events:auto;background:var(--urushi);",
     " color:var(--gofun);border:1px solid var(--kin);width:30px;height:30px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer}",
@@ -88,7 +88,7 @@ function stInject(){
     /* VN操作(オート/スキップ/ログ) — 窓の右上に小さく */
     "#storyHud .st-vn{position:absolute;top:7px;right:9px;display:flex;gap:5px}",
     "#storyHud .st-vn button{pointer-events:auto;background:rgba(28,18,10,.92);border:1px solid rgba(201,162,63,.55);color:#cbb98f;",
-    " font-size:9.5px;padding:3px 8px;border-radius:9px;cursor:pointer;font-family:var(--sans);letter-spacing:.08em;line-height:1}",
+    " font-size:11px;padding:3px 8px;border-radius:9px;cursor:pointer;font-family:var(--sans);letter-spacing:.08em;line-height:1}",
     "#storyHud .st-vn button.on{background:#5c4716;color:#ffe9a8;border-color:var(--kin)}",
     /* 立ち絵(Canvas描画の胸像)。表示中は本文を右へ寄せる */
     "#storyHud .st-box.with-face{padding-left:106px;min-height:104px}",
@@ -147,7 +147,7 @@ function stInject(){
     "#stChCard .st-ch-season{font-size:13px;color:#9a8a6a;border:1px solid rgba(201,162,63,.45);border-radius:50%;",
     " width:34px;height:34px;display:flex;align-items:center;justify-content:center;writing-mode:horizontal-tb}",
     /* 波AG: 既読マーク(話者名の横にさりげなく) */
-    "#storyHud .st-read{color:#7a6a4a;font-size:9px;margin-left:7px;letter-spacing:0}",
+    "#storyHud .st-read{color:#7a6a4a;font-size:11px;margin-left:7px;letter-spacing:0}",
     /* 波AG: ED1の朝光——画面右上からの柔らかい暖色光(白フェードとは別レイヤー) */
     "#stEd1Glow{position:fixed;inset:0;z-index:44;pointer-events:none;opacity:0;transition:opacity 2.4s ease;",
     " background:radial-gradient(ellipse 90% 70% at 84% 8%,rgba(255,238,196,.34),rgba(255,238,196,.10) 45%,transparent 72%)}",
@@ -186,18 +186,18 @@ function stInject(){
     "#storyHud .st-edviz{margin:0 0 12px;padding:12px;border:1px solid rgba(201,162,63,.34);border-radius:8px;",
     " background:rgba(13,9,5,.58);box-shadow:inset 0 0 18px rgba(0,0,0,.22);text-align:left}",
     "#storyHud .st-edviz-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e6d9bb;font-family:var(--serif);font-size:13px;letter-spacing:.08em;margin-bottom:9px}",
-    "#storyHud .st-edviz-title span:last-child{font-family:var(--sans);font-size:10px;color:#b9a888;letter-spacing:.04em;text-align:right}",
+    "#storyHud .st-edviz-title span:last-child{font-family:var(--sans);font-size:11px;color:#b9a888;letter-spacing:.04em;text-align:right}",
     "#storyHud .st-ed-row{display:flex;gap:10px;align-items:flex-start;justify-content:center;flex-wrap:wrap}",
     "#storyHud .st-ed-cell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px}",
     "#storyHud .st-ed-orb{--p:0%;--col:#d6b55d;position:relative;width:64px;height:64px;border-radius:50%;",
     " background:conic-gradient(var(--col) var(--p),rgba(255,255,255,.09) 0);box-shadow:0 0 0 1px rgba(255,255,255,.10),0 5px 14px rgba(0,0,0,.35)}",
     "#storyHud .st-ed-orb:after{content:'';position:absolute;inset:7px;border-radius:50%;background:linear-gradient(180deg,rgba(28,18,10,.96),rgba(13,9,5,.98));border:1px solid rgba(255,255,255,.08)}",
     "#storyHud .st-ed-orb b{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#efe6cd;font-family:var(--sans);font-size:16px;letter-spacing:0}",
-    "#storyHud .st-ed-label{font-size:10px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;text-align:center;line-height:1.35}",
+    "#storyHud .st-ed-label{font-size:11px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;text-align:center;line-height:1.35}",
     "#storyHud .st-ed-forecast{margin-top:10px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.05);color:#e0d4b4;font-size:11.5px;line-height:1.65}",
     "#storyHud .st-ed-forecast b{color:var(--kin);font-weight:600}",
     "#storyHud .st-ed-cond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}",
-    "#storyHud .st-ed-cond span{border:1px solid rgba(201,162,63,.22);border-radius:5px;padding:4px 6px;font-size:10.5px;color:#cbb98f;background:rgba(0,0,0,.14)}",
+    "#storyHud .st-ed-cond span{border:1px solid rgba(201,162,63,.22);border-radius:5px;padding:4px 6px;font-size:11px;color:#cbb98f;background:rgba(0,0,0,.14)}",
     "#storyHud .st-ed-cond span.ok{color:#bde6c7;border-color:rgba(130,210,150,.42)}",
     "#storyHud .st-ed-cond span.bad{color:#e8b0a4;border-color:rgba(220,110,90,.42)}",
     "@media(max-width:560px){#storyHud .st-ed-cond{grid-template-columns:1fr}#storyHud .st-ed-orb{width:56px;height:56px}}",
@@ -210,7 +210,7 @@ function stInject(){
     "body.story-mode #topbar{display:none!important}",
     "body.story-mode #worldStatusBar{display:none!important}",
     "#storyHud .st-chip{flex-direction:column;display:flex;align-items:center}",
-    "#storyHud .st-chip .st-goal{display:block;font-size:10px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;margin-top:1px}"
+    "#storyHud .st-chip .st-goal{display:block;font-size:11px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;margin-top:1px}"
   ].join("\n");
   const st=document.createElement("style");st.id="storyCss";st.textContent=css;document.head.appendChild(st);
   let hud=stEl("storyHud");

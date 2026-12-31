@@ -6,31 +6,33 @@ var ESTATE_FIGURES=(()=>{
   const off={update(){},ready:Promise.resolve(false),active:false,list:[]};
   if(APP.map==="kamakura"||typeof TSURE_FIGURES==="undefined")return off;
   const HIDDEN=9,NONE=/[?&]figures=0/.test(location.search),eco=()=>!!window.LOW_POWER?.active;
-  const FACE={faceCurve:50,ramK:.8,zygK:.85,cheekK:.6,cheekFill:1.3,nlfAmt:.6,lipU:.0046,lipL:.0058,lipUvol:.0018,lipLvol:.0024,
-    seed:37,thin:.1,smile:0,scalp:"hair",hairC:0x1c1814,beard:"none",whiskers:0,skin:0xc49a74,skinRed:0xb87c62,wrinkles:.15,spots:0,browHairs:200,brow:0x2a2420,
-    browDrop:.008,nose:1,jaw:1,browK:1,hood:.9,earL:1,neckR:1,eyeTilt:0,eyeOpenU:.0052,eyeOpenL:.0048,eyeW:.0155,eyeR:.0126,irisR:.2,pupilR:.058,iris:[56,36,26],
-    sclera:[222,214,202],catchlight:true,lash:1.6,lashL:.18,underEyeAmt:.35,lidAmt:.7,browY:-.0035,softBrow:.5,browAmt:.7,browW:.9,gazePitch:.04,eboshi:true};
   const SPECS={
     hime:{make:"makeNyobo",o:{pose:"gaze",attire:"uchiki",looseHair:true}},
     gaze:{make:"makeNyobo",o:{pose:"gaze",attire:"karaginu"}},
     fan:{make:"makeNyobo",o:{pose:"fan",attire:"karaginu"}},
     carry:{make:"makeNyobo",o:{pose:"carry",attire:"uchiki"}},
-    aruji:{make:"makeRoujin",o:{pose:"walk",variant:"estate",fan:true,headParams:Object.assign({},FACE,{seed:61,age:44,eboH:.25,cheekFat:.7,taper:.06,ramK:.85,jaw:1.04,nose:1.08,browK:1.12,wrinkles:.4,beard:"hige",beardLen:.022}),
+    aruji:{make:"makeRoujin",o:{pose:"walk",variant:"estate",fan:true,headParams:{skin:0xd9ad8a,skinRed:0xc08a70},
       palette:{k:{ground:"#5c2f42",fig:"#7a4a5a",fig2:"#a88a60",r:.16,alpha:.45,seed:71},s:{ground:"#5b4a74",fig:"#6c5a86",fig2:"#7a6894",r:.13,px:256,alpha:.35,seed:72}}}},
-    kikoshi:{make:"makeRoujin",o:{pose:"walk",variant:"estate",fan:true,headParams:Object.assign({},FACE,{seed:67,age:20,eboH:.24,thin:0,cheekFat:.75,jaw:.92,nose:.97,browK:.88,taper:.07,kidWarp:.92,wrinkles:0,skin:0xd6ae8c,skinRed:0xc89078,hairC:0x110e0c,brow:0x110e0c}),
+    kikoshi:{make:"makeRoujin",o:{pose:"walk",variant:"estate",fan:true,headParams:{skin:0xe2b99c,skinRed:0xcc947c},
       palette:{k:{ground:"#e6e2d6",fig:"#cfd6d2",fig2:"#dcd8c8",r:.17,alpha:.6,seed:73},s:{ground:"#5a4a7c",fig:"#7a6a9c",fig2:"#8a7cac",r:.14,px:256,alpha:.5,seed:74}}}}
   };
+  // 家司・随身・舎人・下男: 主人と同じ狩衣の形を使い、色を変える(形は増えない)
+  const plain=(k,k2,s,s2,seed)=>({make:"makeRoujin",o:{pose:"walk",variant:"estate",fan:false,headParams:{skin:0xcf9f7a,skinRed:0xb87c62},
+    palette:{k:{ground:k,fig:k2,fig2:k2,r:.14,alpha:.3,seed},s:{ground:s,fig:s2,fig2:s2,r:.12,px:256,alpha:.3,seed:seed+1}}}});
+  Object.assign(SPECS,{keishi:plain("#33483a","#4a6250","#8b7a5a","#9c8c6c",81),zuishin:plain("#28344a","#3b4a66","#d9d2c2","#e6e0d2",83),toneri:plain("#6a5636","#7d6846","#cfc6b2","#ddd5c4",85),genan:plain("#4a4238","#5c5347","#8a7a5e","#998a6e",87)});
   const QUALITY_KEY="medium";
   const cache=()=>TSURE_FIGURES._dev.GEO_CACHE;
-  function make(name,extra){
-    const s=SPECS[name],c=cache();c.use(true);
-    try{return TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra||{}));}finally{c.use(false);}
+  // 顔は GENJI_HEADS の頭を載せる(face: 人物の名)。形を焼く時は、頭のない空の群を渡す。
+  const NOHEAD=()=>({group:new THREE.Group(),setBlink(){}});
+  function make(name,extra,face){
+    const s=SPECS[name],c=cache();c.use(true);extra=Object.assign({head:face?GENJI_HEADS.make(face):NOHEAD()},extra||{});
+    try{return TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra));}finally{c.use(false);}
   }
 
   /* 収めた形を開く。圧縮を解けない古い環境では、元の人物のまま動かす。 */
   const TYPES={f32:Float32Array,u16:Uint16Array,u32:Uint32Array,i16:Int16Array,i8:Int8Array,u8:Uint8Array};
   async function unpack(){
-    if(NONE||typeof ESTATE_FIGURE_DATA!=="string"||!ESTATE_FIGURE_DATA||typeof DecompressionStream==="undefined")return false;
+    if(NONE||!await GENJI_HEADS.ready||typeof ESTATE_FIGURE_DATA!=="string"||!ESTATE_FIGURE_DATA||typeof DecompressionStream==="undefined")return false;
     const raw=atob(ESTATE_FIGURE_DATA),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
     const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     const n=new DataView(buf).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),base=4+n+(4-n%4)%4;
@@ -54,19 +56,24 @@ var ESTATE_FIGURES=(()=>{
   /* ---- 置き換える人物 ---- */
   const list=[];
   const add=(root,name,o)=>{if(root)list.push(Object.assign({root,name,figure:root.children[0],old:[],holder:null,shown:false,used:0,y:0,scale:1},o||{}));};
-  const nyobo=["momiji","unohana","matsugasane","yukinoshita","nadeshiko","sakura","momiji"];let k=0;
+  const faces=["nyobo","kata2","kata","otona","kata1","amagimi","kokiden"];const nyobo=["momiji","unohana","matsugasane","yukinoshita","nadeshiko","sakura","momiji"];let k=0;
   people.forEach(p=>{
     const root=p.g,id=root.userData.iid||Object.keys(interactables).find(i=>["himegimi","nyobo","kikoshi"].includes(i)&&interactables[i].roots.includes(root));
-    if(id==="himegimi")add(root,"hime",{kasane:"sakura",y:.03,scale:1.1});
-    else if(id==="nyobo"){add(root,k%2?"gaze":"fan",{kasane:nyobo[k%nyobo.length],scale:1.1});k++;}
-    else if(id==="kikoshi")add(root,"kikoshi",{});
+    if(id==="himegimi")add(root,"hime",{face:"koui",kasane:"sakura",y:.03,scale:1.1});
+    else if(id==="nyobo"){add(root,k%2?"gaze":"fan",{face:faces[k%faces.length],kasane:nyobo[k%nyobo.length],scale:1.1});k++;}
+    else if(id==="kikoshi")add(root,"kikoshi",{face:"genji"});
   });
   const house=id=>householdPeople.find(r=>r.userData.householdId===id);
-  add(house("aruji"),"aruji",{scale:1.02});
-  add(house("kita_no_kata"),"carry",{kasane:"yukinoshita",carry:"box"});
-  add(house("menoto"),"carry",{kasane:"unohana",carry:"tray"});
-  add(house("myobu"),"carry",{kasane:"matsugasane",carry:"box"});
-  list.forEach(e=>e.root.traverse(o=>{if(o.isMesh)e.old.push(o);}));
+  add(house("aruji"),"aruji",{face:"mikado",scale:1.02});
+  add(house("kita_no_kata"),"carry",{face:"fujitsubo",kasane:"yukinoshita",carry:"box"});
+  add(house("menoto"),"carry",{face:"shonagon",kasane:"unohana",carry:"tray"});
+  add(house("myobu"),"carry",{face:"myobu",kasane:"matsugasane",carry:"box"});
+  add(house("gejo"),"carry",{face:"haha",kasane:"matsugasane",carry:"tray"});
+  add(house("keishi"),"keishi",{face:"kandachime1",hold:"scroll"});
+  add(house("zuishin"),"zuishin",{face:"kandachime0",scale:1.06});
+  add(house("toneri"),"toneri",{face:"koremitsu",hold:"whip"});
+  add(house("genan"),"genan",{face:"kandachime2",hold:"broom",scale:.98});
+  list.forEach(e=>{e.root.traverse(o=>{if(o.isMesh&&!o.userData.keepProp)e.old.push(o);});e.root.userData.faceId=e.face;});
 
   function load(kind){ // 捧げ持つ物: 折敷か、蒔絵の文箱
     const g=new THREE.Group();
@@ -75,19 +82,27 @@ var ESTATE_FIGURES=(()=>{
     else{g.add(box(.27,.075,.19,MAT.black,0,.042,0,false),box(.278,.016,.198,MAT.kin,0,.066,0,false),box(.282,.030,.202,MAT.black,0,.088,0,false));}
     g.position.y=kind==="tray"?.095:.035;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
   }
+  function held(kind){ // 右手に握る物: 巻物・鞭・箒。棒の向きは扇と同じ
+    const g=new THREE.Group(),wood=M({color:0x7d5836,roughness:.8});
+    if(kind==="scroll"){g.add(cyl(.017,.017,.26,M({color:0xe7d9ba,roughness:.86}),0,.04,0,10),cyl(.009,.009,.30,wood,0,.04,0,8));}
+    else if(kind==="whip")g.add(cyl(.006,.009,.62,wood,0,.20,0,7));
+    else{g.add(cyl(.011,.013,1.10,wood,0,-.24,0,8));const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.12,.34,10),M({color:0x86683c,roughness:.96}));b.position.y=-.90;b.scale.z=.45;g.add(b);}
+    g.position.set(-.006,.050,-.012);g.rotation.set(0,0,Math.PI/2+.15);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
+  }
   let built=0,spent=0;
   function build(e){
-    const t0=performance.now(),f=make(e.name,{kasane:e.kasane,seed:built*7+3});
+    const t0=performance.now(),f=make(e.name,{kasane:e.kasane,seed:built*7+3},e.face);
     e.holder=new THREE.Group();e.holder.name="estate-figure-"+e.name;e.holder.userData.noAutoShadow=true;
     f.position.y=e.y;f.scale.setScalar(e.scale);e.fig=f;e.holder.add(f);
     if(e.carry&&f.userData.anchors.carry)f.userData.anchors.carry.add(load(e.carry));
+    if(e.hold&&f.userData.anchors.hand)f.userData.anchors.hand.add(held(e.hold));
     e.holder.traverse(o=>{o.raycast=()=>{};if(o.isMesh)o.userData.noAutoShadow=true;});
     e.root.add(e.holder);if(typeof ESTATE_INDOOR!=="undefined")e.holder.traverse(o=>{if(o.isMesh)ESTATE_INDOOR.patch(o.material,true);});e.holder.visible=false;built++;spent=performance.now()-t0;return e;
   }
   function drop(e){show(e,false);e.root.remove(e.holder);e.holder.traverse(o=>{if(o.isMesh&&!o.material.userData.uni&&o.geometry)o.geometry.dispose();});e.fig.userData.dispose();e.holder=e.fig=null;built--;}
   function show(e,on){
     if(e.shown===on)return;e.shown=on;e.holder.visible=on;
-    e.old.forEach(o=>o.layers.set(on?HIDDEN:0));if(renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
+    GENJI_HEADS.cover(e.root,on);e.old.forEach(o=>o.layers.set(on?HIDDEN:0));if(renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
   }
   const seen=e=>{for(let o=e.root;o;o=o.parent)if(!o.visible)return false;return true;};
   const wanted=()=>state.active=state.loaded&&!NONE&&!eco()&&QUALITY.level<3;
