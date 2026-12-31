@@ -650,10 +650,11 @@ function endUtakai(){
   if(APP.storyUtakai){
     const cb=APP.storyUtakai;APP.storyUtakai=null;
     const wins=(u.rounds||[]).filter(r=>r.outcome==="win").length;
+    const losses=(u.rounds||[]).filter(r=>r.outcome==="lose").length; // 二番取った時点で終わるので、完勝は「無敗」で見る
     ukHideCut();if(typeof UK_BGM!=="undefined")UK_BGM.stop();
     APP.utakai=null;$("utakaiHud").style.display="none";document.body.classList.remove("utakai-mode");
     if(window.UTAKAI_STAGE)window.UTAKAI_STAGE.visible=false;
-    cb(wins>=2,wins);
+    cb(wins>=2,wins,losses);
     return;
   }
   const playerWon=u.scoreL>u.scoreR,draw=u.scoreL===u.scoreR;

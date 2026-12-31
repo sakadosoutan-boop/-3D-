@@ -3091,6 +3091,9 @@ body.saigen-mode #letterboxTop,body.saigen-mode #letterboxBottom{height:min(6.2v
 /* 再現モードでは黒帯を本文パネル・上端のボタン(#saigenHud, z-index:45)の奥に置く。手前のままだと縦長の画面(全画面表示など)で
    「次へ」や「絵を見る/本文を表示」「✕」が黒帯の下に隠れて押せなくなる */
 body.saigen-mode .letterbox-bar{z-index:44}
+/* 物語でも黒帯は絵だけにかける。会話・選択肢・目標(#storyHud, z-index:55)や移動の丸(#joy, 44)・上端のボタン(40)より奥に置く。
+   手前のままだと三つ目の選択肢、章メニュー、✕、道案内が黒帯に隠れる */
+body.story-mode .letterbox-bar{z-index:37}
 @media (prefers-reduced-motion:reduce){.letterbox-bar{transition:none}}
 
 /* ============================================================
