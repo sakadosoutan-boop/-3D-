@@ -10,10 +10,10 @@ var ITEM_BASIS=(()=>{
     kusado:["草戸千軒町遺跡出土品（文化庁）","https://kunishitei.bunka.go.jp/heritage/detail/201/00010625"],suzuri:["鎌倉国宝館の出品一覧","https://www.city.kamakura.kanagawa.jp/kokuhoukan/documents/2025-07komonjo-list.pdf"],
     yoshitoki:["北条義時書状（三重県）","https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail551.html"],koi:["新潟県の解説","https://www.pref.niigata.lg.jp/sec/suisan/1229630479974.html"],
     kitsunebi:["コトバンク「狐火」","https://kotobank.jp/word/狐火"],kappa:["コトバンク「河童」","https://kotobank.jp/word/河童"],amida:["奈良国立博物館の阿弥陀如来坐像","https://www.narahaku.go.jp/collection/p-1112-0.html"],
-    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
+    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],kyoudai:["コトバンク「鏡台」","https://kotobank.jp/word/鏡台-52869"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
   };
   const ADD={kouran:[["ref","shinden"]],himegimi:[["ref","robe"],["ref","wear"]],nyobo:[["ref","robe"]],juni:[["ref","robe"]],kikoshi:[["ref","wear"]],aruji:[["ref","wear"]],kita_no_kata:[["ref","wear"]],
-    koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
+    kyoudai:[["ref","kyoudai"]],koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
     seiryu:[["ref","shijin"]],suzaku:[["ref","shijin"]],byakko:[["ref","shijin"]],genbu:[["ref","shijin"]],
     magemono:[["dig","maibun"]],hashi_k:[["dig","maibun"]],haizendai:[["dig","maibun"]],haizen_k:[["dig","shikki"]],urushiwan:[["dig","shikki"]],nifuda:[["dig","kusado"]],suzuri_k:[["dig","suzuri"]],
     shojo_k:[["doc","yoshitoki"]],kakite_k:[["doc","yoshitoki"]],amidabutsu:[["ref","amida"]]};
@@ -23,7 +23,7 @@ var ITEM_BASIS=(()=>{
   const PLAY="emaki_frag1 emaki_frag2 emaki_frag3 emaki_frag4 emaki_frag5 emaki_frag6 emaki_desk oni shikigami seimei hitodama kappa chochin kitsunebi yukionna seiryu suzaku byakko genbu niuke haizendai kakite_k tsukai_k nihakobi_k haizen_k warawa";
   const CHECKED={kouran:"白木のままにしたのは、寝殿造りは木地だったとする説に合わせたため。金物の形や色は推定。",nyobo:"唐衣と裳の取り合わせは解説で確かめた。私邸でふだんどこまで正装したかは分かっていない。",
     himegimi:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",kita_no_kata:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",aruji:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",
-    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
+    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",kyoudai:"銅鏡を柱に掛けるところは合わせた。五本足の台は、箱の形に簡略にしている。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
   function basis(id){
     const it=ITEMS[id];if(!it)return null;const text=(it.d+it.t).replace(/<[^>]+>/g,""),src=[],seen=new Set();
     const push=(kind,label,url)=>{const k=kind+(label||"");if(!seen.has(k)){seen.add(k);src.push({kind,label,url});}};

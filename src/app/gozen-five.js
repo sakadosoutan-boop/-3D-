@@ -117,13 +117,17 @@
   }
   function buildWaka(seed){
     const random=seedRandom(seed,404);
-    const poems=(typeof WAKA_DATA!=="undefined"?WAKA_DATA:[]).filter(item=>SEASONS[item.season]&&item.poem);
+    // 四季の歌だけを正解にし、恋や旅の歌は誤答だけに使う。題の季節の言葉を持つ歌は誤答に出さない。
+    const poems=(typeof WAKA_DATA!=="undefined"?WAKA_DATA:[]).filter(item=>item.kind!=="unknown"&&item.poem);
+    const tail=item=>item.poem.split("　").pop();
     const seasons=shuffle(Object.keys(SEASONS),random).slice(0,3);
     return seasons.map((season,index)=>{
-      const correct=shuffle(poems.filter(item=>item.season===season),random)[0];
+      const correct=shuffle(poems.filter(item=>item.kind===season),random)[0];
       const fallback={id:`fallback-${season}`,season,poem:`${SEASONS[season]}の景を詠む歌`,auth:"よみ人知らず",interp:"季節の景を言葉で捉える。"};
       const answerPoem=correct||fallback;
-      const distractors=shuffle(poems.filter(item=>item.season!==season),random).slice(0,3);
+      const used=new Set([tail(answerPoem)]);
+      const distractors=shuffle(poems.filter(item=>item.kind!==season&&!(item.also||[]).includes(season)),random)
+        .filter(item=>!used.has(tail(item))&&used.add(tail(item))).slice(0,3);
       while(distractors.length<3)distractors.push(fallback);
       const options=shuffle([answerPoem].concat(distractors),random);
       return{

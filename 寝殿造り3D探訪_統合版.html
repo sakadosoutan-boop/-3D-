@@ -1961,10 +1961,10 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #utakaiHud .uk-topic{color:#ffe9a8;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.16em;text-shadow:0 0 10px rgba(201,162,63,.5)} /* 波AL: 題は常時ひと目で分かる大きさに */
 #utakaiHud .uk-c-gaugechip{flex-direction:column;align-items:stretch;gap:2px;min-width:138px;padding:4px 9px 5px}
 #utakaiHud .uk-gauge{position:relative;height:11px;border:1px solid rgba(201,162,63,.6);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.45);display:flex}
-#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#5e9bd4,#3a6ea5);transition:width .5s}
-#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#d4502f,#a8412a);transition:width .5s;margin-left:auto}
+#utakaiHud .uk-gauge-l{height:100%;background:linear-gradient(90deg,#d4502f,#a8412a);transition:width .5s}
+#utakaiHud .uk-gauge-r{height:100%;background:linear-gradient(270deg,#5e9bd4,#3a6ea5);transition:width .5s;margin-left:auto}
 #utakaiHud .uk-score{font-size:11px;color:#e6d9bb;letter-spacing:.04em;text-align:center}
-#utakaiHud .uk-score b.win{color:#9bd0ff}#utakaiHud .uk-score b.lose{color:#ff9a7a}
+#utakaiHud .uk-score b.win{color:#ff9a7a}#utakaiHud .uk-score b.lose{color:#9bd0ff}
 #utakaiHud .uk-c-turnchip{font-size:11px;color:#e6d9bb;letter-spacing:.06em}
 #utakaiHud .uk-c-turnchip b{color:var(--kin)}
 #utakaiHud #ukQuit{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:9px;
@@ -2024,8 +2024,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
   white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
 #ukBubbles .uk-bub.show{opacity:1}
 #ukBubbles .uk-bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(252,246,230,.96);border-bottom:0}
-#ukBubbles .uk-bub.ally{border-color:#5e9bd4}
-#ukBubbles .uk-bub.opp{border-color:#d4502f}
+#ukBubbles .uk-bub.ally{border-color:#d4502f}
+#ukBubbles .uk-bub.opp{border-color:#5e9bd4}
 #ukBubbles .uk-bub.judge{border-color:#caa84a;background:rgba(247,238,214,.97)}
 @media (max-width:520px){
   #utakaiHud .uk-top{right:44px;gap:5px}
@@ -2099,8 +2099,8 @@ body.taiji-mode #vignette{box-shadow:inset 0 0 150px 24px rgba(0,0,0,.34)}
 #ukCut.saigen-waka-cut .sg-waka-line{writing-mode:vertical-rl;text-orientation:mixed;display:block;text-align:start;line-height:1.65;max-height:34vh;white-space:nowrap}
 #ukCut.saigen-waka-cut .sg-waka-line:first-child{margin-top:0}
 .uk-cut-sub{font-size:13px;letter-spacing:.16em;color:#e6d9bb;margin-top:12px;font-family:var(--serif)}
-#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
-#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.left::before,#ukCut.left::after{background:linear-gradient(90deg,transparent,#d4502f,transparent)}
+#ukCut.opp::before,#ukCut.opp::after{background:linear-gradient(90deg,transparent,#5e9bd4,transparent)}
 /* 遊び方(初回オンボーディング) */
 #ukOnboard{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.82);pointer-events:auto}
 #ukOnboard.on{display:flex}
@@ -4039,6 +4039,17 @@ body.tour-mode #joy,body.tour-mode #interactBtn,body.tour-mode #crosshair{displa
   #bootLoader .bl-petals{display:none}
   #bootLoader .bl-ring,#bootLoader .bl-mari,#bootLoader .bl-shadow{animation-duration:6s}
 }
+/* 起動できない時の案内(#bootGuard が中身を入れ替える) */
+#bootLoader.failed{overflow:auto;align-items:flex-start;-webkit-user-select:text;user-select:text}
+#bootLoader.failed .bl-petals{display:none}
+#bootLoader.failed .bl-inner{margin:auto;padding:28px 22px;max-width:520px;gap:14px}
+#bootLoader.failed .bl-title{font-size:16px;color:#c9b88f}
+#bootLoader .bl-fail-title{margin:0;font-size:clamp(18px,5.6vw,23px);text-wrap:balance;line-height:1.5;font-weight:600;color:#fff3d6}
+#bootLoader .bl-fail-why{margin:0;font-size:15px;line-height:1.85;color:#eadcb8;text-align:left}
+#bootLoader .bl-fail-steps{margin:0;padding:0 0 0 1.5em;font-size:15px;line-height:1.85;color:#f6ecd2;text-align:left}
+#bootLoader .bl-fail-steps li+li{margin-top:6px}
+#bootLoader .bl-fail-retry{min-height:48px;padding:10px 30px;font:inherit;font-size:16px;color:#2a1a0c;background:#e4c676;border:0;border-radius:8px;cursor:pointer}
+#bootLoader .bl-fail-code{margin:0;font-size:12px;line-height:1.6;color:#b5a582}
 @media (max-width:520px){
   #bootLoader .bl-title{font-size:22px}
   #bootLoader .bl-mon{width:88px;height:88px}
@@ -4144,6 +4155,9 @@ body.saigen-mode #letterboxTop,body.saigen-mode #letterboxBottom{height:min(6.2v
 /* 再現モードでは黒帯を本文パネル・上端のボタン(#saigenHud, z-index:45)の奥に置く。手前のままだと縦長の画面(全画面表示など)で
    「次へ」や「絵を見る/本文を表示」「✕」が黒帯の下に隠れて押せなくなる */
 body.saigen-mode .letterbox-bar{z-index:44}
+/* 物語でも黒帯は絵だけにかける。会話・選択肢・目標(#storyHud, z-index:55)や移動の丸(#joy, 44)・上端のボタン(40)より奥に置く。
+   手前のままだと三つ目の選択肢、章メニュー、✕、道案内が黒帯に隠れる */
+body.story-mode .letterbox-bar{z-index:37}
 @media (prefers-reduced-motion:reduce){.letterbox-bar{transition:none}}
 
 /* ============================================================
@@ -4526,6 +4540,47 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
     <div class="bl-note">しばらく　お待ちくださいませ</div>
   </div>
 </div>
+<!-- 起動の見張り。3D表示(WebGL)が使えない時や本体が途中で止まった時に、待たせ続けず理由と対処を出す。
+     本体のスクリプトが落ちても動くよう、独立した短いスクリプトにして本体より前に置く -->
+<script id="bootGuard">
+(function(){
+  var shown=false,lastError="";
+  function webgl(){
+    try{
+      var c=document.createElement("canvas"),names=["webgl2","webgl","experimental-webgl"];
+      for(var i=0;i<names.length;i++){
+        var g=c.getContext(names[i]);
+        if(g){var x=g.getExtension&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext();return true;}
+      }
+    }catch(e){}
+    return false;
+  }
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
+  function show(kind){
+    var root=document.getElementById("bootLoader");if(shown||!root)return;shown=true;
+    var no3d=kind==="webgl";
+    root.classList.add("failed");root.setAttribute("role","alert");root.setAttribute("aria-label",no3d?"3Dを表示できません":"読み込みが止まりました");
+    var inner=root.querySelector(".bl-inner");inner.textContent="";
+    inner.appendChild(el("div","bl-title","寝殿造り探訪"));
+    inner.appendChild(el("h1","bl-fail-title",no3d?"この端末では3Dを表示できません":"読み込みが途中で止まりました"));
+    inner.appendChild(el("p","bl-fail-why",no3d
+      ?"ブラウザの3D表示（WebGL）が使えない状態です。待っていても始まりません。回線の遅さが原因ではありません。"
+      :"待っていても始まりません。端末の空き容量やメモリが足りない時や、通信が途切れた時に起こります。"));
+    var ol=el("ol","bl-fail-steps");
+    (no3d?["Chrome・Edge・Safari のうち、別のブラウザで開き直す。","ブラウザの設定で「ハードウェア（グラフィック）アクセラレーション」を入にして、開き直す。","直らない時は、別の端末で開く。学校の端末なら、先生に伝える。"]
+      :["ほかのタブやアプリを閉じて、下のボタンでもう一度開く。","別のブラウザ（Chrome・Edge・Safari）で開いてみる。","直らない時は、別の端末で開く。学校の端末なら、先生に伝える。"]).forEach(function(t){ol.appendChild(el("li","",t));});
+    inner.appendChild(ol);
+    var b=el("button","bl-fail-retry","もう一度開く");b.type="button";b.onclick=function(){location.reload();};inner.appendChild(b);
+    inner.appendChild(el("p","bl-fail-code","先生・管理者の方へ：" +(no3d?"WebGL を利用できません":"起動エラー "+(lastError||"不明"))));
+  }
+  window.addEventListener("error",function(e){if(e&&e.message&&!lastError)lastError=String(e.message).slice(0,120);});
+  if(!webgl()){show("webgl");return;}
+  // 本体は一続きの処理なので、読み終えた時に閉じる役(closeBootLoader)がなければ、途中で止まっている
+  document.addEventListener("DOMContentLoaded",function(){
+    if(typeof window.closeBootLoader!=="function")show(/webgl/i.test(lastError)?"webgl":"stopped");
+  });
+})();
+</script>
 <!-- 和風ラインアイコン(単色・currentColor継承)。絵文字を統一感のあるアイコンへ置換するためのスプライト -->
 <svg id="waIcons" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
   <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 11.3 12 4.8l9 6.5"/><path d="M5.4 10.4V19h13.2v-8.6"/><path d="M9.8 19v-4.6h4.4V19"/></symbol>
@@ -5335,7 +5390,7 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
     <li>画面下の<b>短冊（手札）</b>から一首を選ぶ。</li>
     <li><b>題</b>・開催の<b>場</b>・<b>判者の好み</b>に適い、<b>掛詞・縁語</b>などの技ある歌ほど高評価。</li>
     <li>「精神統一」で<b>光の帯</b>を中央で止める（Space／タップ）。決まるほど加点。</li>
-    <li>右方（赤）と点を競い、<b>三番勝負で二勝</b>すれば勝ち。勝ち続ければ<b>段位</b>が上がる。</li>
+    <li>左方（赤）の詠み手として右方（青）と点を競い、<b>三番勝負で二勝</b>すれば勝ち。勝ち続ければ<b>段位</b>が上がる。</li>
   </ol>
   <button id="ukObStart" class="uk-btn gold">承知。歌合を始める</button>
 </div></div>
@@ -5818,10 +5873,10 @@ biwa:{n:"琵琶",k:"びわ",cat:"c",d:"胴に短い頸(くび)をつけ、撥(�
 koto:{n:"箏",k:"そう(こと)",cat:"c",d:"細長い胴に十三本の弦を張り、柱(じ)という可動式の駒で音程を整える弦楽器。座って爪で弦を弾く。",t:"古文では広く「琴(こと)」と書かれることもある。平安貴族にとって管弦の技量は重要な教養で、合奏だけでなく男女の交流にも結びついた。"},
 sho:{n:"笙",k:"しょう",cat:"c",d:"細い竹管を円形に立てた雅楽の管楽器。息を吸っても吐いても音が鳴り、複数音を重ねて天から差す光のような響きを作る。",t:"十七本の竹管を束ねた姿は鳳凰が翼を休める形にたとえられる。管弦では和音を受け持ち、龍笛や篳篥を包む。"},
 ryuteki:{n:"龍笛",k:"りゅうてき",cat:"c",d:"竹で作られた横笛。雅楽の管弦で主旋律を受け持ち、低音から高音まで大きくうねる音を響かせる。",t:"笙を天、篳篥を地にたとえるのに対し、龍笛は天地の間を舞う<b>龍の声</b>を表すと説明される。"},
-hioke:{n:"火桶",k:"ひおけ",cat:"c",d:"木をくりぬいて作った丸い火鉢。中に灰を入れ、炭火をおこして手をあぶった。冬の必需品。",t:"<b>『枕草子』冬はつとめて</b>—「火桶の火も白き灰がちになりてわろし」。朝の火桶の描写、教科書でおなじみ!"},
+hioke:{n:"火桶",k:"ひおけ",cat:"c",d:"木をくりぬいて作った丸い火鉢。中に灰を入れ、炭火をおこして手をあぶった。冬の必需品。",t:"<b>『枕草子』冬はつとめて</b>—「昼になりて、ぬるくゆるびもていけば、火桶の火も白き灰がちになりてわろし」。朝は炭を持って渡る姿が似つかわしく、寒さのゆるむ昼には白い灰ばかりになってよくない、という場面。教科書でおなじみ!"},
 subitsu:{n:"炭櫃",k:"すびつ",cat:"c",d:"四角い形の火鉢。床を切って作るいろり型のものも炭櫃と呼んだ。火桶とともに冬の暖房の中心。",t:"『枕草子』雪のいと高う降りたるを—<b>「炭櫃に火おこして」</b>の場面に登場。香炉峰の雪の段!"},
 iko:{n:"衣桁",k:"いこう",cat:"c",d:"装束を掛けて置く鳥居形の家具。掛けた衣のしわを伸ばし、香をたきしめた。北の対(正妻の御殿)らしい調度。",t:"重ねた装束の色の調和を<b>「かさね(襲)の色目」</b>と呼び、季節や場面にふさわしい配色が住む人の教養と美意識を映した。"},
-kyoudai:{n:"鏡台",k:"きょうだい",cat:"c",d:"銅鏡を立てて使う化粧道具の台。引き出しに櫛(くし)や白粉(おしろい)などを納めた。",t:"鏡は磨いた銅製でやや暗く映った。和歌や物語で<b>鏡は「面影」を映すもの</b>として繰り返し詠まれた。"},
+kyoudai:{n:"鏡台",k:"きょうだい",cat:"c",d:"銅鏡を掛けて使う化粧道具の台。平安時代のものは、五本足の台に柱を立てて鏡を掛ける形だった。櫛(くし)や化粧道具を入れる引き出しが付くのは、室町から桃山時代のこと。",t:"鏡は磨いた銅製でやや暗く映った。和歌や物語で<b>鏡は「面影」を映すもの</b>として繰り返し詠まれた。"},
 nikaizushi:{n:"二階厨子",k:"にかいずし",cat:"c",d:"扉のついた二段重ねの棚。書物・硯(すずり)・文房具・身のまわりの道具を納めた。",t:"「厨子」はもともと物を納める戸棚のこと。貴族の教養=書物と筆まめさは、この棚から。"},
 karabitsu:{n:"唐櫃",k:"からびつ",cat:"c",d:"6本の脚がついた、ふた付きの大きな木箱。衣類や調度をしまう収納家具で、運搬にも使った。",t:"脚があるのは湿気とネズミから守るため。「唐」とつくが日本製。<b>大切な物は唐櫃へ</b>が貴族の常識。"},
 kyousoku:{n:"脇息",k:"きょうそく",cat:"c",d:"座ったとき脇に置き、ひじをのせて体をあずける肘掛け。貴人がゆったりと寄りかかるための調度。",t:"<b>「脇息にもたれて」</b>は物語で高貴な人がくつろぐ姿の定番表現。病に伏す人が寄りかかる場面にも使われる。"},
@@ -5971,7 +6026,7 @@ const JUKEN_KAISETSU={
   koto:"十三弦を持つ楽器。古文では単に「琴」と書かれることもある。管弦楽の技量は男女交流に結びつく重要な教養で、『源氏物語』では人物評価に使われた。",
   sho:"十七本の竹管で和音を担当する管楽器。吸っても吐いても音が出る独特の楽器。姿を鳳凰に見立て、天からの光のような響きを求めた。",
   ryuteki:"雅楽で主旋律を担当する竹製の横笛。笙と篳篥が天と地を表すのに対し、龍笛は天地の間を舞う龍の声にたとえられる花形の楽器。",
-  hioke:"丸い火鉢で、冬の暖房器具。『枕草子』の冬の段で「火桶の火も白き灰がち」と朝の火桶の衰えた様が描かれた教科書有名箇所。",
+  hioke:"丸い火鉢で、冬の暖房器具。『枕草子』の冬の段では、寒さのゆるむ昼に「火桶の火も白き灰がち」になるのを「わろし」とする。炭を持って渡る朝の場面と、昼の火桶の場面を読み分けたい。",
   subitsu:"四角い火鉢で、冬の暖房。『枕草子』の「香炉峰の雪」の段で、炭櫃に火をおこして雪を愛でる貴族の優雅な光景が描かれた。",
   iko:"衣を掛ける鳥居形の台。掛けた装束の色の組み合わせ「襲（かさね）の色目」は季節や場面に合わせ、住む人の美意識を表現した。",
   kyoudai:"銅製の鏡を立てた化粧台。銅鏡は暗くやや映りが悪かった。古文では鏡は「面影（おもかげ）」の象徴として和歌に繰り返し詠まれた。",
@@ -6132,125 +6187,133 @@ const QUIZ_SCENE={
 const QUIZ_SCENE_RATE={easy:.3,normal:.5,hard:.65};
 /* APP_QUIZ_EMBED_END */
 
-/* 和歌短冊データ: {id, season, poem, auth, interp, x, y, z, ry} */
+/* 和歌短冊データ: {id, season, kind, also, poem, auth, interp, x, y, z, ry} */
 /* APP_WAKA_EMBED_BEGIN (src/app/waka.js から自動生成。ここを直接編集しない) */
 const WAKA_DATA=[
+  /* season = 短冊が下がる庭の季節。kind = 歌の分け方(勅撰集の部立に合わせる)。
+     spring/summer/autumn/winter は四季の歌、love=恋、travel=羇旅・離別、misc=雑、unknown=出典をまだ確かめられていない歌。
+     also = 四季の歌でなくても、または別の季節の言葉も持つ歌の、その季節。季節を問う問題で紛らわしい誤答に出さないために使う。 */
   // 春 — 南庭・桜エリア
-  {id:"waka_sp1",season:"spring",poem:"世の中にたえて桜のなかりせば　春の心はのどけからまし",auth:"在原業平",interp:"桜がなければ春はどれほど穏やかだろうか。散るからこそ美しく、揺れるからこそ春。",x:3.5,y:0.35,z:16.5,ry:0.5},
-  {id:"waka_sp2",season:"spring",poem:"ひさかたの光のどけき春の日に　しづ心なく花の散るらむ",auth:"紀友則",interp:"光穏やかな春の日なのに、どうして花は落ち着きなく散るのか。",x:-13,y:0.35,z:14,ry:-0.7},
-  {id:"waka_sp3",season:"spring",poem:"花の色はうつりにけりないたづらに　わが身世にふるながめせしまに",auth:"小野小町",interp:"桜の色はあせてしまった。この春雨に長く物思いをしているうちに。",x:18,y:0.35,z:11.5,ry:1.2},
-  {id:"waka_sp4",season:"spring",poem:"さくらばな散りぬる風のなごりには　水なき空に波ぞたちける",auth:"紀貫之",interp:"桜が散った後の名残風に、空に波が立つかのような花吹雪。",x:-19,y:0.35,z:11,ry:-1.0},
-  {id:"waka_sp5",season:"spring",poem:"もろともにあはれと思へ山桜　花よりほかに知る人もなし",auth:"前大僧正行尊",interp:"ともに愛でておくれ山桜よ。花のほかに私を知る人もないこの山で。",x:6,y:1.45,z:3.5,ry:0.3},
-  {id:"waka_sp6",season:"spring",poem:"春ごとに花のさかりはありなめど　あひ見むことは命なりけり",auth:"伊勢",interp:"毎年桜は咲くだろうが、あなたとこうして会えることこそが命なのです。",x:-6,y:1.45,z:3.5,ry:-0.4},
-  {id:"waka_sp7",season:"spring",poem:"桜散る木の下風は寒からで　空にしられぬ雪ぞ降りける",auth:"紀貫之",interp:"木の下の風は寒くないのに、空が知らぬうちに雪（花びら）が降っている。",x:0,y:1.55,z:-1,ry:0.8},
-  {id:"waka_sp8",season:"spring",poem:"春の夜の夢ばかりなる手枕に　かひなく立たむ名こそ惜しけれ",auth:"藤原義孝",interp:"春の夜の夢のような短い逢瀬。そのために噂が立つのが惜しい。",x:26,y:0.35,z:10,ry:0.9},
-  {id:"waka_sp9",season:"spring",poem:"吉野山去年の枝折の道かへて　まだ見ぬかたの花を尋ねむ",auth:"宮内卿",interp:"昨年の道と変えて、まだ見ぬ場所の花を探して行こう。",x:-26,y:0.35,z:10,ry:-0.9},
-  {id:"waka_sp10",season:"spring",poem:"人はいさ心も知らず故郷は　花ぞ昔の香に匂ひける",auth:"紀貫之",interp:"あなたの心はわからないが、この故郷の花だけは昔と変わらず香る。",x:5.5,y:0.35,z:12.5,ry:1.5},
+  {id:"waka_sp1",season:"spring",kind:"spring",poem:"世の中にたえて桜のなかりせば　春の心はのどけからまし",auth:"在原業平",interp:"桜がなければ春はどれほど穏やかだろうか。散るからこそ美しく、揺れるからこそ春。",x:3.5,y:0.35,z:16.5,ry:0.5},
+  {id:"waka_sp2",season:"spring",kind:"spring",poem:"ひさかたの光のどけき春の日に　しづ心なく花の散るらむ",auth:"紀友則",interp:"光穏やかな春の日なのに、どうして花は落ち着きなく散るのか。",x:-13,y:0.35,z:14,ry:-0.7},
+  {id:"waka_sp3",season:"spring",kind:"spring",poem:"花の色はうつりにけりないたづらに　わが身世にふるながめせしまに",auth:"小野小町",interp:"桜の色はあせてしまった。この春雨に長く物思いをしているうちに。",x:18,y:0.35,z:11.5,ry:1.2},
+  {id:"waka_sp4",season:"spring",kind:"spring",poem:"さくらばな散りぬる風のなごりには　水なき空に波ぞたちける",auth:"紀貫之",interp:"桜が散った後の名残風に、空に波が立つかのような花吹雪。",x:-19,y:0.35,z:11,ry:-1.0},
+  {id:"waka_sp5",season:"spring",kind:"misc",also:["spring"],poem:"もろともにあはれと思へ山桜　花よりほかに知る人もなし",auth:"前大僧正行尊",interp:"ともに愛でておくれ山桜よ。花のほかに私を知る人もないこの山で。",x:6,y:1.45,z:3.5,ry:0.3},
+  {id:"waka_sp6",season:"spring",kind:"spring",poem:"春ごとに花のさかりはありなめど　あひ見むことは命なりけり",auth:"よみ人知らず",interp:"春が来るたびに花の盛りはあるだろうが、それを見られるのは命があってこそなのだ。",x:-6,y:1.45,z:3.5,ry:-0.4},
+  {id:"waka_sp7",season:"spring",kind:"spring",also:["winter"],poem:"桜散る木の下風は寒からで　空にしられぬ雪ぞ降りける",auth:"紀貫之",interp:"木の下の風は寒くないのに、空が知らぬうちに雪（花びら）が降っている。",x:0,y:1.55,z:-1,ry:0.8},
+  {id:"waka_sp8",season:"spring",kind:"misc",also:["spring"],poem:"春の夜の夢ばかりなる手枕に　かひなく立たむ名こそ惜しけれ",auth:"周防内侍",interp:"春の夜の夢のような短い逢瀬。そのために噂が立つのが惜しい。",x:26,y:0.35,z:10,ry:0.9},
+  {id:"waka_sp9",season:"spring",kind:"spring",poem:"吉野山去年の枝折の道かへて　まだ見ぬかたの花を尋ねむ",auth:"西行法師",interp:"昨年の道と変えて、まだ見ぬ場所の花を探して行こう。",x:-26,y:0.35,z:10,ry:-0.9},
+  {id:"waka_sp10",season:"spring",kind:"spring",poem:"人はいさ心も知らず故郷は　花ぞ昔の香に匂ひける",auth:"紀貫之",interp:"あなたの心はわからないが、この故郷の花だけは昔と変わらず香る。",x:5.5,y:0.35,z:12.5,ry:1.5},
   // 夏 — 池・釣殿エリア
-  {id:"waka_su1",season:"summer",poem:"夏の夜はまだ宵ながら明けぬるを　雲のいづこに月宿るらむ",auth:"清原深養父",interp:"夏の夜はまだ宵のうちに明けてしまった。月はどの雲に泊まっているのか。",x:-24,y:0.35,z:16,ry:0.7},
-  {id:"waka_su2",season:"summer",poem:"ほととぎす鳴きつる方をながむれば　ただ有明の月ぞ残れる",auth:"後徳大寺左大臣",interp:"ほととぎすが鳴いた方を見れば、有明の月だけが残っている。",x:24,y:0.35,z:16,ry:-0.5},
-  {id:"waka_su3",season:"summer",poem:"風そよぐならの小川の夕暮れは　みそぎぞ夏のしるしなりける",auth:"従二位家隆",interp:"風がそよぐ奈良の小川の夕暮れ。禊こそが夏のしるしだ。",x:24,y:0.35,z:38,ry:1.1},
-  {id:"waka_su4",season:"summer",poem:"夏来ぬと目にはさやかに見えねども　風の音にぞ驚かれぬる",auth:"藤原敏行",interp:"夏が来たと目には見えないが、風の音にはっと気づかされる。",x:-26,y:0.35,z:20,ry:-0.4},
-  {id:"waka_su5",season:"summer",poem:"玉の緒よ絶えなば絶えねながらへば　忍ぶることの弱りもぞする",auth:"式子内親王",interp:"命よ絶えるなら絶えてしまえ。生き続ければ秘めた恋心が表に出てしまう。",x:35,y:1.35,z:34.5,ry:0.6},
-  {id:"waka_su6",season:"summer",poem:"春すぎて夏来にけらし白妙の　衣ほすてふ天の香具山",auth:"持統天皇",interp:"春が過ぎて夏が来たようだ。天の香具山に白い衣が干されている。",x:-35,y:1.35,z:34.5,ry:-0.4},
-  {id:"waka_su7",season:"summer",poem:"夏山に鳴くほととぎすこころあらば　物思ふ我に声聞かすなよ",auth:"和泉式部",interp:"夏山に鳴くほととぎすよ、情があるなら物思いにふける私に声を聞かせるな。",x:35,y:1.05,z:18,ry:0.3},
-  {id:"waka_su8",season:"summer",poem:"五月雨に物思ひをれば郭公　夜ふかく鳴きていづちゆくらむ",auth:"藤原道長",interp:"五月雨に物思いに沈んでいると、ほととぎすが夜深く鳴きながらどこへ。",x:-35,y:1.05,z:18,ry:-0.6},
-  {id:"waka_su9",season:"summer",poem:"かきくらす心の闇にまどひにき　夢うつつとは世人さだめよ",auth:"在原業平",interp:"心の闇に迷い込んでしまった。夢か現かは世の人が決めてくれ。",x:-8,y:0.35,z:16,ry:1.3},
-  {id:"waka_su10",season:"summer",poem:"照る月のながるるみれば天の川　夜半に近づく夏はきにけり",auth:"よみ人知らず",interp:"月が流れるように見えれば天の川の夏。夜が深まるにつれ夏が来た。",x:8,y:0.35,z:22,ry:-1.0},
+  {id:"waka_su1",season:"summer",kind:"summer",poem:"夏の夜はまだ宵ながら明けぬるを　雲のいづこに月宿るらむ",auth:"清原深養父",interp:"夏の夜はまだ宵のうちに明けてしまった。月はどの雲に泊まっているのか。",x:-24,y:0.35,z:16,ry:0.7},
+  {id:"waka_su2",season:"summer",kind:"summer",poem:"ほととぎす鳴きつる方をながむれば　ただ有明の月ぞ残れる",auth:"後徳大寺左大臣",interp:"ほととぎすが鳴いた方を見れば、有明の月だけが残っている。",x:24,y:0.35,z:16,ry:-0.5},
+  {id:"waka_su3",season:"summer",kind:"summer",poem:"風そよぐならの小川の夕暮れは　みそぎぞ夏のしるしなりける",auth:"従二位家隆",interp:"風がそよぐ奈良の小川の夕暮れ。禊こそが夏のしるしだ。",x:24,y:0.35,z:38,ry:1.1},
+  {id:"waka_su4",season:"autumn",kind:"autumn",poem:"秋来ぬと目にはさやかに見えねども　風の音にぞ驚かれぬる",auth:"藤原敏行",interp:"秋が来たと目にははっきり見えないが、風の音にはっと気づかされる。立秋の日の歌。",x:-26,y:0.35,z:20,ry:-0.4},
+  {id:"waka_su5",season:"summer",kind:"love",poem:"玉の緒よ絶えなば絶えねながらへば　忍ぶることの弱りもぞする",auth:"式子内親王",interp:"命よ絶えるなら絶えてしまえ。生き続ければ秘めた恋心が表に出てしまう。",x:35,y:1.35,z:34.5,ry:0.6},
+  {id:"waka_su6",season:"summer",kind:"summer",poem:"春すぎて夏来にけらし白妙の　衣ほすてふ天の香具山",auth:"持統天皇",interp:"春が過ぎて夏が来たようだ。天の香具山に白い衣が干されている。",x:-35,y:1.35,z:34.5,ry:-0.4},
+  {id:"waka_su7",season:"summer",kind:"summer",poem:"夏山に鳴くほととぎす心あらば　物思ふ我に声な聞かせそ",auth:"よみ人知らず",interp:"夏山に鳴くほととぎすよ、情があるなら、物思いにふける私に声を聞かせないでおくれ。",x:35,y:1.05,z:18,ry:0.3},
+  {id:"waka_su8",season:"summer",kind:"summer",poem:"五月雨に物思ひをれば郭公　夜ふかく鳴きていづちゆくらむ",auth:"紀友則",interp:"五月雨に物思いに沈んでいると、ほととぎすが夜深く鳴きながらどこへ。",x:-35,y:1.05,z:18,ry:-0.6},
+  {id:"waka_su9",season:"summer",kind:"love",poem:"かきくらす心の闇にまどひにき　夢うつつとは世人さだめよ",auth:"在原業平",interp:"心の闇に迷い込んでしまった。夢か現かは世の人が決めてくれ。",x:-8,y:0.35,z:16,ry:1.3},
+  {id:"waka_su10",season:"summer",kind:"travel",also:["autumn"],poem:"照る月の流るる見れば天の川　出づる湊は海にざりける",auth:"紀貫之",interp:"空を渡る月が海へ流れていくのを見ると、天の川の流れ出る河口は海だったのだなあ。",x:8,y:0.35,z:22,ry:-1.0},
   // 秋 — 建物内・北側
-  {id:"waka_au1",season:"autumn",poem:"今来むと言ひしばかりに長月の　有明の月を待ち出でつるかな",auth:"素性法師",interp:"「すぐ来る」と言ったばかりに、九月の有明の月が出るまで待ち続けた。",x:17,y:1.35,z:-7.5,ry:1.0},
-  {id:"waka_au2",season:"autumn",poem:"ちはやぶる神代もきかず竜田川　からくれなゐに水くくるとは",auth:"在原業平",interp:"神代の昔にも聞いたことがない。竜田川を水ごと染める紅葉とは。",x:-17,y:1.35,z:-7.5,ry:-0.8},
-  {id:"waka_au3",season:"autumn",poem:"秋の田のかりほの庵のとまをあらみ　わが衣手は露にぬれつつ",auth:"天智天皇",interp:"秋の田の仮小屋の屋根が粗いので、私の袖は露に濡れ続ける。",x:10,y:1.45,z:3,ry:0.7},
-  {id:"waka_au4",season:"autumn",poem:"奥山に紅葉踏み分け鳴く鹿の　声聞く時ぞ秋は悲しき",auth:"猿丸大夫",interp:"奥山で紅葉を踏み分けながら鳴く鹿の声を聞く時こそ秋の悲しさよ。",x:-10,y:1.45,z:3,ry:-0.5},
-  {id:"waka_au5",season:"autumn",poem:"嵐吹く三室の山のもみぢ葉は　竜田の川の錦なりけり",auth:"能因法師",interp:"嵐が吹く三室の山の紅葉は、竜田川に流れて錦となっているのだ。",x:38,y:1.15,z:-12,ry:0.4},
-  {id:"waka_au6",season:"autumn",poem:"村雨の露もまだひぬ槙の葉に　霧立ちのぼる秋の夕暮れ",auth:"寂蓮法師",interp:"村雨の露もまだ乾かない槙の葉に霧がたちのぼる秋の夕暮れよ。",x:-38,y:1.15,z:-12,ry:-0.6},
-  {id:"waka_au7",season:"autumn",poem:"心なき身にもあはれは知られけり　鴫立つ沢の秋の夕暮れ",auth:"西行法師",interp:"感慨を知らない私でも情趣が感じられる。鴫が飛び立つ沢の秋の夕暮れよ。",x:0,y:1.05,z:-22,ry:0.2},
-  {id:"waka_au8",season:"autumn",poem:"心あてに折らばや折らむ初霜の　おきまどはせる白菊の花",auth:"凡河内躬恒",interp:"当てずっぽうに折ってみようか。初霜が白菊と見分けがつかなくさせているから。",x:8,y:1.15,z:-40,ry:0.8},
-  {id:"waka_au9",season:"autumn",poem:"名にし負はばいざ言問はむ都鳥　わが思ふ人はありやなしやと",auth:"在原業平",interp:"名前の通りなら都のことを知るはず。都鳥よ、私が思う人は元気かと聞こう。",x:-8,y:1.15,z:-40,ry:-0.5},
-  {id:"waka_au10",season:"autumn",poem:"心にもあらでうき世にながらへば　恋しかるべき夜半の月かな",auth:"三条院",interp:"心ならずもこの世に生き続けるなら、この夜半の月が恋しくなるだろう。",x:0,y:0.35,z:-52,ry:1.2},
+  {id:"waka_au1",season:"autumn",kind:"love",also:["autumn"],poem:"今来むと言ひしばかりに長月の　有明の月を待ち出でつるかな",auth:"素性法師",interp:"「すぐ来る」と言ったばかりに、九月の有明の月が出るまで待ち続けた。",x:17,y:1.35,z:-7.5,ry:1.0},
+  {id:"waka_au2",season:"autumn",kind:"autumn",poem:"ちはやぶる神代もきかず竜田川　からくれなゐに水くくるとは",auth:"在原業平",interp:"神代の昔にも聞いたことがない。竜田川を水ごと染める紅葉とは。",x:-17,y:1.35,z:-7.5,ry:-0.8},
+  {id:"waka_au3",season:"autumn",kind:"autumn",poem:"秋の田のかりほの庵のとまをあらみ　わが衣手は露にぬれつつ",auth:"天智天皇",interp:"秋の田の仮小屋の屋根が粗いので、私の袖は露に濡れ続ける。",x:10,y:1.45,z:3,ry:0.7},
+  {id:"waka_au4",season:"autumn",kind:"autumn",poem:"奥山に紅葉踏み分け鳴く鹿の　声聞く時ぞ秋は悲しき",auth:"猿丸大夫",interp:"奥山で紅葉を踏み分けながら鳴く鹿の声を聞く時こそ秋の悲しさよ。",x:-10,y:1.45,z:3,ry:-0.5},
+  {id:"waka_au5",season:"autumn",kind:"autumn",poem:"嵐吹く三室の山のもみぢ葉は　竜田の川の錦なりけり",auth:"能因法師",interp:"嵐が吹く三室の山の紅葉は、竜田川に流れて錦となっているのだ。",x:38,y:1.15,z:-12,ry:0.4},
+  {id:"waka_au6",season:"autumn",kind:"autumn",poem:"村雨の露もまだひぬ槙の葉に　霧立ちのぼる秋の夕暮れ",auth:"寂蓮法師",interp:"村雨の露もまだ乾かない槙の葉に霧がたちのぼる秋の夕暮れよ。",x:-38,y:1.15,z:-12,ry:-0.6},
+  {id:"waka_au7",season:"autumn",kind:"autumn",poem:"心なき身にもあはれは知られけり　鴫立つ沢の秋の夕暮れ",auth:"西行法師",interp:"感慨を知らない私でも情趣が感じられる。鴫が飛び立つ沢の秋の夕暮れよ。",x:0,y:1.05,z:-22,ry:0.2},
+  {id:"waka_au8",season:"autumn",kind:"autumn",also:["winter"],poem:"心あてに折らばや折らむ初霜の　おきまどはせる白菊の花",auth:"凡河内躬恒",interp:"当てずっぽうに折ってみようか。初霜が白菊と見分けがつかなくさせているから。",x:8,y:1.15,z:-40,ry:0.8},
+  {id:"waka_au9",season:"autumn",kind:"travel",also:["winter"],poem:"名にし負はばいざ言問はむ都鳥　わが思ふ人はありやなしやと",auth:"在原業平",interp:"名前の通りなら都のことを知るはず。都鳥よ、私が思う人は元気かと聞こう。",x:-8,y:1.15,z:-40,ry:-0.5},
+  {id:"waka_au10",season:"autumn",kind:"misc",also:["autumn"],poem:"心にもあらでうき世にながらへば　恋しかるべき夜半の月かな",auth:"三条院",interp:"心ならずもこの世に生き続けるなら、この夜半の月が恋しくなるだろう。",x:0,y:0.35,z:-52,ry:1.2},
   // 冬 — 築地・廊下端
-  {id:"waka_wi1",season:"winter",poem:"夜をこめて鳥のそらねははかるとも　よに逢坂の関はゆるさじ",auth:"清少納言",interp:"夜のうちに鶏の鳴き真似で欺こうとしても、逢坂の関は決して通しません。",x:54,y:0.35,z:-20,ry:-0.5},
-  {id:"waka_wi2",season:"winter",poem:"朝ぼらけ有明の月と見るまでに　吉野の里に降れる白雪",auth:"坂上是則",interp:"夜明けに有明の月かと思うほどに、吉野の里に白雪が降っている。",x:-54,y:0.35,z:-20,ry:0.6},
-  {id:"waka_wi3",season:"winter",poem:"君がため春の野に出でて若菜摘む　わが衣手に雪は降りつつ",auth:"光孝天皇",interp:"あなたのために春の野に若菜を摘みに出た。袖に雪が降り続けながら。",x:54,y:0.35,z:10,ry:-0.3},
-  {id:"waka_wi4",season:"winter",poem:"冬ながら空より花の散りくるは　雲のあなたは春にやあるらむ",auth:"清原深養父",interp:"冬なのに空から花が散ってくる。雲の向こうはもう春なのだろうか。",x:-54,y:0.35,z:10,ry:0.4},
-  {id:"waka_wi5",season:"winter",poem:"有馬山猪名の笹原風吹けば　いでそよ人を忘れやはする",auth:"大弐三位",interp:"有馬山の笹原に風が吹けば音がするように、どうしてあなたを忘れられましょう。",x:4,y:1.55,z:-5,ry:1.1},
-  {id:"waka_wi6",season:"winter",poem:"淡路島通ふ千鳥の鳴く声に　幾夜寝覚めぬ須磨の関守",auth:"源兼昌",interp:"淡路島へ渡る千鳥の鳴く声に、何夜目覚めたことか、須磨の関守よ。",x:-4,y:1.55,z:-5,ry:-0.9},
-  {id:"waka_wi7",season:"winter",poem:"朝ぼらけ宇治の川霧たえだえに　あらはれわたる瀬々の網代木",auth:"権中納言定頼",interp:"夜明けに宇治の川霧がたえだえに晴れて、瀬々の網代木が現れてくる。",x:35,y:1.05,z:2,ry:0.5},
-  {id:"waka_wi8",season:"winter",poem:"田子の浦にうち出でてみれば白妙の　富士の高嶺に雪は降りつつ",auth:"山部赤人",interp:"田子の浦に出て見れば、白く輝く富士の高嶺に雪が降り続けている。",x:-35,y:1.05,z:2,ry:-0.3},
-  {id:"waka_wi9",season:"winter",poem:"御垣守衛士のたく火の夜は燃え　昼は消えつつ物をこそ思へ",auth:"大中臣能宣朝臣",interp:"宮の衛士が焚く火のように、夜は燃え昼は消えて、私も物思いに沈む。",x:35,y:1.05,z:26,ry:0.7},
-  {id:"waka_wi10",season:"winter",poem:"わが袖は潮干に見えぬ沖の石の　人こそ知らね乾く間もなし",auth:"二条院讃岐",interp:"私の袖は沖の石のように、人は知らなくとも乾く暇もない（涙で濡れている）。",x:-35,y:1.05,z:26,ry:-0.5},
+  {id:"waka_wi1",season:"winter",kind:"misc",poem:"夜をこめて鳥のそらねははかるとも　よに逢坂の関はゆるさじ",auth:"清少納言",interp:"夜のうちに鶏の鳴き真似で欺こうとしても、逢坂の関は決して通しません。",x:54,y:0.35,z:-20,ry:-0.5},
+  {id:"waka_wi2",season:"winter",kind:"winter",poem:"朝ぼらけ有明の月と見るまでに　吉野の里に降れる白雪",auth:"坂上是則",interp:"夜明けに有明の月かと思うほどに、吉野の里に白雪が降っている。",x:-54,y:0.35,z:-20,ry:0.6},
+  {id:"waka_wi3",season:"spring",kind:"spring",also:["winter"],poem:"君がため春の野に出でて若菜摘む　わが衣手に雪は降りつつ",auth:"光孝天皇",interp:"あなたのために春の野に若菜を摘みに出た。袖に雪が降り続けながら。",x:54,y:0.35,z:10,ry:-0.3},
+  {id:"waka_wi4",season:"winter",kind:"winter",also:["spring"],poem:"冬ながら空より花の散りくるは　雲のあなたは春にやあるらむ",auth:"清原深養父",interp:"冬なのに空から花が散ってくる。雲の向こうはもう春なのだろうか。",x:-54,y:0.35,z:10,ry:0.4},
+  {id:"waka_wi5",season:"winter",kind:"love",poem:"有馬山猪名の笹原風吹けば　いでそよ人を忘れやはする",auth:"大弐三位",interp:"有馬山の笹原に風が吹けば音がするように、どうしてあなたを忘れられましょう。",x:4,y:1.55,z:-5,ry:1.1},
+  {id:"waka_wi6",season:"winter",kind:"winter",poem:"淡路島通ふ千鳥の鳴く声に　幾夜寝覚めぬ須磨の関守",auth:"源兼昌",interp:"淡路島へ渡る千鳥の鳴く声に、何夜目覚めたことか、須磨の関守よ。",x:-4,y:1.55,z:-5,ry:-0.9},
+  {id:"waka_wi7",season:"winter",kind:"winter",also:["autumn"],poem:"朝ぼらけ宇治の川霧たえだえに　あらはれわたる瀬々の網代木",auth:"権中納言定頼",interp:"夜明けに宇治の川霧がたえだえに晴れて、瀬々の網代木が現れてくる。",x:35,y:1.05,z:2,ry:0.5},
+  {id:"waka_wi8",season:"winter",kind:"winter",poem:"田子の浦にうち出でてみれば白妙の　富士の高嶺に雪は降りつつ",auth:"山部赤人",interp:"田子の浦に出て見れば、白く輝く富士の高嶺に雪が降り続けている。",x:-35,y:1.05,z:2,ry:-0.3},
+  {id:"waka_wi9",season:"winter",kind:"love",poem:"御垣守衛士のたく火の夜は燃え　昼は消えつつ物をこそ思へ",auth:"大中臣能宣朝臣",interp:"宮の衛士が焚く火のように、夜は燃え昼は消えて、私も物思いに沈む。",x:35,y:1.05,z:26,ry:0.7},
+  {id:"waka_wi10",season:"winter",kind:"love",poem:"わが袖は潮干に見えぬ沖の石の　人こそ知らね乾く間もなし",auth:"二条院讃岐",interp:"私の袖は沖の石のように、人は知らなくとも乾く暇もない（涙で濡れている）。",x:-35,y:1.05,z:26,ry:-0.5},
   // 春 追加
-  {id:"waka_sp11",season:"spring",poem:"春の夜の闇はあやなし梅の花　色こそ見えね香やは隠るる",auth:"凡河内躬恒",interp:"春の夜の闇はつまらない。梅の花の色は見えなくとも、香りを隠すことはできないのだから。",x:10,y:0.35,z:19,ry:0.4},
-  {id:"waka_sp12",season:"spring",poem:"東風吹かばにほひおこせよ梅の花　主なしとて春な忘れそ",auth:"菅原道真",interp:"東風が吹いたら梅よ、香りを届けておくれ。主人がいないからといって春を忘れるな。",x:-10,y:0.35,z:19,ry:-0.6},
-  {id:"waka_sp13",season:"spring",poem:"久方の光のどけき春の日に　しづ心なく花の散るらむ",auth:"紀友則",interp:"光穏やかな春の日なのに、どうして花は落ち着きなく散るのか。",x:20,y:0.35,z:17,ry:1.0},
-  {id:"waka_sp14",season:"spring",poem:"わたの原漕ぎ出でて見れば久方の　雲居にまがふ沖つ白波",auth:"法性寺入道前関白太政大臣",interp:"大海原へ漕ぎ出して見れば、はるか空に紛れる沖の白波よ。",x:-20,y:0.35,z:17,ry:-1.1},
-  {id:"waka_sp15",season:"spring",poem:"朝ぼらけあるじを恋ひてうち泣くや　遠き声にも知らゆるものを",auth:"よみ人知らず",interp:"夜明けに主を恋しく泣いているのか、遠い声にも知れることよ。",x:0,y:0.35,z:22,ry:0.2},
-  {id:"waka_sp16",season:"spring",poem:"青柳の糸よりかくる春しもぞ　乱れて花のほころびにける",auth:"紀貫之",interp:"青柳の糸が垂れる春に、乱れるように花がほころんでいる。",x:15,y:0.35,z:21,ry:-0.8},
-  {id:"waka_sp17",season:"spring",poem:"たれをかも知る人にせむ高砂の　松も昔の友ならなくに",auth:"藤原興風",interp:"誰を知る人としようか。高砂の松も昔なじみではないのだから。",x:-15,y:0.35,z:21,ry:0.9},
-  {id:"waka_sp18",season:"spring",poem:"難波がた短き葦のふしの間も　逢はでこの世を過ぐしてよとや",auth:"伊勢大輔",interp:"難波潟の葦の節の短い間も逢わずに、この世を過ごせというのか。",x:28,y:0.35,z:16,ry:0.3},
-  {id:"waka_sp19",season:"spring",poem:"花さそふ嵐の庭の雪ならで　ふりゆくものはわが身なりけり",auth:"入道前太政大臣",interp:"花を誘う嵐が降らせる庭の雪ではなく、古りゆくのは我が身だったのだ。",x:-28,y:0.35,z:16,ry:-0.4},
-  {id:"waka_sp20",season:"autumn",poem:"見渡せば花も紅葉もなかりけり　浦の苫屋の秋の夕暮れ",auth:"藤原定家",interp:"見渡せば花も紅葉もない。浦の苫屋の秋の夕暮れよ。",x:8,y:1.55,z:-3,ry:0.6},
-  {id:"waka_sp21",season:"spring",poem:"春の歌とてよみ侍りける　霞たち木の芽もはるの雪降れば　花なき里も花ぞ散りける",auth:"紀貫之",interp:"霞がたち木の芽が張る春に雪が降れば、花のない里にも花が散るようだ。",x:-8,y:1.55,z:-3,ry:-0.7},
-  {id:"waka_sp22",season:"spring",poem:"梅が香に昔を問へば春の月　答へぬ影ぞ袖にうつれる",auth:"藤原家隆",interp:"梅の香りに昔を問えば、春の月は答えず、その影が袖に映るだけ。",x:22,y:0.35,z:14,ry:-0.5},
-  {id:"waka_sp23",season:"spring",poem:"忘れじの行く末まではかたければ　けふを限りの命ともがな",auth:"儀同三司母",interp:"忘れまいとの誓いが末永く続くとも限らないから、今日を最後の命にしたい。",x:-22,y:0.35,z:14,ry:0.4},
-  {id:"waka_sp24",season:"spring",poem:"あしびきの山鳥の尾のしだり尾の　ながながし夜をひとりかも寝む",auth:"柿本人麻呂",interp:"山鳥の長い尾のように、長い夜を一人で寝ることか。",x:32,y:0.35,z:12,ry:0.7},
-  {id:"waka_sp25",season:"spring",poem:"みかの原わきて流るるいづみ川　いつ見きとてか恋しかるらむ",auth:"中納言兼輔",interp:"みかの原を分けて流れる泉川よ。いつ見たからといって恋しいのか。",x:-32,y:0.35,z:12,ry:-0.8},
+  {id:"waka_sp11",season:"spring",kind:"spring",poem:"春の夜の闇はあやなし梅の花　色こそ見えね香やは隠るる",auth:"凡河内躬恒",interp:"春の夜の闇はつまらない。梅の花の色は見えなくとも、香りを隠すことはできないのだから。",x:10,y:0.35,z:19,ry:0.4},
+  {id:"waka_sp12",season:"spring",kind:"spring",poem:"東風吹かばにほひおこせよ梅の花　主なしとて春な忘れそ",auth:"菅原道真",interp:"東風が吹いたら梅よ、香りを届けておくれ。主人がいないからといって春を忘れるな。",x:-10,y:0.35,z:19,ry:-0.6},
+  {id:"waka_sp13",season:"spring",kind:"spring",poem:"久方の光のどけき春の日に　しづ心なく花の散るらむ",auth:"紀友則",interp:"光穏やかな春の日なのに、どうして花は落ち着きなく散るのか。",x:20,y:0.35,z:17,ry:1.0},
+  {id:"waka_sp14",season:"spring",kind:"misc",poem:"わたの原漕ぎ出でて見れば久方の　雲居にまがふ沖つ白波",auth:"法性寺入道前関白太政大臣",interp:"大海原へ漕ぎ出して見れば、はるか空に紛れる沖の白波よ。",x:-20,y:0.35,z:17,ry:-1.1},
+  {id:"waka_sp15",season:"spring",kind:"unknown",poem:"朝ぼらけあるじを恋ひてうち泣くや　遠き声にも知らゆるものを",auth:"よみ人知らず",interp:"夜明けに主を恋しく泣いているのか、遠い声にも知れることよ。",x:0,y:0.35,z:22,ry:0.2},
+  {id:"waka_sp16",season:"spring",kind:"spring",poem:"青柳の糸よりかくる春しもぞ　乱れて花のほころびにける",auth:"紀貫之",interp:"青柳の糸が垂れる春に、乱れるように花がほころんでいる。",x:15,y:0.35,z:21,ry:-0.8},
+  {id:"waka_sp17",season:"spring",kind:"misc",poem:"たれをかも知る人にせむ高砂の　松も昔の友ならなくに",auth:"藤原興風",interp:"誰を知る人としようか。高砂の松も昔なじみではないのだから。",x:-15,y:0.35,z:21,ry:0.9},
+  {id:"waka_sp18",season:"spring",kind:"love",poem:"難波がた短き葦のふしの間も　逢はでこの世を過ぐしてよとや",auth:"伊勢",interp:"難波潟の葦の節の短い間も逢わずに、この世を過ごせというのか。",x:28,y:0.35,z:16,ry:0.3},
+  {id:"waka_sp19",season:"spring",kind:"misc",also:["spring","winter"],poem:"花さそふ嵐の庭の雪ならで　ふりゆくものはわが身なりけり",auth:"入道前太政大臣",interp:"花を誘う嵐が降らせる庭の雪ではなく、古りゆくのは我が身だったのだ。",x:-28,y:0.35,z:16,ry:-0.4},
+  {id:"waka_sp20",season:"autumn",kind:"autumn",also:["spring"],poem:"見渡せば花も紅葉もなかりけり　浦の苫屋の秋の夕暮れ",auth:"藤原定家",interp:"見渡せば花も紅葉もない。浦の苫屋の秋の夕暮れよ。",x:8,y:1.55,z:-3,ry:0.6},
+  {id:"waka_sp21",season:"spring",kind:"spring",also:["winter"],poem:"霞たち木の芽もはるの雪降れば　花なき里も花ぞ散りける",auth:"紀貫之",interp:"霞がたち木の芽が張る春に雪が降れば、花のない里にも花が散るようだ。",x:-8,y:1.55,z:-3,ry:-0.7},
+  {id:"waka_sp22",season:"spring",kind:"spring",poem:"梅が香に昔を問へば春の月　答へぬ影ぞ袖にうつれる",auth:"藤原家隆",interp:"梅の香りに昔を問えば、春の月は答えず、その影が袖に映るだけ。",x:22,y:0.35,z:14,ry:-0.5},
+  {id:"waka_sp23",season:"spring",kind:"love",poem:"忘れじの行く末まではかたければ　けふを限りの命ともがな",auth:"儀同三司母",interp:"忘れまいとの誓いが末永く続くとも限らないから、今日を最後の命にしたい。",x:-22,y:0.35,z:14,ry:0.4},
+  {id:"waka_sp24",season:"autumn",kind:"love",also:["autumn"],poem:"あしびきの山鳥の尾のしだり尾の　ながながし夜をひとりかも寝む",auth:"柿本人麻呂",interp:"山鳥の長い尾のように、長い夜を一人で寝ることか。",x:32,y:0.35,z:12,ry:0.7},
+  {id:"waka_sp25",season:"spring",kind:"love",poem:"みかの原わきて流るるいづみ川　いつ見きとてか恋しかるらむ",auth:"中納言兼輔",interp:"みかの原を分けて流れる泉川よ。いつ見たからといって恋しいのか。",x:-32,y:0.35,z:12,ry:-0.8},
   // 夏 追加
-  {id:"waka_su11",season:"summer",poem:"天の原ふりさけ見れば春日なる　三笠の山に出でし月かも",auth:"阿倍仲麻呂",interp:"大空を見上げれば、春日の三笠山に出た月と同じ月か（唐の地で詠む）。",x:-8,y:0.35,z:22,ry:0.1},
-  {id:"waka_su12",season:"summer",poem:"わびぬれば今はた同じ難波なる　みをつくしても逢はむとぞ思ふ",auth:"元良親王",interp:"侘びしくなったのでどうせ同じこと。難波の澪標のように身を尽くしても逢おうと思う。",x:28,y:0.35,z:44,ry:0.9},
-  {id:"waka_su13",season:"summer",poem:"今はただ思ひ絶えなむとばかりを　人づてならで言ふよしもがな",auth:"左京大夫道雅",interp:"今はただ思い切ろうとだけ、人づてでなく直接言う方法があればいいのに。",x:-30,y:0.35,z:15,ry:-0.9},
-  {id:"waka_su14",season:"summer",poem:"めぐり逢ひて見しやそれとも分かぬ間に　雲がくれにし夜半の月かな",auth:"紫式部",interp:"久しぶりに逢ったのか分からないうちに、雲に隠れてしまった夜半の月のようだ。",x:30,y:0.35,z:22,ry:-0.6},
-  {id:"waka_su15",season:"summer",poem:"いにしへの奈良の都の八重桜　けふ九重ににほひぬるかな",auth:"伊勢大輔",interp:"昔の奈良の都の八重桜が、今日は宮中に美しく咲いたことよ。",x:-20,y:0.35,z:18,ry:0.5},
-  {id:"waka_su16",season:"summer",poem:"大江山いく野の道の遠ければ　まだふみも見ず天の橋立",auth:"小式部内侍",interp:"大江山を越え生野の道は遠いので、天の橋立はまだ踏んでもいないし文も見ていない。",x:22,y:0.35,z:40,ry:0.3},
-  {id:"waka_su17",season:"summer",poem:"あらざらむこの世のほかの思ひ出に　今ひとたびの逢ふこともがな",auth:"和泉式部",interp:"もうすぐ死にゆくこの世の思い出に、もう一度逢いたいものよ。",x:20,y:0.35,z:18,ry:-0.4},
-  {id:"waka_su18",season:"summer",poem:"やすらはで寝なましものを小夜更けて　かたぶくまでの月を見しかな",auth:"赤染衛門",interp:"ためらわずに寝ればよかったのに、夜更けて月が傾くまで待ってしまった。",x:35,y:1.05,z:28,ry:0.6},
-  {id:"waka_su19",season:"summer",poem:"かくとだにえやはいぶきのさしも草　さしも知らじな燃ゆる思ひを",auth:"藤原実方朝臣",interp:"こうだとも言えない。燃えるわが思いを伝える言葉もないことよ。",x:-35,y:1.05,z:28,ry:-0.7},
-  {id:"waka_su20",season:"summer",poem:"有明のつれなく見えし別れより　暁ばかり憂きものはなし",auth:"壬生忠岐",interp:"有明の月が冷たく見えた別れの夜から、夜明けほどつらいものはない。",x:0,y:0.35,z:14,ry:-0.5},
-  {id:"waka_su21",season:"summer",poem:"由良の門を渡る舟人かぢを絶え　行方も知らぬ恋の道かな",auth:"曽禰好忠",interp:"由良の瀬戸を渡る舟人が舵を失うように、行方も知れぬ恋の道よ。",x:-16,y:0.35,z:14,ry:0.4},
-  {id:"waka_su22",season:"summer",poem:"忘れては夢かとぞ思ふ思ひきや　雪踏み分けて君を見むとは",auth:"藤原忠平",interp:"忘れれば夢かと思う。雪を踏み分けてあなたに逢おうとは思いもよらなかった。",x:16,y:0.35,z:14,ry:0.8},
-  {id:"waka_su23",season:"summer",poem:"瀬をはやみ岩にせかるる滝川の　われても末に逢はむとぞ思ふ",auth:"崇徳院",interp:"川の瀬が速く岩に当たる滝川が二つに分かれても末に合流するように、また逢おう。",x:28,y:0.35,z:14,ry:-0.9},
-  {id:"waka_su24",season:"summer",poem:"音にきく高師の浜のあだ波は　かけじや袖のぬれもこそすれ",auth:"祐子内親王家紀伊",interp:"評判に聞く高師の浜の波は心変わりと聞く。袖が濡れてはと用心している。",x:28,y:0.35,z:32,ry:0.2},
-  {id:"waka_su25",season:"summer",poem:"心にもあらでうき世にながらへば　恋しかるべき夜半の月かな",auth:"三条院",interp:"心ならずもこの世に生き続けるなら、この夜半の月が恋しくなるだろう。",x:-28,y:0.35,z:14,ry:-0.3},
+  {id:"waka_su11",season:"summer",kind:"travel",also:["autumn"],poem:"天の原ふりさけ見れば春日なる　三笠の山に出でし月かも",auth:"阿倍仲麻呂",interp:"大空を見上げれば、春日の三笠山に出た月と同じ月か（唐の地で詠む）。",x:-8,y:0.35,z:22,ry:0.1},
+  {id:"waka_su12",season:"summer",kind:"love",poem:"わびぬれば今はた同じ難波なる　みをつくしても逢はむとぞ思ふ",auth:"元良親王",interp:"侘びしくなったのでどうせ同じこと。難波の澪標のように身を尽くしても逢おうと思う。",x:28,y:0.35,z:44,ry:0.9},
+  {id:"waka_su13",season:"summer",kind:"love",poem:"今はただ思ひ絶えなむとばかりを　人づてならで言ふよしもがな",auth:"左京大夫道雅",interp:"今はただ思い切ろうとだけ、人づてでなく直接言う方法があればいいのに。",x:-30,y:0.35,z:15,ry:-0.9},
+  {id:"waka_su14",season:"summer",kind:"misc",also:["autumn"],poem:"めぐり逢ひて見しやそれとも分かぬ間に　雲がくれにし夜半の月かな",auth:"紫式部",interp:"久しぶりに逢ったのか分からないうちに、雲に隠れてしまった夜半の月のようだ。",x:30,y:0.35,z:22,ry:-0.6},
+  {id:"waka_su15",season:"spring",kind:"spring",poem:"いにしへの奈良の都の八重桜　けふ九重ににほひぬるかな",auth:"伊勢大輔",interp:"昔の奈良の都の八重桜が、今日は宮中に美しく咲いたことよ。",x:-23.5,y:0.35,z:17.5,ry:0.5},
+  {id:"waka_su16",season:"summer",kind:"misc",poem:"大江山いく野の道の遠ければ　まだふみも見ず天の橋立",auth:"小式部内侍",interp:"大江山を越え生野の道は遠いので、天の橋立はまだ踏んでもいないし文も見ていない。",x:22,y:0.35,z:40,ry:0.3},
+  {id:"waka_su17",season:"summer",kind:"love",poem:"あらざらむこの世のほかの思ひ出に　今ひとたびの逢ふこともがな",auth:"和泉式部",interp:"もうすぐ死にゆくこの世の思い出に、もう一度逢いたいものよ。",x:20,y:0.35,z:18,ry:-0.4},
+  {id:"waka_su18",season:"summer",kind:"love",also:["autumn"],poem:"やすらはで寝なましものを小夜更けて　かたぶくまでの月を見しかな",auth:"赤染衛門",interp:"ためらわずに寝ればよかったのに、夜更けて月が傾くまで待ってしまった。",x:35,y:1.05,z:28,ry:0.6},
+  {id:"waka_su19",season:"summer",kind:"love",poem:"かくとだにえやはいぶきのさしも草　さしも知らじな燃ゆる思ひを",auth:"藤原実方朝臣",interp:"こうだとも言えない。燃えるわが思いを伝える言葉もないことよ。",x:-35,y:1.05,z:28,ry:-0.7},
+  {id:"waka_su20",season:"summer",kind:"love",also:["autumn"],poem:"有明のつれなく見えし別れより　暁ばかり憂きものはなし",auth:"壬生忠岑",interp:"有明の月が冷たく見えた別れの夜から、夜明けほどつらいものはない。",x:0,y:0.35,z:14,ry:-0.5},
+  {id:"waka_su21",season:"summer",kind:"love",poem:"由良の門を渡る舟人かぢを絶え　行方も知らぬ恋の道かな",auth:"曽禰好忠",interp:"由良の瀬戸を渡る舟人が舵を失うように、行方も知れぬ恋の道よ。",x:-16,y:0.35,z:14,ry:0.4},
+  {id:"waka_su22",season:"winter",kind:"misc",also:["winter"],poem:"忘れては夢かとぞ思ふ思ひきや　雪踏み分けて君を見むとは",auth:"在原業平",interp:"忘れれば夢かと思う。雪を踏み分けてあなたに逢おうとは思いもよらなかった。",x:16,y:0.35,z:14,ry:0.8},
+  {id:"waka_su23",season:"summer",kind:"love",also:["summer"],poem:"瀬をはやみ岩にせかるる滝川の　われても末に逢はむとぞ思ふ",auth:"崇徳院",interp:"川の瀬が速く岩に当たる滝川が二つに分かれても末に合流するように、また逢おう。",x:28,y:0.35,z:14,ry:-0.9},
+  {id:"waka_su24",season:"summer",kind:"love",poem:"音にきく高師の浜のあだ波は　かけじや袖のぬれもこそすれ",auth:"祐子内親王家紀伊",interp:"評判に聞く高師の浜の波は心変わりと聞く。袖が濡れてはと用心している。",x:28,y:0.35,z:32,ry:0.2},
+  {id:"waka_su25",season:"summer",kind:"misc",also:["autumn"],poem:"心にもあらでうき世にながらへば　恋しかるべき夜半の月かな",auth:"三条院",interp:"心ならずもこの世に生き続けるなら、この夜半の月が恋しくなるだろう。",x:-28,y:0.35,z:14,ry:-0.3},
   // 秋 追加
-  {id:"waka_au11",season:"autumn",poem:"立ち別れいなばの山の峯に生ふる　まつとし聞かば今帰り来む",auth:"中納言行平",interp:"別れて因幡の山に行くが、松のように待つと聞いたらすぐに帰ってくる。",x:44,y:0.35,z:-16,ry:-0.5},
-  {id:"waka_au12",season:"autumn",poem:"さびしさはその色としもなかりけり　槙立つ山の秋の夕暮れ",auth:"寂蓮法師",interp:"寂しさとはこの色ということではないが、槙が立つ山の秋の夕暮れよ。",x:-44,y:0.35,z:-16,ry:0.6},
-  {id:"waka_au13",season:"autumn",poem:"君がため惜しからざりし命さへ　長くもがなと思ひけるかな",auth:"藤原義孝",interp:"あなたのためなら惜しくもなかった命なのに、長くあってほしいと思うようになったよ。",x:44,y:0.35,z:-8,ry:-0.3},
-  {id:"waka_au14",season:"autumn",poem:"長からむ心も知らず黒髪の　乱れて今朝は物をこそ思へ",auth:"待賢門院堀河",interp:"末永いかどうかもわからない。黒髪の乱れるように今朝は物思いにふける。",x:-44,y:0.35,z:-8,ry:0.4},
-  {id:"waka_au15",season:"autumn",poem:"わが袖は山の端ならぬものゆゑに　入る日を見ては暮れぬとぞ思ふ",auth:"宮内卿",interp:"私の袖は山の端ではないのに、日が沈むのを見ては暮れたと思う（涙で）。",x:10,y:1.45,z:-35,ry:0.5},
-  {id:"waka_au16",season:"autumn",poem:"秋風にたなびく雲の絶え間より　もれいづる月の影のさやけさ",auth:"左京大夫顕輔",interp:"秋風にたなびく雲の切れ間から漏れ出る月の光の清らかさよ。",x:-10,y:1.45,z:-35,ry:-0.6},
-  {id:"waka_au17",season:"autumn",poem:"逢ひ見ての後の心に比ぶれば　昔はものを思はざりけり",auth:"権中納言敦忠",interp:"逢って見た後の心に比べれば、昔は何も思わなかったのだなあ。",x:20,y:1.15,z:-28,ry:0.3},
-  {id:"waka_au18",season:"autumn",poem:"起きもせず寝もせで夜を明かしては　春の物とて眺め暮らしつ",auth:"相模",interp:"起きもせず寝もせず夜を明かし、春のものとして眺めて暮らした。",x:-20,y:1.15,z:-28,ry:-0.4},
-  {id:"waka_au19",season:"autumn",poem:"新古今の時代の歌なれど秋に　吹く嵐に散るもみぢ葉は竜田川　錦と見えて流れゆくかな",auth:"よみ人知らず",interp:"嵐に散る紅葉は竜田川を錦のように流れゆく。",x:35,y:0.35,z:-50,ry:0.6},
-  {id:"waka_au20",season:"autumn",poem:"もの思へば沢の蛍もわが身より　あくがれ出づる魂かとぞ見る",auth:"和泉式部",interp:"物思いをしていると、沢の蛍も私の魂がさ迷い出たものかと見える。",x:-35,y:0.35,z:-50,ry:-0.7},
-  {id:"waka_au21",season:"autumn",poem:"夕されば門田の稲葉おとづれて　あしのまろやに秋風ぞ吹く",auth:"大納言経信",interp:"夕方になると門田の稲葉を訪れて、葦の丸屋に秋風が吹いている。",x:16,y:0.35,z:-46,ry:-0.3},
-  {id:"waka_au22",season:"autumn",poem:"み山には嵐吹くらし遠里の　梢に秋の色ぞ見えける",auth:"よみ人知らず",interp:"山には嵐が吹いているらしい。遠くの里の梢に秋の色が見える。",x:-16,y:0.35,z:-46,ry:0.2},
-  {id:"waka_au23",season:"autumn",poem:"よもすがら物思ふ頃は明けやらで　ねやのひまさへつれなかりけり",auth:"藤原俊成女",interp:"夜通し物思いする頃は夜が明けず、寝室の隙間さえもつれない。",x:26,y:0.35,z:-44,ry:0.5},
-  {id:"waka_au24",season:"autumn",poem:"山川に風のかけたるしがらみは　流れもあへぬ紅葉なりけり",auth:"春道列樹",interp:"山川に風がかけた柵は流れも止まれぬ紅葉だったのだ。",x:-26,y:0.35,z:-44,ry:-0.5},
-  {id:"waka_au25",season:"autumn",poem:"あけぬれば暮るるものとは知りながら　なほうらめしき朝ぼらけかな",auth:"藤原道信朝臣",interp:"夜が明ければ暮れるものとは知りながら、やはり恨めしい夜明けよ。",x:6,y:1.35,z:-12,ry:0.8},
+  {id:"waka_au11",season:"autumn",kind:"travel",poem:"立ち別れいなばの山の峯に生ふる　まつとし聞かば今帰り来む",auth:"中納言行平",interp:"別れて因幡の山に行くが、松のように待つと聞いたらすぐに帰ってくる。",x:44,y:0.35,z:-16,ry:-0.5},
+  {id:"waka_au12",season:"autumn",kind:"autumn",poem:"さびしさはその色としもなかりけり　槙立つ山の秋の夕暮れ",auth:"寂蓮法師",interp:"寂しさとはこの色ということではないが、槙が立つ山の秋の夕暮れよ。",x:-44,y:0.35,z:-16,ry:0.6},
+  {id:"waka_au13",season:"autumn",kind:"love",poem:"君がため惜しからざりし命さへ　長くもがなと思ひけるかな",auth:"藤原義孝",interp:"あなたのためなら惜しくもなかった命なのに、長くあってほしいと思うようになったよ。",x:44,y:0.35,z:-8,ry:-0.3},
+  {id:"waka_au14",season:"autumn",kind:"love",poem:"長からむ心も知らず黒髪の　乱れて今朝は物をこそ思へ",auth:"待賢門院堀河",interp:"末永いかどうかもわからない。黒髪の乱れるように今朝は物思いにふける。",x:-44,y:0.35,z:-8,ry:0.4},
+  {id:"waka_au15",season:"autumn",kind:"unknown",poem:"わが袖は山の端ならぬものゆゑに　入る日を見ては暮れぬとぞ思ふ",auth:"宮内卿",interp:"私の袖は山の端ではないのに、日が沈むのを見ては暮れたと思う（涙で）。",x:10,y:1.45,z:-35,ry:0.5},
+  {id:"waka_au16",season:"autumn",kind:"autumn",poem:"秋風にたなびく雲の絶え間より　もれいづる月の影のさやけさ",auth:"左京大夫顕輔",interp:"秋風にたなびく雲の切れ間から漏れ出る月の光の清らかさよ。",x:-10,y:1.45,z:-35,ry:-0.6},
+  {id:"waka_au17",season:"autumn",kind:"love",poem:"逢ひ見ての後の心に比ぶれば　昔はものを思はざりけり",auth:"権中納言敦忠",interp:"逢って見た後の心に比べれば、昔は何も思わなかったのだなあ。",x:20,y:1.15,z:-28,ry:0.3},
+  {id:"waka_au18",season:"spring",kind:"love",also:["spring"],poem:"起きもせず寝もせで夜を明かしては　春の物とて眺め暮らしつ",auth:"在原業平",interp:"起きもせず寝もせず夜を明かし、春のものとして眺めて暮らした。",x:-20,y:1.15,z:-28,ry:-0.4},
+  {id:"waka_au19",season:"autumn",kind:"unknown",also:["autumn"],poem:"秋に吹く嵐に散るもみぢ葉は　竜田川錦と見えて流れゆくかな",auth:"よみ人知らず",interp:"嵐に散る紅葉は竜田川を錦のように流れゆく。",x:35,y:0.35,z:-50,ry:0.6},
+  {id:"waka_au20",season:"summer",kind:"misc",also:["summer"],poem:"もの思へば沢の蛍もわが身より　あくがれ出づる魂かとぞ見る",auth:"和泉式部",interp:"物思いをしていると、沢の蛍も私の魂がさ迷い出たものかと見える。",x:-35,y:0.35,z:-50,ry:-0.7},
+  {id:"waka_au21",season:"autumn",kind:"autumn",poem:"夕されば門田の稲葉おとづれて　あしのまろやに秋風ぞ吹く",auth:"大納言経信",interp:"夕方になると門田の稲葉を訪れて、葦の丸屋に秋風が吹いている。",x:16,y:0.35,z:-46,ry:-0.3},
+  {id:"waka_au22",season:"autumn",kind:"unknown",also:["autumn"],poem:"み山には嵐吹くらし遠里の　梢に秋の色ぞ見えける",auth:"よみ人知らず",interp:"山には嵐が吹いているらしい。遠くの里の梢に秋の色が見える。",x:-16,y:0.35,z:-46,ry:0.2},
+  {id:"waka_au23",season:"autumn",kind:"love",poem:"よもすがら物思ふ頃は明けやらで　ねやのひまさへつれなかりけり",auth:"俊恵法師",interp:"夜通し物思いする頃は夜が明けず、寝室の隙間さえもつれない。",x:26,y:0.35,z:-44,ry:0.5},
+  {id:"waka_au24",season:"autumn",kind:"autumn",poem:"山川に風のかけたるしがらみは　流れもあへぬ紅葉なりけり",auth:"春道列樹",interp:"山川に風がかけた柵は流れも止まれぬ紅葉だったのだ。",x:-26,y:0.35,z:-44,ry:-0.5},
+  {id:"waka_au25",season:"autumn",kind:"love",poem:"あけぬれば暮るるものとは知りながら　なほうらめしき朝ぼらけかな",auth:"藤原道信朝臣",interp:"夜が明ければ暮れるものとは知りながら、やはり恨めしい夜明けよ。",x:6,y:1.35,z:-12,ry:0.8},
   // 冬 追加
-  {id:"waka_wi11",season:"winter",poem:"今こむと言ひしばかりに長月の　有明の月を待ち出でつるかな",auth:"素性法師",interp:"「すぐ来る」と言ったばかりに、有明の月が出るまで待ち続けてしまった。",x:54,y:0.35,z:-30,ry:-0.4},
-  {id:"waka_wi12",season:"autumn",poem:"み吉野の山の秋風さ夜ふけて　故郷寒く衣打つなり",auth:"参議雅経",interp:"吉野の山に秋風が吹き、夜が更けて故郷では衣打つ音が聞こえる。",x:-54,y:0.35,z:-30,ry:0.5},
-  {id:"waka_wi13",season:"winter",poem:"浅茅生の小野の篠原しのぶれど　あまりてなどか人の恋しき",auth:"参議等",interp:"浅茅が生い茂る野原で忍ぶのだが、あまりにもあなたが恋しくてどうしようもない。",x:54,y:0.35,z:-40,ry:-0.6},
-  {id:"waka_wi14",season:"autumn",poem:"吹くからに秋の草木のしをるれば　むべ山風を嵐といふらむ",auth:"文屋康秀",interp:"吹くだけで秋の草木がしおれるから、もっともや山風を嵐というのだろう。",x:-54,y:0.35,z:-40,ry:0.7},
-  {id:"waka_wi15",season:"winter",poem:"山里は冬ぞさびしさまさりける　人目も草もかれぬと思へば",auth:"源宗于朝臣",interp:"山里は冬こそ寂しさが増す。人の訪れも草も枯れ果てると思うと。",x:4,y:1.55,z:-7,ry:0.9},
-  {id:"waka_wi16",season:"winter",poem:"思ひわびさても命はあるものを　憂きに堪へぬは涙なりけり",auth:"道因法師",interp:"思い悩んでも命はあるのに、辛さに堪えられないのは涙だったのだ。",x:-4,y:1.55,z:-7,ry:-0.8},
-  {id:"waka_wi17",season:"winter",poem:"世の中よ道こそなけれ思ひ入る　山の奥にも鹿ぞ鳴くなる",auth:"藤原俊成",interp:"この世に逃げ道はない。思い詰めて入った山の奥でも鹿が鳴いている。",x:45,y:0.35,z:5,ry:-0.4},
-  {id:"waka_wi18",season:"summer",poem:"ほととぎす鳴きつる雲の行方より　細まる川のながれ絶えずも",auth:"よみ人知らず",interp:"ほととぎすが鳴いた雲の方向から、細い川の流れが絶えることなく続く。",x:-26,y:0.35,z:12,ry:0.3},
-  {id:"waka_wi19",season:"winter",poem:"むすぶ手のしづくに濁る山の井の　あかでも人に別れぬるかな",auth:"西行法師",interp:"手で掬った水しずくで濁る山の清水のように、思いが晴れぬまま別れてしまった。",x:54,y:0.35,z:0,ry:-0.5},
-  {id:"waka_wi20",season:"winter",poem:"契りきなかたみに袖をしぼりつつ　末の松山波越さじとは",auth:"清原元輔",interp:"誓ったではないか。互いに袖を絞りながら末の松山を波が越えないように、変わらぬと。",x:-54,y:0.35,z:0,ry:0.6},
-  {id:"waka_wi21",season:"winter",poem:"来ぬ人をまつほの浦の夕なぎに　焼くや藻塩の身もこがれつつ",auth:"藤原定家",interp:"来ぬ人を待つ松帆の浦の夕凪に、焼く藻塩のように私の身も焦がれている。",x:45,y:0.35,z:-5,ry:-0.3},
-  {id:"waka_wi22",season:"winter",poem:"人もをし人もうらめし味気なく　世を思ふゆゑにもの思ふ身は",auth:"後鳥羽院",interp:"人も愛しく人も恨めしい。この世を何とも思えないために物思う身よ。",x:-45,y:0.35,z:-5,ry:0.2},
-  {id:"waka_wi23",season:"winter",poem:"大空の月の光し清ければ　影見し水ぞまづこほりける",auth:"紀友則",interp:"大空の月の光が清らかなので、その影を映した水がまず凍るのだ。",x:54,y:0.35,z:20,ry:-0.6},
-  {id:"waka_wi24",season:"winter",poem:"百敷や古き軒端のしのぶにも　なほあまりある昔なりけり",auth:"順徳院",interp:"宮中の古い軒端のしのぶ草を見ても、なお余りある昔の栄華よ。",x:-54,y:0.35,z:20,ry:0.7},
-  {id:"waka_wi25",season:"spring",poem:"花の香を風のたよりにたぐへてぞ　鶯誘ふしるべにはやる",auth:"紀貫之",interp:"花の香を風の便りに乗せて、鶯を誘う道しるべとする。",x:4,y:0.35,z:-55,ry:0.5},
+  {id:"waka_wi11",season:"autumn",kind:"love",also:["autumn"],poem:"今こむと言ひしばかりに長月の　有明の月を待ち出でつるかな",auth:"素性法師",interp:"「すぐ来る」と言ったばかりに、有明の月が出るまで待ち続けてしまった。",x:54,y:0.35,z:-30,ry:-0.4},
+  {id:"waka_wi12",season:"autumn",kind:"autumn",poem:"み吉野の山の秋風さ夜ふけて　故郷寒く衣打つなり",auth:"参議雅経",interp:"吉野の山に秋風が吹き、夜が更けて故郷では衣打つ音が聞こえる。",x:-54,y:0.35,z:-30,ry:0.5},
+  {id:"waka_wi13",season:"winter",kind:"love",poem:"浅茅生の小野の篠原しのぶれど　あまりてなどか人の恋しき",auth:"参議等",interp:"浅茅が生い茂る野原で忍ぶのだが、あまりにもあなたが恋しくてどうしようもない。",x:54,y:0.35,z:-40,ry:-0.6},
+  {id:"waka_wi14",season:"autumn",kind:"autumn",poem:"吹くからに秋の草木のしをるれば　むべ山風を嵐といふらむ",auth:"文屋康秀",interp:"吹くだけで秋の草木がしおれるから、もっともや山風を嵐というのだろう。",x:-54,y:0.35,z:-40,ry:0.7},
+  {id:"waka_wi15",season:"winter",kind:"winter",poem:"山里は冬ぞさびしさまさりける　人目も草もかれぬと思へば",auth:"源宗于朝臣",interp:"山里は冬こそ寂しさが増す。人の訪れも草も枯れ果てると思うと。",x:4,y:1.55,z:-7,ry:0.9},
+  {id:"waka_wi16",season:"winter",kind:"love",poem:"思ひわびさても命はあるものを　憂きに堪へぬは涙なりけり",auth:"道因法師",interp:"思い悩んでも命はあるのに、辛さに堪えられないのは涙だったのだ。",x:-4,y:1.55,z:-7,ry:-0.8},
+  {id:"waka_wi17",season:"winter",kind:"misc",also:["autumn"],poem:"世の中よ道こそなけれ思ひ入る　山の奥にも鹿ぞ鳴くなる",auth:"藤原俊成",interp:"この世に逃げ道はない。思い詰めて入った山の奥でも鹿が鳴いている。",x:45,y:0.35,z:5,ry:-0.4},
+  {id:"waka_wi18",season:"summer",kind:"unknown",also:["summer"],poem:"ほととぎす鳴きつる雲の行方より　細まる川のながれ絶えずも",auth:"よみ人知らず",interp:"ほととぎすが鳴いた雲の方向から、細い川の流れが絶えることなく続く。",x:-26,y:0.35,z:12,ry:0.3},
+  {id:"waka_wi19",season:"winter",kind:"travel",also:["summer"],poem:"むすぶ手のしづくに濁る山の井の　あかでも人に別れぬるかな",auth:"紀貫之",interp:"手で掬った水しずくで濁る山の清水のように、思いが晴れぬまま別れてしまった。",x:54,y:0.35,z:0,ry:-0.5},
+  {id:"waka_wi20",season:"winter",kind:"love",poem:"契りきなかたみに袖をしぼりつつ　末の松山波越さじとは",auth:"清原元輔",interp:"誓ったではないか。互いに袖を絞りながら末の松山を波が越えないように、変わらぬと。",x:-54,y:0.35,z:0,ry:0.6},
+  {id:"waka_wi21",season:"winter",kind:"love",also:["summer"],poem:"来ぬ人をまつほの浦の夕なぎに　焼くや藻塩の身もこがれつつ",auth:"藤原定家",interp:"来ぬ人を待つ松帆の浦の夕凪に、焼く藻塩のように私の身も焦がれている。",x:45,y:0.35,z:-5,ry:-0.3},
+  {id:"waka_wi22",season:"winter",kind:"misc",poem:"人もをし人もうらめし味気なく　世を思ふゆゑにもの思ふ身は",auth:"後鳥羽院",interp:"人も愛しく人も恨めしい。この世を何とも思えないために物思う身よ。",x:-45,y:0.35,z:-5,ry:0.2},
+  {id:"waka_wi23",season:"winter",kind:"winter",also:["autumn"],poem:"大空の月の光し清ければ　影見し水ぞまづこほりける",auth:"よみ人知らず",interp:"大空の月の光が清らかなので、その影を映した水がまず凍るのだ。",x:54,y:0.35,z:20,ry:-0.6},
+  {id:"waka_wi24",season:"winter",kind:"misc",also:["autumn"],poem:"百敷や古き軒端のしのぶにも　なほあまりある昔なりけり",auth:"順徳院",interp:"宮中の古い軒端のしのぶ草を見ても、なお余りある昔の栄華よ。",x:-54,y:0.35,z:20,ry:0.7},
+  {id:"waka_wi25",season:"spring",kind:"spring",poem:"花の香を風のたよりにたぐへてぞ　鶯誘ふしるべにはやる",auth:"紀友則",interp:"花の香を風の便りに乗せて、鶯を誘う道しるべとする。",x:4,y:0.35,z:-55,ry:0.5},
 ];
 /* APP_WAKA_EMBED_END */
 // ITEMS に動的登録
-const _WAKA_NUM=["一","二","三","四","五","六","七","八","九","十"];
 const _WAKA_SN={spring:"春",summer:"夏",autumn:"秋",winter:"冬"};
-WAKA_DATA.forEach((w,i)=>{
-  const sn=_WAKA_SN[w.season];
-  const num=_WAKA_NUM[parseInt(w.id.slice(-2))||parseInt(w.id.slice(-1))-1]||String(i+1);
+/* 歌の分け方(kind)の順番と呼び名。四季に当てはまらない歌は恋・旅などに分ける */
+const WAKA_KINDS=["spring","summer","autumn","winter","love","travel","misc","unknown"];
+const WAKA_KIND_NAME={spring:"春",summer:"夏",autumn:"秋",winter:"冬",love:"恋",travel:"旅と別れ",misc:"雑(ぞう)",unknown:"出典を確認中"};
+function wakaKindLabel(w){return w.kind==="unknown"?"出典を確認中の歌":w.kind==="misc"?"雑(ぞう)の歌":WAKA_KIND_NAME[w.kind]+"の歌";}
+function _wakaKan(n){const d="〇一二三四五六七八九";return n<10?d[n]:(n<20?"":d[Math.floor(n/10)])+"十"+(n%10?d[n%10]:"");}
+const _wakaCount={};
+WAKA_DATA.forEach(w=>{
+  const sn={love:"恋",travel:"旅",misc:"雑",unknown:"無名"}[w.kind]||_WAKA_SN[w.kind];
+  const num=_wakaKan(_wakaCount[w.kind]=(_wakaCount[w.kind]||0)+1);
   ITEMS[w.id]={n:`${sn}の短冊 ${num}`,k:w.poem.slice(0,8)+"…",cat:"w",
     d:`${w.poem}（${w.auth}）`,t:w.interp};
 });
@@ -14825,7 +14888,7 @@ const NPC_DIALOGUES={
     "和歌の返しは、三日のうちにお届けするのが恋の作法とか。",
     "几帳の陰から覗くのは、はしたないことと承知の上でございます。"],
   kikoshi:["簀子より先へ進むには、まだ便りが足りぬようだ。","一目だけでも、お姿を拝したいものだ。","この歌を、女房どのに託していただけまいか。",
-    "直衣の色を選ぶにも品格が要る。今日は控えめな鈍色にしてみた。",
+    "直衣の色を選ぶにも品格が要る。今日は控えめな縹(はなだ)色にしてみた。",
     "牛車の榻(しじ)に足をかける仕草にも、家柄が表れるというもの。",
     "垣間見とは無粋な真似だが、御簾の内の気配だけでも心が乱れる。",
     "和歌の返しが遅れれば、それだけで見限られてしまうのが恋の怖さよ。"],
@@ -15653,7 +15716,7 @@ function showWakaReveal(id){
   const it=ITEMS[id];if(!it)return;
   const w=WAKA_DATA.find(w=>w.id===id);if(!w)return;
   const snLabel={spring:"🌸 春の歌",summer:"🌿 夏の歌",autumn:"🍂 秋の歌",winter:"❄ 冬の歌"};
-  $("wakaRevSeason").textContent=snLabel[w.season]||"和歌短冊";
+  $("wakaRevSeason").textContent=snLabel[w.kind]||wakaKindLabel(w);
   // 五・七・五・七・七の5句に分けて縦書き右→左に表示
   $("wakaRevPoem").innerHTML=splitWaka2Lines(w.poem).map(s=>`<div>${s}</div>`).join("");
   $("wakaRevAuth").textContent="― "+w.auth;
@@ -15759,23 +15822,23 @@ function setCodexTab(tab){
 }
 function renderWakaPage(){
   const snName={spring:"🌸 春",summer:"🌿 夏",autumn:"🍂 秋",winter:"❄ 冬"};
-  const snOrder=["spring","summer","autumn","winter"];
   const wakaItems=WAKA_DATA;
   const collected=wakaItems.filter(w=>codexUnlocked.has(w.id)).length;
   $("codexWakaProgress").textContent=`和歌集 ${collected} / ${wakaItems.length} 首　(季節を切り替えて邸内を探索しよう)`;
   const list=$("wakaList");list.textContent="";
-  snOrder.forEach(sn=>{
+  WAKA_KINDS.forEach(sn=>{
     const hdr=document.createElement("div");
     hdr.style.cssText="font-family:var(--serif);font-size:15px;color:var(--shu);margin:14px 0 6px;letter-spacing:.1em;border-bottom:1px solid #b89b56;padding-bottom:4px";
-    hdr.textContent=snName[sn]+"の和歌";list.appendChild(hdr);
-    wakaItems.filter(w=>w.season===sn).forEach(w=>{
+    hdr.textContent=sn==="unknown"?"出典を確認中の歌":(snName[sn]||WAKA_KIND_NAME[sn])+"の和歌";list.appendChild(hdr);
+    if(sn==="unknown"){const nt=document.createElement("p");nt.style.cssText="font-size:12px;color:#7a6242;margin:0 0 6px;line-height:1.7";nt.textContent="どの歌集の歌か、まだ確かめられていません。引用や発表には使わないでください。";list.appendChild(nt);}
+    wakaItems.filter(w=>w.kind===sn).forEach(w=>{
       const open=codexUnlocked.has(w.id);
       const row=document.createElement("div");
-      row.className="waka-row"+(open?"":" locked");
+      row.className="waka-row"+(open?"":" locked");row.dataset.waka=w.id;
       if(open){
         row.innerHTML=`<b>— ${w.auth} —</b><div class="waka-poem">${w.poem}</div><small>${ITEMS[w.id]?.t||""}</small>`;
       }else{
-        row.innerHTML=`<b style="font-size:12px;color:#9a7c5a">${snName[w.season]}の短冊 — 未発見</b><div class="waka-poem" style="font-size:13px;color:#b0997a;letter-spacing:.05em">邸のどこかに隠れている…</div>`;
+        row.innerHTML=`<b style="font-size:12px;color:#9a7c5a">${wakaKindLabel(w)} — 未発見</b><div class="waka-poem" style="font-size:13px;color:#b0997a;letter-spacing:.05em">${_WAKA_SN[w.season]}の邸のどこかに隠れている…</div>`;
       }
       list.appendChild(row);
     });
@@ -16369,17 +16432,17 @@ $("historyPanel").addEventListener("click",e=>{if(e.target===$("historyPanel"))h
    前後にずれるため、gm/gd に代表的な新暦の時期(概算)を持たせる。今日は何の日/散策演出の判定は
    新暦(gm,gd)で行い、表示では旧暦と新暦の両方を示す。 */
 const KOYOMI_EVENTS=[
-  {m:1,d:1,gm:2,gd:4,title:"元日節会",kana:"がんじつのせちえ",text:"天皇が大極殿・清涼殿で年始の政をはじめ、群臣から祝賀を受ける。一年で最も重んじられた宮中儀式。旧暦元日は新暦では立春前後にあたる。"},
-  {m:1,d:7,gm:2,gd:10,title:"白馬節会",kana:"あおうまのせちえ",text:"左右馬寮が引く白馬(あおうま)を清涼殿の庭で天覧し、一年の邪気を払う。七草粥を食す日でもある。"},
+  {m:1,d:1,gm:2,gd:4,title:"元日節会",kana:"がんじつのせちえ",text:"元日の祝賀のあと、天皇が群臣をもてなす宴。はじめは豊楽院(ぶらくいん)、のちに紫宸殿(ししんでん)で開かれた。旧暦元日は新暦では立春前後にあたる。"},
+  {m:1,d:7,gm:2,gd:10,title:"白馬節会",kana:"あおうまのせちえ",text:"左右馬寮が引く白馬(あおうま)を天皇が見て、一年の邪気を払う。場所は、はじめは豊楽院、のちに紫宸殿の前庭。七草粥を食す日でもある。"},
   {m:1,d:10,gm:2,gd:12,title:"子日の遊び",kana:"ねのひのあそび",text:"正月最初の子(ね)の日、野に出て若菜を摘み、小松を根ごと引いて長寿を祈る春の行楽(旧暦の干支の日にあたるため日は目安)。"},
   {m:1,d:15,gm:2,gd:19,title:"望粥",kana:"もちがゆ",text:"小豆を入れた粥を食べて一年の無病息災を祈る。十五日粥ともいう。旧暦十五日は満月にあたる。"},
   {m:2,d:4,gm:3,gd:6,title:"祈年祭",kana:"としごいのまつり",text:"神祇官が諸国の神々を祀り、その年の五穀豊穣をあらかじめ祈る国家的な祭儀。"},
   {m:3,d:3,gm:4,gd:5,title:"上巳・曲水の宴",kana:"じょうし・きょくすいのえん",text:"水辺で身の穢れを祓い、流れる盃が前を過ぎるまでに和歌を詠む雅な遊び。のちの雛祭りの源流とされる。"},
-  {m:4,d:8,gm:5,gd:12,title:"灌仏会",kana:"かんぶつえ",text:"釈迦の誕生を祝う仏事。誕生仏の像に甘茶を注いでまつる。花祭りともいう(現在は新暦4月8日に行う寺も多い)。"},
+  {m:4,d:8,gm:5,gd:12,title:"灌仏会",kana:"かんぶつえ",text:"釈迦の誕生を祝う仏事。誕生仏の像に、香りをつけた水を注いでまつる(甘茶を注ぐのは江戸時代から)。花祭りともいう(現在は新暦4月8日に行う寺も多い)。"},
   {m:4,d:17,gm:5,gd:15,title:"賀茂祭(葵祭)",kana:"かもまつり(あおいまつり)",text:"賀茂神社の例祭で、都をあげての一大行事。見物の牛車の場所取り「車争ひ」は『源氏物語』にも描かれる(旧暦四月の酉の日にあたるため日は目安。現在の葵祭は新暦5月15日)。"},
   {m:5,d:5,gm:6,gd:8,title:"端午節会",kana:"たんごのせちえ",text:"菖蒲や蓬で邪気を払い、天皇の御前で騎射(きしゃ)や競馬(くらべうま)を行って武を競う。"},
   {m:6,d:30,gm:8,gd:1,title:"夏越の祓",kana:"なごしのはらえ",text:"一年前半の罪穢れを祓う大祓(おおはらえ)。茅の輪(ちのわ)をくぐって残り半年の無病息災を祈る。"},
-  {m:7,d:7,gm:8,gd:14,title:"七夕・乞巧奠",kana:"たなばた・きっこうでん",text:"織女と牽牛の二星に手芸や和歌の上達を願う。梶の葉に歌をしたためる風習もあった。旧暦七夕は新暦では八月中旬にあたり「伝統的七夕」として今も残る。"},
+  {m:7,d:7,gm:8,gd:14,title:"七夕・乞巧奠",kana:"たなばた・きっこうでん",text:"織女と牽牛の二星に手芸や和歌の上達を願う。宮中では清涼殿の東庭に机を置いて供え物をした。梶の葉に歌をしたためる風習もあった(笹竹を立てるのは江戸時代から)。旧暦七夕は新暦では八月中旬にあたり「伝統的七夕」として今も残る。"},
   {m:7,d:15,gm:8,gd:22,title:"盂蘭盆会",kana:"うらぼんえ",text:"祖先の霊を供養する仏事。灯籠や供物を捧げる。旧暦盆は新暦八月の月遅れ盆にあたる。"},
   {m:8,d:15,gm:9,gd:21,title:"中秋観月の宴",kana:"ちゅうしゅうかんげつのえん",text:"一年で最も美しいとされる名月を眺めながら、詩歌管弦を楽しむ観月の宴が催された。中秋の名月は新暦では九月から十月上旬に巡ってくる。"},
   {m:9,d:9,gm:10,gd:16,title:"重陽節会",kana:"ちょうようのせちえ",text:"菊の花を浮かべた菊花酒を飲み、前夜に菊にかぶせた綿(着せ綿)で肌を拭って長寿を祈る。"},
@@ -16444,7 +16507,7 @@ $("koyomiPanel").addEventListener("click",e=>{if(e.target===$("koyomiPanel"))koy
 const KOYOMI_WALK_VISUALS={
   "上巳・曲水の宴":{key:"joushi",seasons:["spring"],announce:"本日は上巳・曲水の宴の頃。南庭に雛人形が飾られています。"},
   "端午節会":{key:"tango",seasons:["summer"],announce:"本日は端午節会の頃。軒先に菖蒲が飾られています。"},
-  "七夕・乞巧奠":{key:"tanabata",seasons:["summer"],announce:"本日は七夕・乞巧奠の頃。笹に願いごとの短冊が結ばれています。"},
+  "七夕・乞巧奠":{key:"tanabata",seasons:["summer"],announce:"本日は七夕・乞巧奠の頃。朱塗りの机に、瓜や桃と五色の糸、梶の葉が供えられています。"},
   "中秋観月の宴":{key:"kangetsu",seasons:["autumn"],announce:"本日は中秋観月の宴の頃。南庭に月見の支度が整えられています。"}
 };
 const koyomiWalkDeco={joushi:null,tango:null,tanabata:null,kangetsu:null};
@@ -16475,21 +16538,26 @@ function koyomiWalkBuildDeco(){
     g.add(cyl(.055,.06,.10,M({color:0x5a3b22,roughness:.86}),0,.10,0,8,false));
     g.position.set(-7.2,groundH(-7.2,13.5),13.5);g.visible=false;world.add(g);koyomiWalkDeco.tango=g;
   }
-  // 七夕: 笹の葉に願いごとの短冊(五色の紙片)を結ぶ
+  // 乞巧奠: 朱塗りの高机を二脚並べ、瓜・茄子・桃・梨と、五色の糸、梶の葉を供える(清涼殿の東庭の飾りにならう。笹と短冊は江戸時代から)
   {
-    const g=new THREE.Group();
-    g.add(cyl(.045,.07,2.3,M({color:0x4a7a3a,roughness:.86}),0,1.15,0,8));
-    const leafMat=M({color:0x5c9448,roughness:.88,side:THREE.DoubleSide});
-    for(let i=0;i<9;i++){
-      const y=.55+i*.20,side=i%2?1:-1,a=side*.55;
-      const leaf=box(.30,.05,.010,leafMat,Math.sin(a)*.30*side,y,0,false);leaf.rotation.z=a;leaf.rotation.y=side*.3;g.add(leaf);
-    }
-    const tanColors=[0xd8394a,0xe8c94a,0x4a86d8,0x3fa860,0xe8e8e8];
-    tanColors.forEach((c,i)=>{
-      const strip=box(.045,.24,.006,M({color:c,roughness:.7}),(i-2)*.10,1.55-i*.06,.02,false);
-      strip.rotation.z=(i-2)*.08;g.add(strip);
+    const g=new THREE.Group(),shu=M({color:0xa8321f,roughness:.5}),dish=M({color:0x2a1c14,roughness:.45});
+    const ball=(r,c,x,y,z,sy,sx)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),M({color:c,roughness:.62}));m.position.set(x,y,z);m.scale.set(sx||1,sy||1,1);m.castShadow=false;g.add(m);return m;};
+    [-.62,.62].forEach(cx=>{
+      g.add(box(1.05,.05,.56,shu,cx,.72,0));g.add(box(.98,.07,.50,shu,cx,.665,0,false));
+      [-1,1].forEach(sx=>[-1,1].forEach(sz=>g.add(box(.055,.64,.055,shu,cx+sx*.45,.32,sz*.21))));
+      [-1,1].forEach(sx=>g.add(box(.05,.05,.40,shu,cx+sx*.45,.14,0,false)));
     });
-    g.position.set(7.2,groundH(7.2,18.5),18.5);g.visible=false;world.add(g);koyomiWalkDeco.tanabata=g;
+    [-.92,-.62,-.32,.32].forEach(x=>g.add(cyl(.125,.09,.035,dish,x,.765,.02,14,false)));
+    ball(.062,0x8fae4a,-.95,.83,.0,.82,1.35);ball(.062,0x9dba55,-.89,.83,.07,.82,1.35);                 // 瓜
+    [[-.66,0],[-.58,.05],[-.62,-.06]].forEach(p=>ball(.045,0x3c2350,p[0],.825,p[1]+.02,1.25));          // 茄子
+    [[-.36,0],[-.28,.03],[-.32,.08]].forEach(p=>ball(.05,0xe39a86,p[0],.83,p[1]));ball(.045,0xe8ad98,-.32,.90,.03); // 桃
+    [[.28,0],[.36,.03],[.32,-.06]].forEach(p=>ball(.05,0xc9a25a,p[0],.83,p[1]+.02));                    // 梨
+    [0x3f7d55,0xc23a2c,0xe0b83c,0xf0ece0,0x3a3145].forEach((c,i)=>{                                    // 五色の糸の綛(かせ)
+      const k=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,7,16),M({color:c,roughness:.8}));k.position.set(.56+i*.052,.762,.10);k.rotation.set(-Math.PI/2+.12,0,.5);k.scale.y=1.7;k.castShadow=false;g.add(k);});
+    const kaji=new THREE.Shape();[[0,-.13],[.05,-.10],[.12,-.09],[.09,-.03],[.15,.04],[.07,.05],[.045,.10],[0,.17],[-.045,.10],[-.07,.05],[-.15,.04],[-.09,-.03],[-.12,-.09],[-.05,-.10]].forEach((p,i)=>i?kaji.lineTo(p[0],p[1]):kaji.moveTo(p[0],p[1])); // 梶の葉: 深く裂けた大きな葉
+    const kajiGeo=new THREE.ShapeGeometry(kaji),kajiMat=M({color:0x4f8a45,roughness:.85,side:THREE.DoubleSide});
+    [[.93,.02,.3],[1.03,-.09,-.5]].forEach(p=>{const l=new THREE.Mesh(kajiGeo,kajiMat);l.position.set(p[0],.752+Math.abs(p[2])*.01,p[1]);l.rotation.set(-Math.PI/2,0,p[2]);l.castShadow=false;g.add(l);});
+    g.position.set(5.9,groundH(5.9,19.6),19.6);g.visible=false;world.add(g);koyomiWalkDeco.tanabata=g;
   }
   // 観月: 低い月見台+団子の盛り(白い球を三段に積む)
   {
@@ -17258,6 +17326,7 @@ if($("modeBriefOk"))$("modeBriefOk").onclick=()=>hideModeBrief();
 if($("modeBriefMute"))$("modeBriefMute").onclick=()=>{if(modeBriefCurrent){try{localStorage.setItem("shinden3d-modebrief-v1-"+modeBriefCurrent,"hide");}catch(e){}}hideModeBrief();beep(420,.04);};
 function enterMode(m){
   modeTasks.length=0;
+  if(APP.kaimami){kaimamiRestoreActors(APP.kaimami);APP.kaimami=null;} // 垣間見の途中で別のモードへ移る時も、人物と調度を元の場所へ戻す
   APP.quiz=null;APP.quest=null;
   beacon.visible=false;questHideModeProps();
   clearTimeout(dialogueTimer);$("dialogueBubble").classList.remove("show");
@@ -18276,12 +18345,16 @@ function questFinish(){
    [Learning] 垣間見ミッション
    通常時の描画負荷を増やさず、このモード中だけ中央視線を判定する。
 ============================================================ */
-const KAIMAMI_ZONE={hold:1.25,start:[47.0,17.0]};
+/* start は従者の巡回(視界と捜索中の広がりを含む)の外。見つかった時もここへ戻る */
+const KAIMAMI_ZONE={hold:1.25,reveal:1.7,start:[52.5,31.0],yaw:.42};
 const KAIMAMI_SECRETS=[
   {id:"east",   name:"開いた東の格子",  x:12.2,z:-3.8, r:2.10,color:0x53d8c0,guarded:false},
-  {id:"north",  name:"北の破れた壁代",  x:2.5, z:-9.2, r:2.00,color:0xa58be3,guarded:false},
+  {id:"north",  name:"北の破れた壁代",  x:3.0, z:-7.6, r:1.80,color:0xa58be3,guarded:false},
   {id:"tsumado",name:"妻戸を通った先",  x:8.8, z:3.2,  r:2.10,color:0xe77964,guarded:true },
 ];
+/* 垣間見の間だけの座敷のしつらえ。三つの観察地点それぞれから、柱と調度のすき間に姫君が見えるように並べ替える(終われば元に戻す)。
+   姫君は御帳台を出て、女房と母屋の中央に座っている */
+const KAIMAMI_HIME={x:3.2,z:-2.0,yaw:1.15};
 const KAIMAMI_ALERT=1.10;
 const kaimamiRay=new THREE.Raycaster(),kaimamiDetectRay=new THREE.Raycaster(),kaimamiHits=[],KAIMAMI_CENTER={x:0,y:0};
 function makeKaimamiGuard(){
@@ -18375,6 +18448,7 @@ function kaimamiRestoreActors(k=APP.kaimami){
   if(k&&k.shitomi)k.shitomi.forEach((v,i)=>gimmicks.shitomi[i].open=v);
   if(k&&k.misu)k.misu.forEach((v,i)=>gimmicks.misu[i].up=v);
   if(k&&k.kabeshiroCloth)k.kabeshiroCloth.visible=true;
+  if(k&&k.fov0&&camera.fov!==k.fov0){camera.fov=k.fov0;camera.updateProjectionMatrix();}
   [...kaimamiGuards,...kaimamiNyobo].forEach(g=>g.visible=false);kaimamiMarkers.forEach(g=>g.visible=false);kaimamiNorthTear.visible=false;
   $("kaimamiEye").style.display="none";
   if(k&&k.prevLabel!==undefined)setLabelMode(k.prevLabel,false,true);
@@ -18412,16 +18486,42 @@ function kaimamiWatcherSees(w){
   const hits=kaimamiDetectRay.intersectObjects(rayTargets,false);
   return !hits.some(h=>!kaimamiOwns(w.g,h.object));
 }
+/* 姫君のほうを向いているか(画面の中央に捉えているか) */
 function kaimamiLookAtHime(route){
   const hime=people[0]&&people[0].g;if(!hime||!route)return false;
-  // 几帳越しは建物内側から北向きで覗き込む姿勢が必要
-  if(route.id==="kichou"){
-    // プレイヤーが几帳より南(z > route.z)にいて、かつ北向き(cos(yaw)>0.42 ≒ ±65°以内)
-    if(player.pos.z<route.z+0.5||Math.cos(player.yaw)<0.42)return false;
-  }
-  const target=new THREE.Vector3(hime.position.x,hime.position.y+1.12,hime.position.z),dir=new THREE.Vector3();
+  const target=new THREE.Vector3(hime.position.x,hime.position.y+.85,hime.position.z),dir=new THREE.Vector3();
   camera.getWorldDirection(dir);const to=target.sub(camera.position),dist=to.length();
   return dist<=22&&dir.dot(to.normalize())>=.965;
+}
+/* 姫君の姿が、柱・御簾・調度・人にさえぎられず目に届いているか。顔と、胸・両肩・膝のうち二か所以上が見えて初めて「見えた」とする */
+function kaimamiBlockers(){
+  const area=new THREE.Box3(new THREE.Vector3(-3.4,1.25,-10.6),new THREE.Vector3(14,4.4,6.6)),b=new THREE.Box3(),list=[];
+  const skip=new Set([people[0].g,...kaimamiGuards,...kaimamiNyobo,...kaimamiMarkers,...WAKA_MESHES,...people.map(p=>p.g),...householdPeople]);
+  (function walk(o){
+    if(skip.has(o)||o.userData&&o.userData.estateVisitor)return;
+    if(o.isMesh&&o.geometry&&o.layers.test(kaimamiRay.layers)){
+      const m=Array.isArray(o.material)?o.material[0]:o.material;
+      if(m&&!(m.transparent&&m.opacity<.35)&&m.depthWrite!==false){b.setFromObject(o);if(!b.isEmpty()&&b.intersectsBox(area))list.push(o);}
+    }
+    o.children.forEach(walk);
+  })(scene); // まとめ描きの建物は world ではなく scene の直下にある
+  return list;
+}
+function kaimamiSeesHime(k){
+  const hime=people[0].g,eye=camera.position,p=hime.position,d=Math.hypot(p.x-eye.x,p.z-eye.z)||1,sx=-(p.z-eye.z)/d,sz=(p.x-eye.x)/d;
+  const people_=[...k.watchers.map(w=>w.g),...people.slice(1).map(q=>q.g),...householdPeople].filter(g=>g.visible);
+  const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true;};
+  const clear=(side,up)=>{
+    const t=new THREE.Vector3(p.x+sx*side,p.y+up,p.z+sz*side),v=t.clone().sub(eye),len=v.length();
+    for(const g of people_){ // 間に立つ人: 視線と人の軸の近さで見る
+      const u=((g.position.x-eye.x)*v.x+(g.position.z-eye.z)*v.z)/(v.x*v.x+v.z*v.z);if(u<=.03||u>=.93)continue;
+      if(Math.hypot(eye.x+v.x*u-g.position.x,eye.z+v.z*u-g.position.z)<.26&&eye.y+v.y*u<g.position.y+(g.userData.guardPhase!==undefined||k.watchers.some(w=>w.g===g)?1.75:1.15))return false;
+    }
+    kaimamiRay.set(eye,v.normalize());kaimamiRay.near=.05;kaimamiRay.far=len-.45;
+    return !k.blockers.some(o=>{if(!shown(o))return false;kaimamiHits.length=0;o.raycast(kaimamiRay,kaimamiHits);return kaimamiHits.length>0;});
+  };
+  if(!clear(0,1.0))return false; // 顔
+  return [[0,.68],[-.24,.66],[.24,.66],[0,.34]].filter(q=>clear(q[0],q[1])).length>=2;
 }
 function kaimamiEyeUpdate(watcher,k){
   const eye=$("kaimamiEye"),pct=Math.min(100,Math.round(k.exposure/KAIMAMI_ALERT*100));
@@ -19580,11 +19680,11 @@ function kmrDrawPaper(ctx){
   // 鞠の輪(懸の内側の見当)
   ctx.strokeStyle="rgba(120,96,58,.30)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.ellipse(W/2,groundY+30,268,60,0,0,Math.PI*2);ctx.stroke();
-  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近
+  // 四本懸: 奥2本は小さく、手前2本は大きく=遠近。奥が北なので、北西に松・北東に桜・南東(右手前)に柳・南西(左手前)に楓
   kmrDrawTree(ctx,KEMARI_KAKARI[0],58,groundY-18,.86);
   kmrDrawTree(ctx,KEMARI_KAKARI[1],W-58,groundY-18,.86);
-  kmrDrawTree(ctx,KEMARI_KAKARI[2],34,groundY+52,1.18);
-  kmrDrawTree(ctx,KEMARI_KAKARI[3],W-34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[3],34,groundY+52,1.18);
+  kmrDrawTree(ctx,KEMARI_KAKARI[2],W-34,groundY+52,1.18);
 }
 function kmrDrawTrajectory(ctx,S,ball){
   const d=S.delivery;if(!d||!ball)return;
@@ -21188,13 +21288,17 @@ window.KEMARI_GAME={
   }
   function buildWaka(seed){
     const random=seedRandom(seed,404);
-    const poems=(typeof WAKA_DATA!=="undefined"?WAKA_DATA:[]).filter(item=>SEASONS[item.season]&&item.poem);
+    // 四季の歌だけを正解にし、恋や旅の歌は誤答だけに使う。題の季節の言葉を持つ歌は誤答に出さない。
+    const poems=(typeof WAKA_DATA!=="undefined"?WAKA_DATA:[]).filter(item=>item.kind!=="unknown"&&item.poem);
+    const tail=item=>item.poem.split("　").pop();
     const seasons=shuffle(Object.keys(SEASONS),random).slice(0,3);
     return seasons.map((season,index)=>{
-      const correct=shuffle(poems.filter(item=>item.season===season),random)[0];
+      const correct=shuffle(poems.filter(item=>item.kind===season),random)[0];
       const fallback={id:`fallback-${season}`,season,poem:`${SEASONS[season]}の景を詠む歌`,auth:"よみ人知らず",interp:"季節の景を言葉で捉える。"};
       const answerPoem=correct||fallback;
-      const distractors=shuffle(poems.filter(item=>item.season!==season),random).slice(0,3);
+      const used=new Set([tail(answerPoem)]);
+      const distractors=shuffle(poems.filter(item=>item.kind!==season&&!(item.also||[]).includes(season)),random)
+        .filter(item=>!used.has(tail(item))&&used.add(tail(item))).slice(0,3);
       while(distractors.length<3)distractors.push(fallback);
       const options=shuffle([answerPoem].concat(distractors),random);
       return{
@@ -23781,7 +23885,7 @@ function updateBoss(K,t,now,dt){
 /* APP_COMBAT_EMBED_END */
 function startKaimami(){
   scene.updateMatrixWorld(true);
-  const restore=[people[0],people[1],people[2]].map(p=>({g:p.g,pos:p.g.position.clone(),rot:p.g.rotation.clone(),visible:p.g.visible,base:p.base,basePos:p.base.clone()}));
+  const restore=people.map(p=>({g:p.g,pos:p.g.position.clone(),rot:p.g.rotation.clone(),visible:p.g.visible,base:p.base,basePos:p.base.clone()}));
   const shitomi=gimmicks.shitomi.map(st=>st.open),misu=gimmicks.misu.map(st=>st.up);
   const eastTarget=new THREE.Vector3(SH.cx+SH.hw/2,0,-4.05),tmp=new THREE.Vector3();let eastIndex=0,eastDist=Infinity;
   gimmicks.shitomi.forEach((st,i)=>{st.root.getWorldPosition(tmp);const d=tmp.distanceToSquared(eastTarget);if(d<eastDist){eastDist=d;eastIndex=i;}});
@@ -23789,15 +23893,23 @@ function startKaimami(){
   APP.kaimami={hold:0,done:false,caught:0,exposure:0,grace:3.0,restore,watchers:[],prevLabel:APP.labelMode,
     shitomi,misu,kabeshiroCloth,eastIndex,hintAt:performance.now()+40000,hintShown:false,noiseUntil:0,noiseAt:null};APP.quest=null;
   const k=APP.kaimami;
-  people[0].g.position.set(.35,SH.f3+.02,-1.05);people[0].g.rotation.y=.42;people[0].base.copy(people[0].g.position);people[0].g.visible=true;
-  people[1].g.visible=false;people[2].g.visible=false;setLabelMode(0,false,true);
+  k.fov0=camera.fov;k.clock=0;k.moved=false;k.reveal=0;k.sees=false;k.seeAt=0;
+  const put=(p,x,z,yaw)=>{p.g.position.set(x,SH.f3+.02,z);p.g.rotation.y=yaw;p.base.copy(p.g.position);p.g.visible=true;};
+  const aside=(g,x,z,show)=>{restore.push({g,pos:g.position.clone(),rot:g.rotation.clone(),visible:g.visible});if(show===false)g.visible=false;else{g.position.x+=x;g.position.z+=z;}};
+  const near=(id,x,z)=>(interactables[id]?.roots||[]).filter(g=>{const b=new THREE.Box3().setFromObject(g);return b.min.x-.1<x&&b.max.x+.1>x&&b.min.z-.1<z&&b.max.z+.1>z;})[0];
+  put(people[0],KAIMAMI_HIME.x,KAIMAMI_HIME.z,KAIMAMI_HIME.yaw);put(people[3],1.55,-.55,2.35); // 姫君と、向かい合う女房
+  people[4].g.visible=false;people[8].g.visible=false;                                          // 北廂で視線をふさぐ女房と、先に覗いている貴公子
+  aside(interactables.michoudai.roots[0],-3.9,0);                                               // 御帳台は西へ寄せる
+  [near("tatami",-1.2,-1),near("shitone",-1.2,-1)].forEach(g=>g&&aside(g,0,0,false));
+  householdPeople.filter(g=>g.userData.householdId==="myobu").forEach(g=>aside(g,0,0,false));
+  setLabelMode(0,false,true);
   gimmicks.shitomi.forEach(st=>st.open=false);gimmicks.misu.forEach(st=>st.up=false);
   gimmicks.shitomi[eastIndex].open=true;if(gimmicks.misu[eastIndex])gimmicks.misu[eastIndex].up=true;
   if(kabeshiroCloth)kabeshiroCloth.visible=false;kaimamiNorthTear.visible=true;kaimamiMarkers.forEach(g=>g.visible=false);
   k.watchers.push(
-    {g:kaimamiNyobo[0],cx:-2.2,cz:1.4,rx:2.0,rz:.85,speed:.31,phase:.2,range:6.0,fov:.92,name:"女房",guard:true},
-    {g:kaimamiNyobo[1],cx:5.0,cz:-.8,rx:1.8,rz:1.05,speed:-.27,phase:1.7,range:6.2,fov:.94,name:"女房",guard:true},
-    {g:kaimamiNyobo[2],cx:2.5,cz:-6.7,rx:3.2,rz:.35,speed:.24,phase:3.0,range:6.0,fov:.90,name:"北廂の女房",guard:true},
+    {g:kaimamiNyobo[0],cx:-2.2,cz:1.55,rx:2.0,rz:.55,speed:.31,phase:.2,range:6.0,fov:.92,name:"女房",guard:true},
+    {g:kaimamiNyobo[1],cx:4.0,cz:1.25,rx:1.6,rz:.35,speed:-.27,phase:1.7,range:6.2,fov:.94,name:"女房",guard:true},
+    {g:kaimamiNyobo[2],cx:-3.7,cz:-7.0,rx:3.0,rz:.45,speed:.24,phase:3.0,range:6.0,fov:.90,name:"北廂の女房",guard:true},
     {g:kaimamiGuards[0],cx:43.0,cz:17.5,rx:3.2,rz:1.5,speed:.20,phase:.8,range:6.8,fov:1.00,name:"従者",guard:true},
     {g:kaimamiGuards[1],cx:32.5,cz:16.0,rx:4.0,rz:1.7,speed:-.18,phase:2.5,range:6.8,fov:1.00,name:"従者",guard:true},
     {g:kaimamiGuards[2],cx:21.5,cz:10.0,rx:3.0,rz:2.6,speed:.17,phase:4.1,range:6.5,fov:.96,name:"従者",guard:true},
@@ -23805,16 +23917,24 @@ function startKaimami(){
     {g:kaimamiGuards[4],cx:-1.0,cz:-9.8,rx:5.0,rz:.55,speed:.16,phase:2.1,range:6.4,fov:.92,name:"北側の従者",guard:true}
   );
   k.watchers.forEach(w=>kaimamiPlaceWatcher(w,0));
-  APP.view="fp";player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=Math.PI/2;player.pitch=-.04;
+  APP.view="fp";player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=KAIMAMI_ZONE.yaw;player.pitch=-.02;
+  scene.updateMatrixWorld(true);k.blockers=kaimamiBlockers();
   setTime("dusk");updateControlUI();
   $("questTitle").textContent="垣間見 — 人目を忍べ";
-  $("questText").textContent="南正面からは入れない。巡回を避け、①東格子 ②北の壁代 ③妻戸を通った先の三つの観察地点から姫君を画面中央に捉えよう。";
+  $("questText").textContent="南正面からは入れない。巡回を避け、①東格子 ②北の壁代 ③妻戸を通った先の三つの観察地点を探し、柱や調度のすき間から姫君の姿を見よう。動き出すまで、見回りは始まらない。";
   $("questProg").textContent="三つの観察地点を探す。妻戸の音には注意";
   $("kaimamiEye").style.display="flex";beacon.visible=false;
 }
 function kaimamiUpdate(dt){
   const k=APP.kaimami;if(APP.mode!=="kaimami"||!k||k.done)return;
-  const t=performance.now()*.001;
+  /* 動き出すまで見回りを止める(説明を読んでいる間に見つからないように) */
+  if(!k.moved){
+    if(Math.hypot(player.pos.x-KAIMAMI_ZONE.start[0],player.pos.z-KAIMAMI_ZONE.start[1])>.35){k.moved=true;k.hintAt=performance.now()+40000;}
+    else{k.grace=3;k.hintAt=performance.now()+40000;}
+  }
+  if(k.reveal>0){kaimamiReveal(k,dt);return;}
+  if(k.moved)k.clock+=dt;
+  const t=k.clock;
   /* 捜索モード: 逃走直後に9秒間、速度・視野を増幅 */
   const searchActive=k.searchUntil&&performance.now()<k.searchUntil;
   k.watchers.forEach(w=>{w._searchMul=searchActive?1.55:1.0;});
@@ -23857,33 +23977,53 @@ function kaimamiUpdate(dt){
       wd<3.2?"至近で鉢合わせた。足音が近づいたら物陰で待とう":
       "視線に長く入りすぎた。危険メーターが赤くなる前に遮蔽へ";
     k.caught++;k.exposure=0;k.hold=0;k.grace=2.6;seNG();
-    player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=Math.PI/2;player.pitch=-.04;
+    player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=KAIMAMI_ZONE.yaw;player.pitch=-.02;
     toast(`${watcher.name}に見つかった——${cause}`,3800);
   }
   if(!k.hintShown&&performance.now()>=k.hintAt){k.hintShown=true;kaimamiMarkers.forEach(g=>g.visible=true);toast("三つの観察地点が淡く光り始めた",3000);}
   if(k.hintShown)kaimamiMarkers.forEach((g,i)=>{const pulse=1+Math.sin(performance.now()*.004+i)*.12;g.userData.ring.scale.setScalar(pulse);});
   const secret=KAIMAMI_SECRETS.find(s=>Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<s.r);
-  if(!secret){k.hold=0;$("questProg").textContent=watcher?`見つかりそう… ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
+  if(!secret){k.hold=0;k.sees=false;kaimamiZoom(k,0,dt);$("questProg").textContent=watcher?`見つかりそう… ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
     `警戒 ${k.caught}回 / 東格子・北壁代・妻戸先の観察地点を探す`;return;}
-  const seesHime=kaimamiLookAtHime(secret);
+  const facing=kaimamiLookAtHime(secret);
+  k.seeAt-=dt;if(!facing)k.sees=false;else if(k.seeAt<=0){k.seeAt=.12;k.sees=kaimamiSeesHime(k);} // 見えるかどうかは一秒に八回ほど確かめる
+  const seesHime=facing&&k.sees;
+  kaimamiZoom(k,seesHime&&!watcher?k.hold/KAIMAMI_ZONE.hold*.5:0,dt);
   k.hold=seesHime&&!watcher?Math.min(KAIMAMI_ZONE.hold,k.hold+dt):Math.max(0,k.hold-dt*2.2);
   const pct=Math.round(k.hold/KAIMAMI_ZONE.hold*100);
   $("questProg").textContent=watcher?`視線を感じる… 隠れよ ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
-    seesHime?`姫君を見つけた… 視線を保つ ${pct}% / 警戒 ${k.caught}回`:
-    `${secret?secret.name:"正面"}から姫君を画面中央に捉える / 警戒 ${k.caught}回`;
-  if(k.hold>=KAIMAMI_ZONE.hold){
+    seesHime?`姫君が見えた… 視線を保つ ${pct}% / 警戒 ${k.caught}回`:
+    facing?`物にさえぎられて見えない。少し動いて、すき間を探す / 警戒 ${k.caught}回`:
+    `${secret.name}から、すき間の奥の姫君を探す / 警戒 ${k.caught}回`;
+  if(k.hold>=KAIMAMI_ZONE.hold){k.secret=secret;k.reveal=.001;$("questProg").textContent="すき間の奥に、姫君の姿";$("dangerVignette").style.opacity=0;seOK();}
+}
+/* 目を寄せるように、画角をゆっくり狭める */
+function kaimamiZoom(k,amount,dt){
+  if(REDUCED_MOTION)return;
+  const want=k.fov0*(1-.46*amount);if(Math.abs(camera.fov-want)<.05)return;
+  camera.fov+=(want-camera.fov)*Math.min(1,dt*3.2);camera.updateProjectionMatrix();
+}
+/* 見えた瞬間の短い間。姫君へ寄ってから結果へ進む */
+function kaimamiReveal(k,dt){
+  k.reveal+=dt;kaimamiZoom(k,1,dt);
+  const h=people[0].g.position,dx=h.x-player.pos.x,dz=h.z-player.pos.z,yaw=Math.atan2(-dx,-dz),pitch=Math.atan2(h.y+.78-player.pos.y,Math.hypot(dx,dz)),q=Math.min(1,dt*3.5);
+  player.yaw+=Math.atan2(Math.sin(yaw-player.yaw),Math.cos(yaw-player.yaw))*q;player.pitch+=(pitch-player.pitch)*q;
+  if(k.reveal>=(REDUCED_MOTION?.8:KAIMAMI_ZONE.reveal))kaimamiFinish(k,k.secret);
+}
+function kaimamiFinish(k,secret){
+  {
     /* 波O: ストーリー内垣間見は結果画面を出さず、警戒回数だけ物語へ返す */
     if(APP.storyKaimami){
       const cb=APP.storyKaimami;APP.storyKaimami=null;
-      k.done=true;seOK();
+      k.done=true;
       kaimamiRestoreActors(k);
       APP.kaimami=null;$("questHud").style.display="none";$("kaimamiEye").style.display="none";
       cb(true,k.caught);
       return;
     }
-    k.done=true;beacon.visible=false;seOK();
+    k.done=true;beacon.visible=false;
     $("resTitle").textContent="垣間見 達成";$("resRank").textContent="見初めたり";
-    $("resDetail").innerHTML=`牛車から邸へ忍び、従者と女房の巡回を避けて${secret?secret.name:"几帳の隙間"}から実際に姫君の姿を捉えた。見つかった回数: <b>${k.caught}回</b><br><br>平安文学の<b>垣間見</b>は、姿を公に見せない高貴な女性を男性が偶然、あるいは密かに見る重要な出会いの型。『源氏物語』若紫巻などで物語が動き始める。`;
+    $("resDetail").innerHTML=`牛車から邸へ忍び、従者と女房の巡回を避けて、${secret.name}のすき間から姫君の姿を見た。見つかった回数: <b>${k.caught}回</b><br><br>平安文学の<b>垣間見</b>は、姿を公に見せない高貴な女性を男性が偶然、あるいは密かに見る重要な出会いの型。『源氏物語』若紫巻などで物語が動き始める。`;
     markDailyMission("kaimami");
     recordProgress("kaimami",1);gainParam("stealth",4);gainParam("social",1);
     kaimamiRestoreActors(k);setDefaultResultActions();showResultPanel();APP.kaimami=null;APP.mode="walk";$("questHud").style.display="none";$("modeTag").textContent="自由散策";
@@ -24485,7 +24625,7 @@ function wakaMeta(w){
   const text=w.poem+"／"+(w.interp||"");
   const themes=[];
   for(const th in UTAKAI_THEME_KW){if(UTAKAI_THEME_KW[th].some(k=>text.includes(k)))themes.push(th);}
-  const st=_UK_SEASON_TH[w.season];if(st&&!themes.includes(st))themes.push(st);
+  const st=_UK_SEASON_TH[w.kind]||{love:"恋",travel:"旅"}[w.kind];if(st&&!themes.includes(st))themes.push(st);
   const tech=[];
   for(const kw in UTAKAI_KAKE){if(w.poem.includes(kw)){tech.push({name:"掛詞",note:UTAKAI_KAKE[kw]});break;}}
   const en=["波","水","川","瀬","流れ","滝","浦","潮","氷","遣水","澪","しづく"].filter(k=>w.poem.includes(k));
@@ -24545,7 +24685,8 @@ function ukEnsureFairHand(u){
   if(removed)u.drawPile.push(removed);
   if(!u.deck.some(w=>w.id===candidate.id)){u.deck.push(candidate);u.loanedIds.add(candidate.id);}
 }
-/* 歌合の座(3D): 左方=青・右方=赤のモブ貴族、中央奥に判者。南庭の開けた場に常設(初回のみ生成) */
+/* 歌合の座(3D): 左方=赤・右方=青のモブ貴族、中央奥に判者。左右の色は天徳内裏歌合(960年)の例に合わせる。
+   南庭の開けた場に常設(初回のみ生成) */
 const UTAKAI_STAGE_CENTER=new THREE.Vector3(0,0,15);
 function buildUtakaiStage(){
   if(window.UTAKAI_STAGE)return window.UTAKAI_STAGE;
@@ -24555,17 +24696,17 @@ function buildUtakaiStage(){
   // 敷物(むしろ)と朱の縁
   const edge=box(13.6,0.05,9.6,M({color:0x8a3b2c,roughness:.8}),cx,gY+0.03,cz,false);edge.receiveShadow=true;stage.add(edge);
   const mat=box(13,0.06,9,M({color:0xcabb8c,roughness:.92}),cx,gY+0.05,cz,false);mat.receiveShadow=true;stage.add(mat);
-  const blue=[],red=[];
-  const bluePal=[0x27407e,0x35589c,0xcbb36a],redPal=[0x7c241f,0x9c352c,0xcbb36a];
+  const left=[],right=[];
+  const leftPal=[0x7c241f,0x9c352c,0xcbb36a],rightPal=[0x27407e,0x35589c,0xcbb36a];
   const rowZ=[cz+3.6,cz+1.0,cz-1.6];
   rowZ.forEach((z,i)=>{
     const bx=cx-4.3,rx=cx+4.3;
-    const bf=makeHeianFigure({role:"kikoshi",palette:bluePal,scale:1.0,prop:"shaku"});
+    const bf=makeHeianFigure({role:"kikoshi",palette:leftPal,scale:1.0,prop:"shaku"});
     bf.position.set(bx,groundH(bx,z),z);bf.rotation.y=Math.PI/2; // 中央(+x=右方)を向く=向かい合わせ
-    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);blue.push(bf);
-    const rf=makeHeianFigure({role:"kikoshi",palette:redPal,scale:1.0,prop:"shaku"});
+    bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);left.push(bf);
+    const rf=makeHeianFigure({role:"kikoshi",palette:rightPal,scale:1.0,prop:"shaku"});
     rf.position.set(rx,groundH(rx,z),z);rf.rotation.y=-Math.PI/2; // 中央(-x=左方)を向く=向かい合わせ
-    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);red.push(rf);
+    rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);right.push(rf);
   });
   // 判者: 中央奥・一段高い台・紫白の装束で他と差をつける
   const jx=cx,jz=cz-3.6,dY=groundH(jx,jz);
@@ -24578,11 +24719,11 @@ function buildUtakaiStage(){
   stage.add(box(2.8,1.9,0.08,M({color:0xece3cf,roughness:.85}),jx,dY+1.5,jz-1.1,false));
   stage.add(box(3.0,0.13,0.18,M({color:0x8a3b2c}),jx,dY+2.5,jz-1.1,false));
   stage.visible=false;scene.add(stage);
-  stage.userData.teams={blue,red,judge};
+  stage.userData.teams={left,right,judge};
   window.UTAKAI_STAGE=stage;return stage;
 }
 function frameUtakaiCamera(){
-  // 座の南側に着座し、北を向いて左方(青)=左・右方(赤)=右・判者=正面奥を望む
+  // 座の南側に着座し、北を向いて左方(赤)=左・右方(青)=右・判者=正面奥を望む
   APP.view="fp";
   player.pos.set(UTAKAI_STAGE_CENTER.x,1.68,UTAKAI_STAGE_CENTER.z+12);
   player.yaw=0;player.pitch=-0.12;
@@ -24613,8 +24754,8 @@ function showUtakaiReactions(pScore,oScore,outcome){
   const st=window.UTAKAI_STAGE;if(!st||!st.userData.teams)return;
   const tm=st.userData.teams,pick=a=>a[Math.floor(Math.random()*a.length)];
   const strong=pScore.total>=oScore.total;
-  spawnUtakaiBubble(pick(tm.blue),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
-  spawnUtakaiBubble(pick(tm.red),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
+  spawnUtakaiBubble(pick(tm.left),strong?pick(UK_REACT.allyGood):pick(UK_REACT.allyBad),"ally",2700);
+  spawnUtakaiBubble(pick(tm.right),outcome==="lose"?pick(UK_REACT.oppLose):outcome==="draw"?pick(UK_REACT.oppDraw):pick(UK_REACT.oppWin),"opp",2700);
   spawnUtakaiBubble(tm.judge,pick(UK_REACT.judge),"judge",2300);
 }
 /* ===== 改善: 判者の好み・連勝の勢い・段位(通算成績) ===== */
@@ -24909,7 +25050,7 @@ function utakaiUpdate(dt){
       const pulse=(fig.userData.cheerUntil&&now<fig.userData.cheerUntil)?(1+Math.abs(Math.sin(t*9))*0.07):1;
       fig.scale.setScalar(fig.userData.baseScale*pulse);
     });
-    anim(st.userData.teams.blue);anim(st.userData.teams.red);
+    anim(st.userData.teams.left);anim(st.userData.teams.right);
     const j=st.userData.teams.judge;j.position.y=j.userData.baseY+Math.sin(t*1.05)*0.008;
   }
   // 反応ふき出しを図形の頭上へ追従させ、寿命が来たら消す
@@ -24957,7 +25098,7 @@ function scoreWaka(card,ctx,prevOpp,focus,side){
   const hits=ctx.topic.themes.filter(t=>m.themes.includes(t));
   if(hits.length)add("題「"+ctx.topic.label+"」適合",Math.min(25,9+hits.length*8),"題の心〔"+hits.join("・")+"〕を捉えた");
   else add("題との隔たり",-4,"題の景がやや薄い");
-  if(ctx.topic.season!=="all"&&card.season===ctx.topic.season)add("季節の一致",12,"題の季節に適う");
+  if(ctx.topic.season!=="all"&&card.kind===ctx.topic.season)add("季節の一致",12,"題の季節に適う");
   if(m.places.includes(ctx.place)){
     const sp={"釣殿":["水","月","夏"],"池泉庭園":["水","月","夏"],"南庭":["桜","梅","春","秋","花","紅葉"],"寝殿":["月","恋","夜"],"東の対":["恋"],"西の対":["恋"]};
     const strong=sp[ctx.place]&&sp[ctx.place].some(t=>m.themes.includes(t));
@@ -24989,7 +25130,7 @@ function chooseOpponentCard(ctx,prevPlayer,used){
   const pool=WAKA_DATA.filter(w=>!used.has(w.id));if(!pool.length)return null;
   const sample=[];const tmp=pool.slice();
   for(let i=0;i<7&&tmp.length;i++)sample.push(tmp.splice(Math.floor(Math.random()*tmp.length),1)[0]);
-  pool.filter(w=>w.season===ctx.topic.season).slice(0,3).forEach(w=>{if(!sample.includes(w))sample.push(w);});
+  pool.filter(w=>w.kind===ctx.topic.season).slice(0,3).forEach(w=>{if(!sample.includes(w))sample.push(w);});
   let best=pool[0],bestS=-1e9;
   sample.forEach(w=>{const s=scoreWaka(w,ctx,prevPlayer,"good","R").total+(Math.random()*9-2);
     if(s>bestS){bestS=s;best=w;}});
@@ -25029,7 +25170,7 @@ function resolveUtakaiRound(){
   // 勝った側の方人が3D空間で歓喜する
   const st=window.UTAKAI_STAGE;
   if(st&&st.userData.teams){
-    const team=outcome==="win"?st.userData.teams.blue:outcome==="lose"?st.userData.teams.red:[];
+    const team=outcome==="win"?st.userData.teams.left:outcome==="lose"?st.userData.teams.right:[];
     team.forEach(f=>f.userData.cheerUntil=performance.now()+1500);
   }
   // 出した歌に応じて味方・相手・判者がふき出しで反応
@@ -25077,10 +25218,11 @@ function endUtakai(){
   if(APP.storyUtakai){
     const cb=APP.storyUtakai;APP.storyUtakai=null;
     const wins=(u.rounds||[]).filter(r=>r.outcome==="win").length;
+    const losses=(u.rounds||[]).filter(r=>r.outcome==="lose").length; // 二番取った時点で終わるので、完勝は「無敗」で見る
     ukHideCut();if(typeof UK_BGM!=="undefined")UK_BGM.stop();
     APP.utakai=null;$("utakaiHud").style.display="none";document.body.classList.remove("utakai-mode");
     if(window.UTAKAI_STAGE)window.UTAKAI_STAGE.visible=false;
-    cb(wins>=2,wins);
+    cb(wins>=2,wins,losses);
     return;
   }
   const playerWon=u.scoreL>u.scoreR,draw=u.scoreL===u.scoreR;
@@ -25107,8 +25249,8 @@ function endUtakai(){
   u.rounds.forEach(r=>{
     h+='<div style="margin-bottom:9px">';
     h+='<b style="color:#b3402a">第'+r.n+'番</b>　'+(r.outcome==="win"?"左方の勝":r.outcome==="lose"?"右方の勝":"持")+'<br>';
-    h+='<span style="color:#3a6ea5">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
-    h+='<span style="color:#a8412a">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
+    h+='<span style="color:#a8412a">左方</span> '+r.pCard.poem+'（'+r.pCard.auth+'）<b> '+r.pScore.total+'点</b><br>';
+    h+='<span style="color:#3a6ea5">右方</span> '+(r.oCard?r.oCard.poem+'（'+r.oCard.auth+'）':'(なし)')+'<b> '+r.oScore.total+'点</b>';
     h+='</div>';
   });
   h+='</div>';
@@ -25164,8 +25306,8 @@ const SAIGEN_CHARS={
   samurai:    {name:"侍",       role:"kikoshi",  palette:[0x394a2c,0x55633f,0xa99a5e],          scale:1.00, prop:null,  standing:true}, // 下臈=麻色、立位
   nyoboL:     {name:"女房",     role:"nyobo",    palette:[0x6a3550,0x9a5e78,0xcda7b6,0xe8d6de], scale:0.96, prop:"fan"},
   nyoboR:     {name:"女房",     role:"nyobo",    palette:[0x7a3d42,0xb86468,0xdba6a6,0xf0d8d0], scale:0.92, prop:"fan"},
-  tomonori:   {name:"紀友則",   role:"kikoshi",  palette:[0x27407e,0x35589c,0xcbb36a],          scale:1.05, prop:"shaku"}, // 寛平歌合の左方=青
-  umakata:    {name:"右方の人", role:"kikoshi",  palette:[0x7c241f,0x9c352c,0xcbb36a],          scale:1.00, prop:"shaku"}  // 右方=赤
+  tomonori:   {name:"紀友則",   role:"kikoshi",  palette:[0x7c241f,0x9c352c,0xcbb36a],          scale:1.05, prop:"shaku"}, // 寛平歌合の左方=赤
+  umakata:    {name:"右方の人", role:"kikoshi",  palette:[0x27407e,0x35589c,0xcbb36a],          scale:1.00, prop:"shaku"}  // 右方=青
 };
 // 母屋内の既存内装(几帳・屏風・御帳台・畳・調度品)を再現中だけ非表示にして
 // 大臣の姿が見えるようにする。退出時に visible=true へ戻す。
@@ -40675,7 +40817,7 @@ const RENAI_STEPS=[
     id:"waka",label:"第四段・和歌を詠む",
     situation:"{name}への想いを五・七・五・七・七の一首に込める。枕詞・受け句・下句を順に選び、一首を組みなさい。",
     choices:[],
-    note:"和歌は教養と季節感を相手に伝える対話です。春の季語と慎みある結びが上品とされます。",
+    note:"和歌は教養と季節感を相手に伝える対話です。お相手の好む季節の言葉と慎みある結びが上品とされます。",
     isWaka:true
   },
   {
@@ -40692,7 +40834,7 @@ const RENAI_STEPS=[
     id:"kaeshi",label:"第六段・返歌を受け取る",
     situation:"しばらくすると、女房を通じて返事が届けられた。",
     choices:[],
-    note:"返歌の内容は、あなたの振る舞いの積み重ねによって変わります。",
+    note:"返歌は、お相手の季節と、あなたの振る舞いの積み重ねによって変わります。歌はこのゲームのための創作です。",
     isKaeshi:true
   },
   {
@@ -40705,19 +40847,59 @@ const RENAI_STEPS=[
 ];
 
 const RENAI_KAESHI={
-  high:{
-    poem:"春霞\n立つや小野の\n山陰に\n君が心は\n花と咲きぬらむ",
-    text:"あなたの春の心、確かに受け取りました。ほのかな霞のように、あなたの誠実なお心が伝わってまいります。"
+  spring:{
+    high:{
+      poem:"春霞\n立つや小野の\n山陰に\n君が心は\n花と咲きぬらむ",
+      text:"あなたの春の心、確かに受け取りました。ほのかな霞のように、あなたの誠実なお心が伝わってまいります。"
+    },
+    mid:{
+      poem:"いつとなく\n待ちわびぬれど\n春の日の\n霞のよそに\n見えぬもあはれ",
+      text:"お文は確かに届きました。ただいまはまだ、霞のかなたに春を見る思いでございます。"
+    },
+    low:{poem:"春の野の\n霞の空に\n消えぬれば\n文とも見えず\n夢ともなりぬ"}
   },
-  mid:{
-    poem:"いつとなく\n待ちわびぬれど\n春の日の\n霞のよそに\n見えぬもあはれ",
-    text:"お文は確かに届きました。ただいまはまだ、霞のかなたに春を見る思いでございます。"
+  summer:{
+    high:{
+      poem:"夕闇に\n蛍ほのめく\nわが宿を\n訪ふ言の葉ぞ\n月と見えける",
+      text:"夕闇の宿を訪ねてくださったお言葉が、月の光のように見えました。蛍の灯ほどの小さな宿にも、夏の夜の明るさが満ちてまいります。"
+    },
+    mid:{
+      poem:"夏の夜の\n月待つほどの\n短さに\n君が心を\n見ぞ分かねつる",
+      text:"お文は確かに届きました。月の出を待つ間さえ短い夏の夜ゆえ、お心のほどは、まだ見定めかねております。"
+    },
+    low:{poem:"夕顔の\n花はしぼみて\n明くる夜に\n蛍の影も\n見えずなりにき"}
   },
-  low:{
-    poem:"春の野の\n霞の空に\n消えぬれば\n文とも見えず\n夢ともなりぬ",
-    text:"女房より「姫君はただいま物忌み中にてご返事が難しい旨」とのみ伝えられた。"
+  autumn:{
+    high:{
+      poem:"竜田川\n深き心の\n色見えて\n渡る紅葉を\nふみて知るかな",
+      text:"「ふみ」に、紅葉を踏む「踏み」とお手紙の「文」を掛けました。川面の色の深さに、あなたのお心の深さを知る思いでございます。"
+    },
+    mid:{
+      poem:"色づくと\n見れどもまだき\n初紅葉\n時雨を待ちて\nまたも染めなむ",
+      text:"お文は確かに届きました。まだ色の浅い初紅葉のようでございます。時雨のあとに葉が深く染まるように、もう一度お言葉を重ねてくださいませ。"
+    },
+    low:{poem:"秋風に\n散りぬる文の\n言の葉は\n色も分かれず\n朽ち果てにけり"}
+  },
+  winter:{
+    high:{
+      poem:"降る雪に\n跡つけがたき\nわが庭を\n香をしるべにて\n訪ふ人ぞある",
+      text:"足跡をつけるのもためらわれる雪の庭へ、ほのかな香を道しるべに訪ねてくださる方がいる。降り積む雪のように静かで、品のよいお文でございました。"
+    },
+    mid:{
+      poem:"白雪の\n積もるばかりに\n日はふれど\n人の心の\n跡ぞまだ見ぬ",
+      text:"お文は確かに届きました。雪の「降る」ように日は「経る」ばかりで、お心の跡は、まだ見えてまいりません。"
+    },
+    low:{poem:"冬の夜の\n氷に閉ぢし\n池水は\n影も映さず\n音もせぬかな"}
   }
 };
+const RENAI_KAESHI_LOW_TEXT="女房より「姫君はただいま物忌み中にてご返事が難しい旨」とのみ伝えられた。";
+/* 贈った相手の季節と成績帯に合う返歌。歌はどれもこのゲームのための創作 */
+function renaiKaeshiFor(target,tier){
+  const set=RENAI_KAESHI[target&&target.season]||RENAI_KAESHI.spring,k=set[tier]||set.low;
+  return {poem:k.poem,text:k.text||RENAI_KAESHI_LOW_TEXT};
+}
+/* 結果の文に使う、季節ごとのたとえ */
+const RENAI_SEASON_SIMILE={spring:"春の霞",summer:"夏の夜の月",autumn:"秋の澄んだ空",winter:"冬の朝の雪"};
 
 /* 短編の累計スコア→成績帯しきい値。近似の到達域(実測): 各段「良」選択+waka理想=近似32点(葵は理想形ボーナスで36点)。
    near-optimal(全段で作法に適い、対象の季節の下句・正しい枕詞対応・慎みある選択)がbestに届き、
@@ -40735,7 +40917,7 @@ function renaiKaeshiTier(total){
 }
 
 const RENAI_RESULT_LABELS={
-  best:  {rank:"好印象",      detail:"{name}の心を動かしました。慎みと教養ある振る舞いが、春の霞のように清らかな印象を与えたのです。"},
+  best:  {rank:"好印象",      detail:"{name}の心を動かしました。慎みと教養ある振る舞いが、{simile}のように清らかな印象を与えたのです。"},
   good:  {rank:"まだ脈あり",  detail:"悪くはありません。ただ、いくつかの点で平安の礼儀から外れてしまいました。次は慎みを忘れずに。"},
   bad:   {rank:"無粋がすぎた",detail:"残念ながら、姫君の心には届かなかったようです。方違えの心得と女房への礼を今一度見直しましょう。"},
   worst: {rank:"噂になりすぎ",detail:"あなたの振る舞いは邸内の噂になってしまいました。平安の恋は慎みと作法が命です。"}
@@ -40856,7 +41038,7 @@ function renaiFillTargetTokens(str){
   if(!str)return str;
   const t=(APP.renai&&APP.renai.target)||RENAI_TARGETS[0];
   const seasonJp=RENAI_SIM_SEASON_JP[t.season]||"";
-  return str.split("{name}").join(t.name).split("{season}").join(seasonJp);
+  return str.split("{name}").join(t.name).split("{season}").join(seasonJp).split("{simile}").join(RENAI_SEASON_SIMILE[t.season]||RENAI_SEASON_SIMILE.spring);
 }
 /* 関係性メーターを現在値で更新する。変化量があれば軽いきらめき演出(reduce時は省略・即時反映) */
 let _renaiUiLastPct=null;
@@ -41075,11 +41257,11 @@ function renaiStandifyFigure(fig,liftY){
 }
 function renaiIntroSpawnNyobo(){
   if(!APP.renai)return;
-  const fig=makeHeianFigure({role:"nyobo",palette:[0x415c35,0x7d3b36,0xb09a69,0xe9dfc8],scale:.96,prop:"scroll"});
+  // 出迎えなので立ち姿にする(座った姿を伸ばすと、庭に浮いて見える)
+  const fig=makeHeianFigure({role:"nyobo",palette:[0x415c35,0x7d3b36,0xb09a69,0xe9dfc8],scale:.96,prop:"scroll",pose:"standing"});
   const gh=groundH(RENAI_INTRO_NYOBO_POS.x,RENAI_INTRO_NYOBO_POS.z);
-  fig.position.set(RENAI_INTRO_NYOBO_POS.x,gh+0.02,RENAI_INTRO_NYOBO_POS.z);
-  fig.rotation.y=Math.PI; // playerのいる南を向く
-  renaiStandifyFigure(fig,0.04); // 地べた直座りに見えないよう立位化(縁の高さ相当のリフト)
+  fig.position.set(RENAI_INTRO_NYOBO_POS.x,gh,RENAI_INTRO_NYOBO_POS.z);
+  fig.rotation.y=0; // 人物は+zが正面。playerのいる南(+z)を向く
   scene.add(fig);
   APP.renai.introNyobo=fig;
   // 頭上の控えめなマーカー(簡素な光輪状コーン、prompt表示の目印)
@@ -42312,7 +42494,7 @@ function renaiSimEnding(){
   if(R.affection>=60&&R.stats.reputation>=15&&R.stats.modesty>=8){
     rank="best";rankLabel="恋、成就す";
     detail="あなたの誠実な振る舞いと豊かな教養が、"+tgtName+"の心を動かしました。"+
-      "慎みと和歌の才が、春の霞のように清らかな恋を実らせたのです。";
+      "慎みと和歌の才が、"+(RENAI_SEASON_SIMILE[R.target&&R.target.season]||RENAI_SEASON_SIMILE.spring)+"のように清らかな恋を実らせたのです。";
   }else if(R.affection>=35){
     rank="good";rankLabel="文の往来は続く";
     detail=tgtName+"との文のやり取りは続いています。まだ心の距離は縮まりつつあります。"+
@@ -42468,7 +42650,7 @@ function renderRenaiStep(){
   if(s.isKaeshi){
     const total=APP.renai.score;
     const tier=renaiKaeshiTier(total);
-    const kl=RENAI_KAESHI[tier];
+    const kl=renaiKaeshiFor(APP.renai.target,tier);
     sit.textContent=kl.text;
     $("rnKaeshiPoem").textContent=kl.poem;
     kw.style.display="block";
@@ -46345,6 +46527,7 @@ function stInject(){
     "body.story-mode #topbar{display:none!important}",
     "body.story-mode #worldStatusBar{display:none!important}",
     "#storyHud .st-chip{flex-direction:column;display:flex;align-items:center}",
+    "@media(max-width:560px){#storyHud .st-chip{left:10px;right:86px;transform:none;box-sizing:border-box;text-align:center;white-space:normal}}", // 右上の二つのボタンに題の札が潜らないように
     "#storyHud .st-chip .st-goal{display:block;font-size:11px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;margin-top:1px}"
   ].join("\n");
   const st=document.createElement("style");st.id="storyCss";st.textContent=css;document.head.appendChild(st);
@@ -47133,6 +47316,11 @@ function stGaugeOrb(label,value,max,color,caption){
   return '<div class="st-ed-cell"><div class="st-ed-orb" style="--p:'+p+'%;--col:'+color+'"><b>'+shown+'</b></div>'+
     '<div class="st-ed-label">'+stEsc(label)+'<br>'+stEsc(caption)+'</div></div>';
 }
+/* 真の結末の条件。どう遊べば届くかが分かる言葉で並べる(判定は story_manager.js の determineEnding) */
+function stTrueConds(r,y,e,f){
+  return [["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],
+    ["歌合を無敗で勝つ",!!f.utakaiPerfect],["大鬼に受ける傷 5回まで",!!f.oniPerfect]];
+}
 function stEndingForecast(params,flags){
   const p=params||{},f=flags||{},r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
   const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
@@ -47148,8 +47336,7 @@ function stEdGaugeHtml(snap,compact){
   const p=st.params||{},f=st.routeFlags||{};
   const r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
   const fc=stEndingForecast(p,f);
-  const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
-  const conds=[["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],["歌合/祓い 完勝",perfect]];
+  const conds=stTrueConds(r,y,e,f);
   const orbs=[
     stGaugeOrb("現",r,60,"#78d6c6","現実の輪郭"),
     stGaugeOrb("雅",y,60,"#d6b55d","物語への同調"),
@@ -47685,11 +47872,13 @@ function stMiniGame(info){
   }
   if(info.gameMode==="utakai_story"){
     APP.storyUtakaiFullDeck=true; // 波Z: 手札を全歌から引けるようにし、運ゲー感を緩和
-    APP.storyUtakai=(ok,wins)=>{
+    APP.storyUtakai=(ok,wins,losses)=>{
       APP.storyUtakaiFullDeck=false;
       enterMode("story");
-      info.complete({success:ok,flags:(ok&&wins>=3)?{utakaiPerfect:true}:undefined});
-      if(ok&&wins>=3)toast("✨ 三番全勝——判者も舌を巻く完勝だった",2800);
+      // 三番のうち二番取った時点で勝ちが決まり、三勝は起こらない。一番も落とさずに二勝したら完勝とする
+      const perfect=ok&&!losses;
+      info.complete({success:ok,flags:perfect?{utakaiPerfect:true}:undefined});
+      if(perfect)toast("✨ 一番も落とさぬ二勝——判者も舌を巻く完勝だった",2800);
     };
     if(typeof camera!=="undefined"){camera.fov=62;camera.updateProjectionMatrix();}
     enterMode("utakai");
@@ -47733,8 +47922,7 @@ function stMiniGame(info){
 function stEndingResultHint(endingId){
   const st=(SM&&SM.state)||{},p=st.params||{},f=st.routeFlags||{};
   const r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
-  const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
-  const conds=[["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],["歌合・祓い完勝",perfect]];
+  const conds=stTrueConds(r,y,e,f);
   const miss=conds.filter(c=>!c[1]).map(c=>c[0]);
   const why={
     ED1_TRUE:"現実の自分と雅の学びを両立し、蝕も低く抑え、二つの試練を完勝した——最も難しい均衡に到達しました。",
@@ -51990,8 +52178,8 @@ var LEARNING_EXTENSION=(()=>{
   for(const [id,list] of Object.entries(extraRelated)){if(!ITEMS[id])continue;CODEX_RELATED[id]=[...new Set([...(CODEX_RELATED[id]||[]),...list.filter(other=>ITEMS[other])])];}
   const baseWaka=renderWakaPage;
   renderWakaPage=function(){
-    const result=baseWaka.apply(this,arguments),list=document.getElementById("wakaList"),rows=list?.querySelectorAll(".waka-row"),ordered=["spring","summer","autumn","winter"].flatMap(season=>WAKA_DATA.filter(w=>w.season===season));
-    rows?.forEach((row,i)=>{const id=ordered[i]?.id;if(!codexUnlocked.has(id))return;const html=wakaHTML(id);if(html)row.insertAdjacentHTML("beforeend",html);row.insertAdjacentHTML("beforeend",codexRelatedChipsHTML(id));});return result;
+    const result=baseWaka.apply(this,arguments),list=document.getElementById("wakaList"),rows=list?.querySelectorAll(".waka-row");
+    rows?.forEach(row=>{const id=row.dataset.waka;if(!codexUnlocked.has(id))return;const html=wakaHTML(id);if(html)row.insertAdjacentHTML("beforeend",html);row.insertAdjacentHTML("beforeend",codexRelatedChipsHTML(id));});return result;
   };
   document.getElementById("wakaList")?.addEventListener("click",e=>{const b=e.target.closest("[data-rel]");if(b&&!b.disabled&&codexUnlocked.has(b.dataset.rel)){setCodexTab("main");codexShowDetail(b.dataset.rel);}});
   const viewer=document.getElementById("codexViewer"),context=document.createElement("details");context.id="viewerLearningContext";context.innerHTML='<summary>模型の簡略化と関連資料</summary><div id="viewerLearningDifference"></div><div id="viewerLearningRelated"></div>';viewer.appendChild(context);
@@ -54794,10 +54982,10 @@ var ITEM_BASIS=(()=>{
     kusado:["草戸千軒町遺跡出土品（文化庁）","https://kunishitei.bunka.go.jp/heritage/detail/201/00010625"],suzuri:["鎌倉国宝館の出品一覧","https://www.city.kamakura.kanagawa.jp/kokuhoukan/documents/2025-07komonjo-list.pdf"],
     yoshitoki:["北条義時書状（三重県）","https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/shijyo/detail551.html"],koi:["新潟県の解説","https://www.pref.niigata.lg.jp/sec/suisan/1229630479974.html"],
     kitsunebi:["コトバンク「狐火」","https://kotobank.jp/word/狐火"],kappa:["コトバンク「河童」","https://kotobank.jp/word/河童"],amida:["奈良国立博物館の阿弥陀如来坐像","https://www.narahaku.go.jp/collection/p-1112-0.html"],
-    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
+    shijin:["京阪電車「京都ツウ」","https://www.keihan.co.jp/navi/kyoto_tsu/tsu201907.html"],kyoudai:["コトバンク「鏡台」","https://kotobank.jp/word/鏡台-52869"],shinden:["Weblio「寝殿造」","https://www.weblio.jp/content/%C2%A0%E5%AF%9D%E6%AE%BF%E9%80%A0%E3%82%8A"]
   };
   const ADD={kouran:[["ref","shinden"]],himegimi:[["ref","robe"],["ref","wear"]],nyobo:[["ref","robe"]],juni:[["ref","robe"]],kikoshi:[["ref","wear"]],aruji:[["ref","wear"]],kita_no_kata:[["ref","wear"]],
-    koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
+    kyoudai:[["ref","kyoudai"]],koi:[["ref","koi"]],kitsunebi:[["ref","kitsunebi"]],kappa:[["ref","kappa"],["later"]],chochin:[["later"]],yukionna:[["later"]],
     seiryu:[["ref","shijin"]],suzaku:[["ref","shijin"]],byakko:[["ref","shijin"]],genbu:[["ref","shijin"]],
     magemono:[["dig","maibun"]],hashi_k:[["dig","maibun"]],haizendai:[["dig","maibun"]],haizen_k:[["dig","shikki"]],urushiwan:[["dig","shikki"]],nifuda:[["dig","kusado"]],suzuri_k:[["dig","suzuri"]],
     shojo_k:[["doc","yoshitoki"]],kakite_k:[["doc","yoshitoki"]],amidabutsu:[["ref","amida"]]};
@@ -54807,7 +54995,7 @@ var ITEM_BASIS=(()=>{
   const PLAY="emaki_frag1 emaki_frag2 emaki_frag3 emaki_frag4 emaki_frag5 emaki_frag6 emaki_desk oni shikigami seimei hitodama kappa chochin kitsunebi yukionna seiryu suzaku byakko genbu niuke haizendai kakite_k tsukai_k nihakobi_k haizen_k warawa";
   const CHECKED={kouran:"白木のままにしたのは、寝殿造りは木地だったとする説に合わせたため。金物の形や色は推定。",nyobo:"唐衣と裳の取り合わせは解説で確かめた。私邸でふだんどこまで正装したかは分かっていない。",
     himegimi:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",kita_no_kata:"袿を重ねた姿は解説で確かめた。細かな仕立てと顔は創作。",aruji:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",
-    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
+    kikoshi:"立烏帽子に直衣・狩衣風の上衣。二つの衣の仕立ては描き分けていない。顔は創作。",kyoudai:"銅鏡を柱に掛けるところは合わせた。五本足の台は、箱の形に簡略にしている。",koi:"錦鯉の柄を抑え、黒っぽい鯉に見えるようにした。"};
   function basis(id){
     const it=ITEMS[id];if(!it)return null;const text=(it.d+it.t).replace(/<[^>]+>/g,""),src=[],seen=new Set();
     const push=(kind,label,url)=>{const k=kind+(label||"");if(!seen.has(k)){seen.add(k);src.push({kind,label,url});}};

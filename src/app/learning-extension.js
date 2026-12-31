@@ -109,8 +109,8 @@ var LEARNING_EXTENSION=(()=>{
   for(const [id,list] of Object.entries(extraRelated)){if(!ITEMS[id])continue;CODEX_RELATED[id]=[...new Set([...(CODEX_RELATED[id]||[]),...list.filter(other=>ITEMS[other])])];}
   const baseWaka=renderWakaPage;
   renderWakaPage=function(){
-    const result=baseWaka.apply(this,arguments),list=document.getElementById("wakaList"),rows=list?.querySelectorAll(".waka-row"),ordered=["spring","summer","autumn","winter"].flatMap(season=>WAKA_DATA.filter(w=>w.season===season));
-    rows?.forEach((row,i)=>{const id=ordered[i]?.id;if(!codexUnlocked.has(id))return;const html=wakaHTML(id);if(html)row.insertAdjacentHTML("beforeend",html);row.insertAdjacentHTML("beforeend",codexRelatedChipsHTML(id));});return result;
+    const result=baseWaka.apply(this,arguments),list=document.getElementById("wakaList"),rows=list?.querySelectorAll(".waka-row");
+    rows?.forEach(row=>{const id=row.dataset.waka;if(!codexUnlocked.has(id))return;const html=wakaHTML(id);if(html)row.insertAdjacentHTML("beforeend",html);row.insertAdjacentHTML("beforeend",codexRelatedChipsHTML(id));});return result;
   };
   document.getElementById("wakaList")?.addEventListener("click",e=>{const b=e.target.closest("[data-rel]");if(b&&!b.disabled&&codexUnlocked.has(b.dataset.rel)){setCodexTab("main");codexShowDetail(b.dataset.rel);}});
   const viewer=document.getElementById("codexViewer"),context=document.createElement("details");context.id="viewerLearningContext";context.innerHTML='<summary>模型の簡略化と関連資料</summary><div id="viewerLearningDifference"></div><div id="viewerLearningRelated"></div>';viewer.appendChild(context);

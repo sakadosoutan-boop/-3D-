@@ -179,6 +179,11 @@ if (!wakaExpr) {
   const allowedSeasons = new Set(['spring', 'summer', 'autumn', 'winter']);
   const invalidSeasons = waka.filter((entry) => !allowedSeasons.has(entry.season));
   if (invalidSeasons.length) fail(`invalid WAKA_DATA seasons: ${invalidSeasons.map((entry) => entry.id).join(', ')}`);
+  const allowedKinds = new Set([...allowedSeasons, 'love', 'travel', 'misc', 'unknown']);
+  const invalidKinds = waka.filter((entry) => !allowedKinds.has(entry.kind)
+    || (allowedSeasons.has(entry.kind) && entry.season !== entry.kind)
+    || (entry.also || []).some((season) => !allowedSeasons.has(season) || season === entry.kind));
+  if (invalidKinds.length) fail(`invalid WAKA_DATA kind/also: ${invalidKinds.map((entry) => entry.id).join(', ')}`);
   const missingFields = waka.filter((entry) => !entry.id || !entry.poem || !entry.auth || !entry.interp);
   if (missingFields.length) fail(`WAKA_DATA entries missing fields: ${missingFields.map((entry) => entry.id || '<no id>').join(', ')}`);
 } else {

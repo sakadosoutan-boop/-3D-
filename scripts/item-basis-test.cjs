@@ -9,4 +9,5 @@ let general=0;
 for(const id of Object.keys(ITEMS)){const h=B.html(id),b=B.basis(id);assert(h.includes('説明の手がかり')&&b.look[1],id);assert.doesNotMatch(h,/undefined/);if(!b.src.length){general++;assert(h.includes('一般的な説明'),id);}}
 const t=id=>ITEMS[id].d+ITEMS[id].t;
 assert.doesNotMatch(t('kitsunebi'),/枕草子/);assert.doesNotMatch(t('kappa'),/平安時代には/);assert.match(t('koi'),/江戸時代/);assert.match(t('fuji'),/飛香舎/);assert.match(t('suzaku'),/大内裏/);
+assert.match(t('hioke'),/昼になりて/);assert.doesNotMatch(t('hioke'),/朝の火桶/);assert.match(t('kyoudai'),/五本足/);
 console.log(JSON.stringify({status:'ok',items:Object.keys(ITEMS).length,general}));

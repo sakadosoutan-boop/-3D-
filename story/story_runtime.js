@@ -210,6 +210,7 @@ function stInject(){
     "body.story-mode #topbar{display:none!important}",
     "body.story-mode #worldStatusBar{display:none!important}",
     "#storyHud .st-chip{flex-direction:column;display:flex;align-items:center}",
+    "@media(max-width:560px){#storyHud .st-chip{left:10px;right:86px;transform:none;box-sizing:border-box;text-align:center;white-space:normal}}", // 右上の二つのボタンに題の札が潜らないように
     "#storyHud .st-chip .st-goal{display:block;font-size:11px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;margin-top:1px}"
   ].join("\n");
   const st=document.createElement("style");st.id="storyCss";st.textContent=css;document.head.appendChild(st);
@@ -998,6 +999,11 @@ function stGaugeOrb(label,value,max,color,caption){
   return '<div class="st-ed-cell"><div class="st-ed-orb" style="--p:'+p+'%;--col:'+color+'"><b>'+shown+'</b></div>'+
     '<div class="st-ed-label">'+stEsc(label)+'<br>'+stEsc(caption)+'</div></div>';
 }
+/* 真の結末の条件。どう遊べば届くかが分かる言葉で並べる(判定は story_manager.js の determineEnding) */
+function stTrueConds(r,y,e,f){
+  return [["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],
+    ["歌合を無敗で勝つ",!!f.utakaiPerfect],["大鬼に受ける傷 5回まで",!!f.oniPerfect]];
+}
 function stEndingForecast(params,flags){
   const p=params||{},f=flags||{},r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
   const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
@@ -1013,8 +1019,7 @@ function stEdGaugeHtml(snap,compact){
   const p=st.params||{},f=st.routeFlags||{};
   const r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
   const fc=stEndingForecast(p,f);
-  const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
-  const conds=[["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],["歌合/祓い 完勝",perfect]];
+  const conds=stTrueConds(r,y,e,f);
   const orbs=[
     stGaugeOrb("現",r,60,"#78d6c6","現実の輪郭"),
     stGaugeOrb("雅",y,60,"#d6b55d","物語への同調"),
@@ -1550,11 +1555,13 @@ function stMiniGame(info){
   }
   if(info.gameMode==="utakai_story"){
     APP.storyUtakaiFullDeck=true; // 波Z: 手札を全歌から引けるようにし、運ゲー感を緩和
-    APP.storyUtakai=(ok,wins)=>{
+    APP.storyUtakai=(ok,wins,losses)=>{
       APP.storyUtakaiFullDeck=false;
       enterMode("story");
-      info.complete({success:ok,flags:(ok&&wins>=3)?{utakaiPerfect:true}:undefined});
-      if(ok&&wins>=3)toast("✨ 三番全勝——判者も舌を巻く完勝だった",2800);
+      // 三番のうち二番取った時点で勝ちが決まり、三勝は起こらない。一番も落とさずに二勝したら完勝とする
+      const perfect=ok&&!losses;
+      info.complete({success:ok,flags:perfect?{utakaiPerfect:true}:undefined});
+      if(perfect)toast("✨ 一番も落とさぬ二勝——判者も舌を巻く完勝だった",2800);
     };
     if(typeof camera!=="undefined"){camera.fov=62;camera.updateProjectionMatrix();}
     enterMode("utakai");
@@ -1598,8 +1605,7 @@ function stMiniGame(info){
 function stEndingResultHint(endingId){
   const st=(SM&&SM.state)||{},p=st.params||{},f=st.routeFlags||{};
   const r=p.realityEgo|0,y=p.fantasySynchro|0,e=p.brainErosion|0;
-  const perfect=!!(f.utakaiPerfect&&f.oniPerfect);
-  const conds=[["現 60以上",r>=60],["雅 60以上",y>=60],["蝕 20以下",e<=20],["歌合・祓い完勝",perfect]];
+  const conds=stTrueConds(r,y,e,f);
   const miss=conds.filter(c=>!c[1]).map(c=>c[0]);
   const why={
     ED1_TRUE:"現実の自分と雅の学びを両立し、蝕も低く抑え、二つの試練を完勝した——最も難しい均衡に到達しました。",
