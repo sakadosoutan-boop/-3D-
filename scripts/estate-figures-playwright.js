@@ -29,7 +29,7 @@ const url=pathToFileURL(path.resolve(__dirname,'..','寝殿造り3D探訪_統合
   assert(pick.hidden&&pick.hit>0&&pick.far,JSON.stringify(pick));
   // 顔: 役のある人は一人ずつ違う。門番や童は人形の頭の割り当てを引き継ぐ
   const faces=await page.evaluate(()=>{for(let i=0;i<12;i++)GENJI_HEADS.update(.3,50+i);camera.position.set(0,2,0);camera.updateMatrixWorld();for(let i=0;i<240;i++)ESTATE_FIGURES.update(.03,60+i*.03);
-    const l=ESTATE_FIGURES.list,named=l.filter(e=>!e.bare),f=named.map(e=>e.face),own=l.every(e=>{let id=null;e.root.traverse(o=>{if(o.userData.genjiDoll)id=o.userData.genjiDoll.id;});return id===e.face;});
+    const l=ESTATE_FIGURES.list,named=l.filter(e=>!e.bare),f=named.map(e=>e.face),own=l.every(e=>{let id=null;e.root.traverse(o=>{if(o.userData.genjiDoll)id=o.userData.genjiDoll.id;});return e.name==='seimei'?!id:id===e.face;});
     const vis=e=>{for(let o=e.root;o;o=o.parent)if(!o.visible)return false;return true;};
     return {n:f.length,u:new Set(f).size,missing:l.map(e=>e.face).filter(x=>!GENJI_HEADS.has(x)),all:l.length,own,worn:l.filter(vis).every(e=>e.shown&&e.far),guard:l.filter(e=>e.bare&&e.name==='zuishin').length};});
   assert.equal(faces.u,faces.n,'同じ顔の人がいる');assert.deepEqual(faces.missing,[]);assert(faces.own&&faces.worn&&faces.all>=29&&faces.guard>=5,JSON.stringify(faces));
@@ -38,6 +38,13 @@ const url=pathToFileURL(path.resolve(__dirname,'..','寝殿造り3D探訪_統合
   const light=await page.evaluate(()=>{GFX.setPreset('high');setTime('day');ESTATE_INDOOR.update();const on=ESTATE_INDOOR.uniform.value,m=APP.mode;APP.mode='saigen';ESTATE_INDOOR.update();const off=ESTATE_INDOOR.uniform.value;APP.mode=m;ESTATE_INDOOR.update();
     let shu=0,wood=0;world.traverse(o=>{if(o.isInstancedMesh&&/kouran/.test(o.userData.hallDetail||''))o.material===MAT.kouranDark?wood++:shu++;});return {on,off,patched:ESTATE_INDOOR.patched,shu,wood,same:MAT.kouran===MAT.shu};});
   assert.deepEqual([light.on,light.off,light.shu,light.same],[1,0,0,false]);assert(light.patched>100&&light.wood>=2);
+  // 晴明: 装束を替えても五芒星と扇は残る。再現場面の人: 現れたら着替え、場面を閉じたら名簿から消える
+  const guests=await page.evaluate(()=>{const s=ESTATE_FIGURES,step=n=>{for(let i=0;i<n;i++)s.update(.03,90+i*.03);},sm=creatures.seimei.g,u=sm.userData;sm.visible=true;step(40);
+    const sei=s.list.find(e=>e.name==='seimei'),kept=sei.shown&&u.star.layers.mask===1&&u.fan.children.every(o=>o.layers.mask===1)&&sei.old.every(o=>o.layers.mask===1<<9);
+    const before=s.list.length;buildSaigenStage(SAIGEN_SCENES.find(x=>x.id==='chomon_uta'));SAIGEN_STAGE.visible=true;step(40);
+    const cast=s.list.filter(e=>e.rig&&SAIGEN_STAGE.children.includes(e.root)),names=cast.map(e=>e.name).sort().join(),dressed=cast.every(e=>e.shown&&e.old.every(o=>o.layers.mask===1<<9)),men=cast.filter(e=>/kikoshi|saburai/.test(e.name)).every(e=>/genji|kandachime|koremitsu/.test(e.face));
+    disposeSaigenStage();step(95);return {kept,names,dressed,men,left:s.list.length-before};});
+  assert.deepEqual(guests,{kept:true,names:'fan,fan,kikoshi,saburai',dressed:true,men:true,left:0});
   const glsl=await page.evaluate(()=>{const e=console.error,out=[];console.error=(...a)=>out.push(a.join(' ').slice(0,300));renderer.render(scene,camera);console.error=e;return out;});
   assert.deepEqual(glsl,[]);assert.deepEqual(page.errors,[]);await page.close();
   page=await open('?figures=0&faces=0&indoor=0&kouran=shu');const o=await stand(page);

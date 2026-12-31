@@ -29,9 +29,20 @@ var ESTATE_WEAR=(()=>{
     toneri:man({ho:["#7a6140","#927750",NONE,0],sashi:["#d3cab5","#bfb59c",NONE,0],cord:"#efe6cf",skin:"#dcbf9f",shoe:"#8f7748",rough:.86}),
     genan:man({ho:["#59606a","#6d747e",NONE,0],sashi:["#8b7f68","#9a8e76",NONE,0],cord:"#d8ceb8",skin:"#cfa683",shoe:"#8f7748",rough:.88}),
     warabe:man({ho:["#c8683a","#edb27a",MARU,.6],sashi:["#6a4c86","#a78dc2",MARU,.5],cord:"#f4ecd8",skin:"#f6dcc8",shoe:"#8f7748"}),
+    seimei:man({ho:["#f4f2ea","#cfd6dc",HISHI,.35],sashi:["#4a3a66","#8f7db4",MARU,.6],ura:"#6a558e",kinu:"#7a5aa0",cord:"#5a4280",skin:"#ecc9ae"}),
     monban:man({ho:["#7a3b2a","#9c5a42",HISHI,.4],sashi:["#e4ddcc","#cfc6ae",HISHI,.35],ura:"#b0785c",cord:"#efe6cf",skin:"#dcb592"}),
     gejo:()=>{const p=base();set(p,0,"#8a7350","#a78f68",HISHI,.35,.86);set(p,1,"#efe6d2",null,0,0,.85);set(p,8,"#6d7b86","#8a98a2",HISHI,.3,.86);set(p,14,"#d9cdb0",null,0,0,.8);set(p,15,"#8f7748",null,0,0,.85);set(p,12,"#ecd0ba",null,0,0,.62);return p;}
   };
+
+  // 再現場面や歌合の人: 場面で決めてある色(3〜4色)から装束の色を起こす
+  const hex=c=>"#"+("00000"+(c>>>0).toString(16)).slice(-6),blend=(a,b,t)=>"#"+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
+  function tinted(role,c){
+    const k=(c||[]).map(hex),a=k[0]||"#7a6140",b=k[1]||a,d=k[2]||b,e=k[3]||blend(d,"#ffffff",.5),pale=x=>blend(x,"#fff6e6",.45);
+    if(role==="man")return man({ho:[a,pale(a),WAKU,.45],sashi:[b,pale(b),MARU,.4],kinu:blend(d,"#b5404a",.45),cord:pale(d)})();
+    if(role==="hunt")return man({ho:[a,pale(a),HISHI,.35],sashi:[b,pale(b),HISHI,.3],ura:d,cord:pale(d)})();
+    if(role==="himegimi"){const p=casual("sakura");[a,b,d,e].forEach((x,i)=>set(p,i,x,pale(x),i?HISHI:MARU,i?.4:.7,.58));return p;}
+    const p=lady("sakura");set(p,0,b,pale(b),MARU,.6,.58);[blend(b,d,.4),d,blend(d,e,.5),e,pale(e)].forEach((x,i)=>set(p,2+i,x,pale(x),HISHI,.3,.66));set(p,9,a,pale(a),KIKKO,.7,.52);set(p,10,d,pale(d),HISHI,.3,.6);return p;
+  }
 
   /* ---- 布の材質: 番号ごとの色と織り文様、絹のつや、近くでは織り目 ---- */
   let weave=null;
@@ -178,12 +189,12 @@ var ESTATE_WEAR=(()=>{
       B.sheet(62,1,(u,v)=>{const p=F(u*2*PI,mix(hem+.02,hem-.018,v));return [p[0]*.985,p[1],(p[2]+.008)*.985-.008];},{layer:2,loop:true,lip:["v1"]});
       seam(B,T,1.352,.93,-.62,-1.02);
     }else if(!suikan){ // 狩衣・褐衣: 前後の身頃は脇を縫わない。後ろは長く、前は短く端折る
-      const panel=(a0,a1,y1,spread,back)=>B.sheet(26,16,(u,v)=>{const y=mix(.93,y1,v),t=v,a=mix(a0,a1,u),p=T(a,Math.max(.74,y),.008),k=1+spread*Math.pow(t,1.1),f=.011*st(.05,.6,t)*Math.sin((u-.5)*21+noise(u*4,v*2.4)*2.2),e=1.75*Math.pow(Math.abs(u-.5)*2,2)*.012*t;return [p[0]*k,y+.010*Math.cos((u-.5)*PI)*t*-1,p[2]*(1+spread*.65*t)+(back?-1:1)*(f+.030*t)-(back?-1:1)*e];},{layer:0,lip:["v1","u0","u1"],lipLayer:10,out:1,shade:(u,v)=>mix(.74,1,st(0,.2,v))});
+      const panel=(a0,a1,y1,spread,back)=>B.sheet(26,16,(u,v)=>{const y=mix(.93,y1,v),t=v,a=mix(a0,a1,u),p=T(a,Math.max(.74,y),.017),k=1+spread*Math.pow(t,1.1),f=.011*st(.05,.6,t)*Math.sin((u-.5)*21+noise(u*4,v*2.4)*2.2),e=1.75*Math.pow(Math.abs(u-.5)*2,2)*.012*t;return [p[0]*k,y+.010*Math.cos((u-.5)*PI)*t*-1,p[2]*(1+spread*.65*t)+(back?-1:1)*(f+.030*t)-(back?-1:1)*e];},{layer:0,lip:["v1","u0","u1"],lipLayer:10,out:1,shade:(u,v)=>mix(.74,1,st(0,.2,v))});
       panel(-1.18,1.18,o.front||.56,.12,false);panel(PI-1.12,PI+1.12,o.back||.24,.16,true);
       seam(B,T,1.352,.93,-.62,-.92);
       // 脇からのぞく単
-for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*mix(.98,1.34,u),y,.0085);},{layer:1,out:1,fold:0,shade:(u,v)=>.90});
-        B.sheet(8,8,(u,v)=>{const a=s*mix(1.0,2.2,u),y=mix(.94,.62,v),p=T(a,Math.max(.74,y),.006);return [p[0]*(1+.06*v),y,p[2]];},{layer:1,out:1,fold:.6,shade:(u,v)=>mix(.7,.95,v)});}
+for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*mix(.98,1.34,u),y,.0155);},{layer:1,out:1,fold:0,shade:(u,v)=>.90});
+        B.sheet(8,8,(u,v)=>{const a=s*mix(1.0,2.2,u),y=mix(.94,.70,v),p=T(a,Math.max(.74,y),.0135);return [p[0]*(1+.06*v),y,p[2]];},{layer:1,out:1,fold:.6,shade:(u,v)=>mix(.7,.95,v)});}
     }else seam(B,T,1.352,.95,-.62,-.80);
     // 当帯
     B.sheet(40,3,(u,v)=>{const a=u*2*PI;return T(a,mix(.905,.952,v),.013+.006*Math.sin(v*PI));},{layer:suikan?8:noshi||kind==="kari"?0:14,loop:true,lip:["v0","v1"],out:1,fold:0,shade:()=>.90});
@@ -238,6 +249,8 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
     aruji:{build:f=>standingMan(f,{kind:"noshi",foot:"tabi"}),...man_,fan:"up",fanAt:[.004,.93,.275]},
     kikoshi:{build:seatedMan,...man_,fan:"up",fanAt:[.004,.24,.285]},
     keishi:{build:f=>standingMan(f,{kind:"kari",cord:1}),...man_},
+    saburai:{build:f=>standingMan(f,{kind:"kari",foot:"tabi",cord:1}),...man_},
+    seimei:{build:f=>standingMan(f,{kind:"kari",arm:"hold",cord:1}),...man_,hand:"tool"},
     zuishin:{build:f=>standingMan(f,{kind:"kachi",full:false,gaiter:1,foot:"waraji",arm:"hold",front:.60,back:.34,cord:1}),...man_,hand:"tool"},
     toneri:{build:f=>standingMan(f,{kind:"suikan",full:false,gaiter:1,foot:"waraji",arm:"hold",sleeve:.6}),...man_,hand:"tool"},
     genan:{build:f=>standingMan(f,{kind:"suikan",full:false,foot:"bare",arm:"hold",sleeve:.6}),...man_,hand:"tool"},
@@ -276,7 +289,7 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
     const q=new THREE.Group();q.add(slab(.20,.30,.07,"#2b1a14",0,0,0,.45),slab(.21,.018,.078,"#b08a3c",0,.13,0,.4));for(let i=0;i<9;i++){const x=(i-4)*.021,a=(i-4)*.055,r=rod(.0036,.0036,.66,"#cdb78a",x*1.7,.36,0,4);r.rotation.z=-a;q.add(r);const f=slab(.020,.12,.003,i%2?"#efe7d4":"#5b4632",x*1.7+Math.sin(a)*.27,.36+.27,0);f.rotation.z=-a;q.add(f);}q.position.set(-.10,1.06,-.215);q.rotation.z=.30;g.add(q);return g;}
   function make(kind,o={}){
     const k=KINDS[kind],fine=o.fine!==false,s=shape(kind,fine),g=new THREE.Group(),body=new THREE.Group(),q=s.q;
-    const pal=k.lady?(k.pal==="lady"?lady:casual)(o.kasane):PALS[o.pal||kind](),mat=o.mat||clothMat(pal);g.add(body);g.name="wear-"+kind;
+    const pal=o.colors?tinted(...o.colors):o.pal?PALS[o.pal]():k.lady?(k.pal==="lady"?lady:casual)(o.kasane):(PALS[kind]||PALS.keishi)(),mat=o.mat||clothMat(pal);g.add(body);g.name="wear-"+kind;
     const mesh=(geo,m)=>{const x=new THREE.Mesh(geo,m);x.castShadow=x.receiveShadow=true;body.add(x);return x;};
     mesh(s.cloth,mat);if(s.hair&&GENJI_HEADS.active)mesh(s.hair,GENJI_HEADS.hair(o.face));
     const pivot=new THREE.Object3D(),n=q.neck,hk=(o.headK||1)*k.head;pivot.position.set(...n);body.add(pivot);let head=null;
@@ -298,5 +311,5 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
     body.traverse(x=>{if(x.isMesh){x.castShadow=x.castShadow||fine;x.raycast=()=>{};x.userData.noAutoShadow=true;}});
     g.userData={pivot,head,mat,body,kind,standing:n[1]>1,stride:k.lady||kind==="gejo"?.035:kind==="aruji"?.03:.12,dispose(){mat.dispose();}};return g;
   }
-  return {make,KINDS,openHands,shapes,bolt,KASANE,PALS,lady,casual,clothMat,pattern,seatedLady,standingLady,trunk,bust,base,set};
+  return {make,grip:kind=>shape(kind,false).q.wrist(-1),KINDS,openHands,shapes,bolt,KASANE,PALS,lady,casual,clothMat,pattern,seatedLady,standingLady,trunk,bust,base,set};
 })();

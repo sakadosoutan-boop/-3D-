@@ -33,7 +33,7 @@ var ESTATE_FIGURES=(()=>{
   /* ---- 置き換える人物 ---- */
   const list=[],known=new Set();
   const add=(root,name,o)=>{if(!root||known.has(root))return;known.add(root);const e=Object.assign({root,name,figure:root.children[0],old:[],holder:null,far:null,near:null,shown:false,close:false,used:0,scale:1,last:null,move:0,phase:0},o||{});
-    root.traverse(m=>{if(m.isMesh)e.old.push(m);});root.userData.faceId=e.face;list.push(e);};
+    const keep=new Set();(e.keep||[]).forEach(k=>k?.traverse(m=>keep.add(m)));root.traverse(m=>{if(m.isMesh&&!keep.has(m))e.old.push(m);});root.userData.faceId=e.face;list.push(e);};
   const faces=["nyobo","kata2","kata","otona","kata1","amagimi","kokiden"];const nyobo=["momiji","unohana","matsugasane","yukinoshita","nadeshiko","sakura","momiji"];let k=0;
   people.forEach(p=>{
     const root=p.g,id=root.userData.iid||Object.keys(interactables).find(i=>["himegimi","nyobo","kikoshi"].includes(i)&&interactables[i].roots.includes(root));
@@ -67,12 +67,30 @@ var ESTATE_FIGURES=(()=>{
     }
   }
 
+  /* 再現場面・歌合・来客など、場面ごとに現れて消える人。色は場面の設定から起こし、首の動きは元の人物に合わせる */
+  let rigs=-1;
+  function visitors(){
+    if(typeof HEIAN_EXPRESSIONS==="undefined"||!GENJI_HEADS.active)return;
+    for(let i=list.length-1;i>=0;i--){const e=list[i];if(!e.rig)continue;let p=e.root;while(p.parent)p=p.parent;if(p===scene)continue;
+      if(e.near)built--;e.mat?.dispose();list.splice(i,1);known.delete(e.root);}
+    for(const r of HEIAN_EXPRESSIONS){
+      const g=r.g,w=g.userData.wear;if(!w||known.has(g))continue;
+      let own=false,top=g;for(let p=g.parent;p;p=p.parent){top=p;if(known.has(p)){own=true;break;}}if(own||top!==scene)continue;
+      if(!r.head.userData.genjiDoll)GENJI_HEADS.adopt(r);const d=r.head.userData.genjiDoll;if(!d)continue;
+      const man=w.role==="kikoshi",hunt=!!g.userData.saigenStandingBuilt,name=man?(hunt?"saburai":r.standing?"aruji":"kikoshi"):r.standing?"carry":w.role==="himegimi"?"hime":w.prop==="fan"?"fan":"gaze";
+      add(g,name,{rig:r,bare:true,figure:g,face:d.id,colors:[hunt?"hunt":man?"man":r.standing?"himegimi":w.role,w.palette],scale:man?1.04:1.08,flat:g.scale.y/(g.scale.x||1)});
+    }
+    rigs=HEIAN_EXPRESSIONS.length;
+  }
+  const sei=typeof creatures!=="undefined"&&creatures.seimei?.g;
+  if(sei){const u=sei.userData;add(sei,"seimei",{face:"genji",bare:true,figure:sei,scale:1.06,keep:[u.star,u.fan]});}
+
   let built=0,spent=0;
-  const dress=(e,fine)=>{const f=ESTATE_WEAR.make(e.name,{fine,face:e.face,kasane:e.kasane,pal:e.pal,carry:e.carry,hold:e.hold,headK:e.headK,mat:e.mat});e.mat=f.userData.mat;f.scale.setScalar(e.scale);return f;};
+  const dress=(e,fine)=>{const f=ESTATE_WEAR.make(e.name,{fine,face:e.face,kasane:e.kasane,pal:e.pal,colors:e.colors,carry:e.carry,hold:e.hold,headK:e.headK,mat:e.mat});e.mat=f.userData.mat;f.scale.setScalar(e.scale);if(e.flat)f.scale.y/=e.flat;return f;};
   function build(e,fine){
     const t0=performance.now();
     if(!e.holder){e.holder=new THREE.Group();e.holder.name="estate-figure-"+e.name;e.holder.userData.noAutoShadow=true;e.holder.visible=false;e.root.add(e.holder);}
-    const f=dress(e,fine);e[fine?"near":"far"]=f;f.visible=false;e.holder.add(f);if(typeof ESTATE_INDOOR!=="undefined")ESTATE_INDOOR.patch(e.mat,true);
+    const f=dress(e,fine);e[fine?"near":"far"]=f;f.visible=false;e.holder.add(f);if(e.root===sei&&sei.userData.fan){const w=ESTATE_WEAR.grip(e.name);sei.userData.fan.position.set((w[0]+.012)*e.scale,(w[1]-.03)*e.scale,(w[2]+.085)*e.scale);}if(typeof ESTATE_INDOOR!=="undefined")ESTATE_INDOOR.patch(e.mat,true);
     if(fine){built++;f.userData.blinkAt=2+Math.random()*4;}spent=performance.now()-t0;return f;
   }
   function drop(e){e.holder.remove(e.near);e.near=null;e.close=false;built--;}
@@ -88,7 +106,7 @@ var ESTATE_FIGURES=(()=>{
   state.ready=unpack().then(ok=>{state.loaded=ok;return ok;}).catch(err=>{console.warn("人物の形を開けないため、元の人物で表示します",err);return false;});
   state.update=(dt,t)=>{
     if(!wanted()){for(const e of list)if(e.shown)show(e,false);return;}
-    if(--scan<=0){scan=90;strangers();}
+    if(--scan<=0||(typeof HEIAN_EXPRESSIONS!=="undefined"&&HEIAN_EXPRESSIONS.length!==rigs)){scan=90;visitors();strangers();}
     const lite=eco()||QUALITY.level>=2,reach=lite?0:QUALITY.level===1?REACH*.8:REACH;let one=false;
     for(const e of list){e.root.getWorldPosition(at);e.d=seen(e)?at.distanceTo(camera.position):Infinity;}
     for(const e of [...list].sort((a,b)=>a.d-b.d)){ // 見えている人から、一コマに一人ずつ着せ替える
@@ -113,7 +131,7 @@ var ESTATE_FIGURES=(()=>{
       f.position.y=e.move*.010*Math.abs(Math.sin(e.phase));
       if(!e.close)continue;
       // 近くに来た人へ、首だけを少し向ける。ときどき瞬きをする
-      let a=0,p=0;if(e.d<7){const flat=Math.hypot(camera.position.x-at.x,camera.position.z-at.z),up=Math.atan2(camera.position.y-at.y-(ud.standing?1.45:.75)*e.scale,flat);a=Math.atan2(camera.position.x-at.x,camera.position.z-at.z)-e.root.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));a=Math.abs(a)<1.5?Math.max(-.42,Math.min(.42,a)):0;p=-Math.max(-.16,Math.min(.24,up));}
+      let a=0,p=0;if(e.rig){a=e.rig.head.rotation.y;p=e.rig.head.rotation.x/.6;}else if(e.d<7){const flat=Math.hypot(camera.position.x-at.x,camera.position.z-at.z),up=Math.atan2(camera.position.y-at.y-(ud.standing?1.45:.75)*e.scale,flat);a=Math.atan2(camera.position.x-at.x,camera.position.z-at.z)-e.root.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));a=Math.abs(a)<1.5?Math.max(-.42,Math.min(.42,a)):0;p=-Math.max(-.16,Math.min(.24,up));}
       const g=ud.pivot.rotation,q=Math.min(1,dt*3);g.y+=(a+Math.sin(t*.23+e.phase)*.02-g.y)*q;g.x+=(p*.6+Math.sin(t*.37)*.008-g.x)*q;
       if(ud.head&&t>ud.blinkAt){const b=(t-ud.blinkAt)/.18;ud.head.setBlink(b<1?Math.sin(b*Math.PI):0);if(b>=1)ud.blinkAt=t+3+Math.random()*3.5;}
     }
