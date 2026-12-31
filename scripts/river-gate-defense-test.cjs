@@ -40,6 +40,7 @@ plan(badEvidence,{gateOrder:'closed'});badEvidence.begin();finish(badEvidence);
 check(!badEvidence.state.gateOpen&&badEvidence.state.evacuated===2&&!badEvidence.state.outcome.ok,'until-return prohibition is not permanent closure');
 badEvidence.retry();plan(badEvidence);badEvidence.begin();finish(badEvidence);badEvidence.advance();
 check(badEvidence.state.round===3&&badEvidence.state.evacuated===4,'second conditional opening advances the inner four to safety');
+const finalCheckpoint=JSON.parse(JSON.stringify(badEvidence.checkpoint()));
 plan(badEvidence,{gateOrder:'closed'});badEvidence.begin();finish(badEvidence);
 check(badEvidence.state.retreatReady&&badEvidence.state.evacuated===4&&!badEvidence.state.outcome.ok,'final permanent closure keeps the actual last two villagers confined inside');
 check(badEvidence.state.outcome.notes.some(t=>t.includes('門の内')&&t.includes('出だせ')),'final feedback identifies who is confined and quotes the command to release them');
@@ -47,6 +48,31 @@ badEvidence.retry();plan(badEvidence);badEvidence.begin();finish(badEvidence);ba
 check(corrected.rescued===6&&corrected.total===6&&corrected.delivered&&corrected.gateOpened&&corrected.learning.mastered===3,'replanning can rescue all six and deliver the message across three rounds');
 check(corrected.learning.corrections===3&&corrected.learning.rounds[0].support===3,'mistakes and support remain learning records rather than punishment');
 check(badEvidence.advance()===false,'completed simulation cannot finish twice');
+
+const resumed=D.createSimulation();
+resumed.start(finalCheckpoint);
+check(resumed.state.round===3&&resumed.state.phase==='plan'&&resumed.state.evacuated===4&&resumed.state.evacuationProgress===4
+  &&resumed.state.elapsed===0&&!resumed.state.gateOrder&&!resumed.state.gateOpen&&!resumed.state.evidence.length,'JSON round checkpoint restores the third round at its planning baseline');
+assert.deepEqual(resumed.state.units,finalCheckpoint.units);
+assert.deepEqual(resumed.state.learning,corrected.learning.rounds.slice(0,2));
+const detached=resumed.checkpoint();detached.units.gate=0;detached.learning[0].attempts=99;
+assert.deepEqual(resumed.checkpoint(),finalCheckpoint);
+plan(resumed,{gateOrder:'closed'});resumed.begin();finish(resumed);resumed.retry();
+assert.deepEqual(resumed.checkpoint(),finalCheckpoint);
+plan(resumed);resumed.begin();finish(resumed);resumed.advance();
+assert.deepEqual(resumed.result(),corrected);
+check(true,'restored final round supports closed-gate retry and preserves earlier learning and delivery');
+
+for(const malformed of [null,{round:3},{...finalCheckpoint,version:2},{...finalCheckpoint,round:4},
+  {...finalCheckpoint,units:{gate:2,bridge:2,yard:3}},{...finalCheckpoint,learning:[]},
+  {...finalCheckpoint,learning:[null,finalCheckpoint.learning[1]]}]){
+  resumed.start(malformed);
+  assert.equal(resumed.state.round,1);
+  assert.deepEqual(resumed.state.units,{gate:4,bridge:1,yard:1});
+  assert.deepEqual(resumed.state.learning,[]);
+  assert.equal(resumed.state.evacuated,0);
+}
+check(true,'invalid checkpoints reset to initial placement and progress');
 
 function complete(dt,finalOrder='ready'){
   const sim=fresh();for(let r=1;r<=3;r++){plan(sim,r===3?{gateOrder:finalOrder}:{});sim.begin();finish(sim,dt);assert.ok(sim.state.outcome.ok);sim.advance();}return sim.result();

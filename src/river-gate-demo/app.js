@@ -54,16 +54,66 @@ var RG_DEMO=(function(){
     }
     draw();
   }
+  const saveKey="rg-story-v1";
+  const stages={future:"館の調査",return:"帰りの騎乗",briefing:"門前の報告",defense:"館の防衛",ending:"結末"};
+  let memory=null,storageFailed=false;
+  function readSave(){
+    if(storageFailed)return memory;
+    try{
+      const data=JSON.parse(localStorage.getItem(saveKey));
+      if(!data||!Object.hasOwn(stages,data.stage)||typeof data.relaxed!=="boolean")return null;
+      const {stage,rides,clues,battle,result}=data;
+      if(!Array.isArray(rides)||rides.length!==(stage==="future"||stage==="return"?1:2))return null;
+      if(!rides.every((r,i)=>r&&r.direction===(i?"return":"outbound")&&Number.isFinite(r.time)&&r.time>=0&&
+        Number.isSafeInteger(r.collisions)&&r.collisions>=0&&[1,2].includes(r.rank)))return null;
+      if(!Array.isArray(clues)||new Set(clues).size!==clues.length||!clues.every(id=>RG_SCRIPT.future.some(c=>c.id===id)))return null;
+      if(stage!=="future"&&clues.length<2)return null;
+      if(stage==="defense"&&![1,2,3].includes(battle?.round))return null;
+      if(stage==="ending"&&!(result?.rescued===6&&result.total===6&&result.gateOpened===true&&
+        result.learning?.mastered===3&&typeof result.reason==="string"))return null;
+      return data;
+    }catch{return null;}
+  }
+  function checkpoint(stage,battle=null,result=null){
+    if(solo)return;
+    const rides=state.rides.map(({direction,time,rank,collisions})=>({direction,time,rank,collisions}));
+    memory={stage,rides,clues:state.clues.slice(),relaxed:state.relaxed,battle,result};
+    try{localStorage.setItem(saveKey,JSON.stringify(memory));storageFailed=false;}
+    catch{storageFailed=true;}
+  }
+  function locationLabel(save){
+    if(save.stage==="future")return stages.future+"　"+save.clues.length+" / 3";
+    if(save.stage==="defense")return stages.defense+"　第"+save.battle.round+"巡";
+    return stages[save.stage];
+  }
+  function beginDefense(snapshot){
+    phase("defense","本文を根拠に、配置・開門・退避を決める");
+    world.show("defense");world.focusCamera(camera,"defense");defense.start(snapshot);
+  }
+  function resumeStory(save){
+    state.rides=save.rides.slice();state.clues=save.clues.slice();
+    state.relaxed=save.relaxed;state.notebookAnswered=save.stage!=="future";
+    if(save.stage==="return")return startRide("return");
+    if(save.stage==="defense")return beginDefense(save.battle);
+    if(save.stage==="ending")return finish(save.result);
+    visitEstate(save.stage);
+  }
   function start(){
     solo=false;
     closeModals();race.stop();defense.stop();Object.assign(state,{phase:"intro",paused:false,clues:[],notebookAnswered:false,rides:[],outcome:null});
     phase("intro","霧の向こうへ、書状を届ける");world.setEra("past");world.show("estate");world.focusCamera(camera,"estate");
     clearPanel();panel.append(element("span","騎乗 × 調査 × 防衛指揮","tag"),element("h1",RG_SCRIPT.title),element("p",RG_SCRIPT.subtitle));
     panel.append(element("p","川向こうの館へ書状を届ける短編です。二度の騎乗と、報告を読んで兵を動かす三巡の防衛を体験します。","subtle"));
+    const save=readSave();
+    if(save){
+      const resume=button("続きから　"+locationLabel(save),()=>resumeStory(save),"primary");
+      resume.id="resumeStory";panel.append(resume);
+      panel.append(element("p",(storageFailed?"この画面を閉じるまで有効":"このブラウザに保存済み")+"　／　"+(save.relaxed?"ゆっくり":"標準"),"subtle"));
+    }
     const label=element("label",undefined,"setting"),check=document.createElement("input");check.type="checkbox";check.checked=state.relaxed;check.id="relaxed";check.addEventListener("change",()=>state.relaxed=check.checked);
     label.append(check,element("span","ゆっくり遊ぶ（伊都の速度と衝突の減速をやさしくする。物語と結末の条件は同じ）"));panel.append(label);
-    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(RG_SCRIPT.intro,()=>startRide("outbound"));},"primary"),button("騎馬レースだけ遊ぶ",()=>grid("outbound")));panel.append(actions);
-    panel.append(element("p","約8〜12分を想定した試作。鎌倉期の武家の館を着想源とする創作で、人物・事件・書状は架空です。","subtle"));
+    const actions=element("div",undefined,"actions");actions.append(button("霧の道へ",()=>{phase("intro","川向こうから届いた文");showDialogue(save?[{speaker:"新しく始める",text:"往路を走り終えると、今の記録を上書きします。続きに戻るには、一時停止から表題へ戻ってください。"},...RG_SCRIPT.intro]:RG_SCRIPT.intro,()=>startRide("outbound"));},save?"":"primary"),button("騎馬レースだけ遊ぶ",()=>grid("outbound")));panel.append(actions);
+    panel.append(element("p","約8〜12分。往路の到着から自動保存。騎乗は道の始め、防衛は各巡の始めから再開します。鎌倉期の武家の館を着想源とする創作で、人物・事件・書状は架空です。","subtle"));
   }
   function bestKey(dir){return "rg-best-v2-"+dir+(state.relaxed?"-easy":"-normal");}
   function best(dir){try{return Number(localStorage.getItem(bestKey(dir)))||0;}catch{return 0;}}
@@ -99,6 +149,7 @@ var RG_DEMO=(function(){
     panel.append(actions);
   }
   function startRide(direction){
+    if(direction==="return")checkpoint("return");
     replay.reset();fx.unlock();fx.reset();prevHit=prevClean=noticeUntil=0;
     phase(direction==="outbound"?"ride-out":"ride-back",direction==="outbound"?"伊都と霧の道を越え、川向こうの館へ":"同じ道を戻り、まだ灯のある館へ");
     world.show("ride");race.start({direction,relaxed:state.relaxed});resetInput();
@@ -107,18 +158,22 @@ var RG_DEMO=(function(){
   function onRideFinish(result){
     if(solo){replay.record(race.state);resetInput();race.stop();finishCard(result);return;}
     state.rides.push(result);resetInput();race.stop();
-    if(result.direction==="outbound"){
+    visitEstate(result.direction==="outbound"?"future":"briefing");
+  }
+  function visitEstate(stage){
+    checkpoint(stage);
+    if(stage==="future"){
       phase("future","荒れた館で、見覚えのあるものを二つ以上探す");world.setEra("future");world.show("estate");world.focusCamera(camera,"estate");showClues();
     }else{
       phase("briefing","館の門を守るよう頼まれた");world.setEra("past");world.show("estate");world.focusCamera(camera,"estate");
-      showDialogue(RG_SCRIPT.beforeDefense,()=>{phase("defense","本文を根拠に、配置・開門・退避を決める");world.show("defense");world.focusCamera(camera,"defense");defense.start();});
+      showDialogue(RG_SCRIPT.beforeDefense,()=>beginDefense());
     }
   }
   function showClues(selected){
     clearPanel();panel.append(element("span","川向こうの館","tag"),element("h2",selected?selected.title:"灯のない庭"));
     panel.append(element("p",selected?selected.text:"柱も井戸も、出発した館に似ている。けれど門は焼け、庭には人の姿がない。近づいて確かめよう。"));
     const options=element("div",undefined,"options");
-    RG_SCRIPT.future.forEach(clue=>{const seen=state.clues.includes(clue.id);const b=button((seen?"✓ ":"")+clue.title,()=>{if(!state.clues.includes(clue.id))state.clues.push(clue.id);world.focusCamera(camera,clue.id);showClues(clue);},seen?"clueDone":"");b.dataset.clue=clue.id;options.append(b);});panel.append(options);
+    RG_SCRIPT.future.forEach(clue=>{const seen=state.clues.includes(clue.id);const b=button((seen?"✓ ":"")+clue.title,()=>{if(!state.clues.includes(clue.id)){state.clues.push(clue.id);checkpoint("future");}world.focusCamera(camera,clue.id);showClues(clue);},seen?"clueDone":"");b.dataset.clue=clue.id;options.append(b);});panel.append(options);
     panel.append(element("p","手掛かり "+state.clues.length+" / 3","subtle"));
     if(state.clues.length>=2){const b=button("二つの館を重ねて考える",()=>{phase("reveal","柱の節、井戸の欠け、同じ結び目");showDialogue(RG_SCRIPT.reveal,()=>openNotebook(true));},"primary");b.id="revealBtn";panel.append(b);}
   }
@@ -135,10 +190,14 @@ var RG_DEMO=(function(){
     if(modal)return;requiredNotebook=!!required;modal="notebook";setPaused(true);$("closeNotebookBtn").hidden=requiredNotebook;notebookContent(requiredNotebook);$("notebookDialog").showModal();
   }
   function closeNotebook(){if(modal!=="notebook")return;$("notebookDialog").close();modal=null;requiredNotebook=false;setPaused(false);}
-  function pauseMenu(){if(modal)return;modal="pause";setPaused(true);$("retryRideBtn").hidden=!riding();$("pauseDialog").showModal();}
+  function pauseMenu(){if(modal)return;modal="pause";setPaused(true);$("retryRideBtn").hidden=!riding();const saved=readSave();
+    $("saveStatus").hidden=solo||!saved;
+    if(saved)$("saveStatus").textContent=(storageFailed?"画面を閉じると記録は消えます。再開地点　":"保存済み　")+locationLabel(saved);
+    $("pauseDialog").showModal();}
   function closePause(){if(modal!=="pause")return;$("pauseDialog").close();modal=null;setPaused(false);}
   function closeModals(){["pauseDialog","notebookDialog"].forEach(id=>{if($(id).open)$(id).close();});modal=null;requiredNotebook=false;setPaused(false);}
   function finish(outcome){
+    if(!outcome.retryFinal)checkpoint("ending",null,outcome);
     state.outcome=outcome;if(!outcome.retryFinal)defense.stop();phase("ending",outcome.rescued===outcome.total?"灯は、次の朝へ":"次の一手を考える朝");
     world.setEra(outcome.rescued===outcome.total?"saved":"future");world.show("estate");world.focusCamera(camera,"ending");
     showDialogue(outcome.rescued===outcome.total?RG_SCRIPT.endingGood:RG_SCRIPT.endingOther,()=>{
@@ -236,7 +295,7 @@ var RG_DEMO=(function(){
     replay=RG_REPLAY.create(world,camera);course=RG_COURSE.create({world,scene});
     course.root.traverse(o=>{if(o.name==="starting standard")standards.push(o);});
     $("replayEnd").onclick=()=>finishCard(lastResult,true);fx=RG_TRACK_FX.create({world,scene,camera});
-    race=RG_RACE.create({world,camera,onFinish:onRideFinish,onHUD});defense=RG_DEFENSE.create({host:$("defenseHost"),world,camera,onFinish:finish});
+    race=RG_RACE.create({world,camera,onFinish:onRideFinish,onHUD});defense=RG_DEFENSE.create({host:$("defenseHost"),world,camera,onFinish:finish,onCheckpoint:snapshot=>checkpoint("defense",snapshot)});
     $("brand").textContent=RG_SCRIPT.title;document.title=RG_SCRIPT.title+" — 第2ストーリー体験版";
     $("audioToggle").onclick=()=>{$("audioToggle").textContent="蹄の音・風音　"+(fx.toggle()?"オン":"オフ");};
     $("pauseNotes").onclick=()=>{closePause();openNotebook(false);};

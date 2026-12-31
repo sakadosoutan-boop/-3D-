@@ -42,9 +42,17 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
       return {phase:RG_DEMO.state.phase,frames,finished:race.state.finished,collisions:race.state.collisions};
     });}
     const outbound=await drive();check(outbound.phase==="future"&&outbound.finished,"manual steering/acceleration controller completes the real outbound road");
+    async function reloadStory(label){
+      await page.reload();
+      const resume=page.locator("#resumeStory");
+      check((await resume.innerText()).includes(label),"saved location: "+label);
+      await resume.click();
+    }
     const original=await page.evaluate(()=>({objects:RG_DEMO.world.root.children.length,geometries:RG_DEMO.renderer.info.memory.geometries}));
     for(const id of ["pillar","well","cord"])await page.locator('[data-clue="'+id+'"]').click();
     check(await page.evaluate(()=>RG_DEMO.state.clues.length===3),"three visible estate clues can be investigated");
+    await reloadStory("館の調査");
+    check(await page.evaluate(()=>RG_DEMO.state.clues.length===3&&RG_DEMO.state.rides.length===1&&RG_DEMO.world.root.userData.era==="future"),"reload restores clues and the outbound record");
     await page.screenshot({path:path.join(out,"02-future-clue.png")});
     await page.locator("#revealBtn").click();
     for(let i=0;i<15&&!await page.locator("#notebookDialog").isVisible();i++)await page.locator("#storyPanel .primary").click();
@@ -53,6 +61,8 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
     await page.locator('#notebookBody [data-choice="0"]').click();
     check(await page.locator("#notebookBody .feedback").innerText()!=="","classical answer supplies text-based feedback");
     await page.locator("#notebookContinue").click();check(await page.evaluate(()=>RG_DEMO.state.phase==="ride-back"),"return trip starts without resetting clues or notebook record");
+    await reloadStory("帰りの騎乗");
+    check(await page.evaluate(()=>RG_DEMO.state.notebookAnswered&&RG_DEMO.race.state.direction==="return"),"return checkpoint restores the notebook and direction");
     const back=await drive();check(back.phase==="briefing"&&back.finished,"the same road is playable in reverse");
     for(let i=0;i<15&&await page.evaluate(()=>RG_DEMO.state.phase==="briefing");i++)await page.locator("#storyPanel .primary").click();
     check(await page.evaluate(()=>RG_DEMO.state.phase==="defense"),"return briefing opens tactical planning");
@@ -68,6 +78,10 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
     await defense.getByRole("button",{name:"この巡を計画し直す",exact:true}).click();
     check(await page.evaluate(()=>RG_DEMO.defense.state.round===1&&RG_DEMO.defense.state.evacuated===0),"replanning restores round baseline without losing people");
     for(let round=1;round<=3;round++){
+      if(round===3){
+        await reloadStory("第3巡");
+        check(await page.evaluate(()=>RG_DEMO.defense.state.evacuated===4&&RG_DEMO.defense.state.learning.length===2&&RG_DEMO.state.rides.length===2),"third round restores four evacuees, two readings and both rides");
+      }
       const evidence=await page.evaluate(r=>RG_DEFENSE.rounds[r-1].evidence,round);
       await page.locator(".rgd-clause").nth(evidence).click();
       if(round===1){await defense.getByRole("button",{name:"語注を読む",exact:true}).click();await defense.getByRole("button",{name:"部分ヒントを読む",exact:true}).click();await defense.getByRole("button",{name:"訳を読む",exact:true}).click();}
@@ -102,6 +116,8 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
       await defense.getByRole("button",{name:round===3?"六人のその後へ":"次の書状へ",exact:true}).click();
     }
     check(await page.evaluate(()=>RG_DEMO.state.phase==="ending"&&RG_DEMO.state.outcome.rescued===6&&RG_DEMO.state.outcome.learning.corrections===2),"all six escape; corrected reading is recorded without ending penalty");
+    await reloadStory("結末");
+    check(await page.evaluate(()=>RG_DEMO.state.outcome.learning.corrections===2&&RG_DEMO.state.rides.length===2),"ending restores both rides and corrections");
     for(let i=0;i<15&&await page.locator("#storyPanel .primary").innerText()!=="もう一度遊ぶ";i++)await page.locator("#storyPanel .primary").click();
     await page.screenshot({path:path.join(out,"05-ending.png")});
     await page.getByRole("button",{name:"もう一度遊ぶ",exact:true}).click();
@@ -165,7 +181,7 @@ const passed=[],errors=[];const check=(ok,label)=>{assert.ok(ok,label);passed.pu
       }
       await page.locator("#pauseBtn").click();await page.locator("#restartBtn").click();
     }
-    await page.goto(pathToFileURL(path.join(root,"寝殿造り3D探訪_統合版.html")).href);
+    await page.goto(pathToFileURL(path.join(root,"寝殿造り3D探訪_統合版.html")).href,{timeout:90000});
     await page.waitForFunction(()=>document.getElementById("riverGateDemoLink")&&document.getElementById("loadingScreen")&&!document.getElementById("loadingScreen").classList.contains("show"));
     check(await page.locator("#riverGateDemoLink").getAttribute("href")==="demos/river-gate.html","original game's title provides a separate demo entry");
     await page.locator("#riverGateDemoLink").click();await page.waitForFunction(()=>typeof RG_DEMO!=="undefined"&&RG_DEMO.state.phase==="intro");

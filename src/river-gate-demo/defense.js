@@ -33,20 +33,41 @@ var RG_DEFENSE=(()=>{
   ];
   const copy=o=>JSON.parse(JSON.stringify(o));
   const bounded=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||0));
+  const validUnits=u=>u&&['gate','bridge','yard'].every(k=>Number.isInteger(u[k])&&u[k]>=0)&&u.gate+u.bridge+u.yard===TOTAL;
+  function readCheckpoint(saved){
+    if(saved?.version!==1||!Number.isInteger(saved.round)||saved.round<1||saved.round>ROUNDS.length||
+      !validUnits(saved.units)||!Array.isArray(saved.learning)||saved.learning.length!==saved.round-1)return null;
+    const learning=[];
+    for(let i=0;i<saved.learning.length;i++){
+      const entry=saved.learning[i],lesson=ROUNDS[i];
+      if(entry?.round!==i+1||!Number.isSafeInteger(entry.attempts)||entry.attempts<1||
+        !Number.isInteger(entry.support)||entry.support<0||entry.support>3||
+        entry.corrected!==(entry.attempts>1)||entry.evidence!==lesson.clauses[lesson.evidence]||entry.reading!==true)return null;
+      learning.push({round:entry.round,attempts:entry.attempts,support:entry.support,corrected:entry.corrected,evidence:entry.evidence,reading:true});
+    }
+    const {gate,bridge,yard}=saved.units;
+    return {version:1,round:saved.round,units:{gate,bridge,yard},learning};
+  }
   function createSimulation(){
     const state={active:false,round:1,phase:'plan',units:{gate:4,bridge:1,yard:1},gateOrder:'messenger',gateActor:'gate',evidence:[],learning:[],
       progress:0,elapsed:0,evacuated:0,total:TOTAL,threat:.08,gateOpen:false,gateOpened:false,delivered:false,messengerReturned:false,retreatReady:false,
       evacuationProgress:0,paused:false,outcome:null,support:0,attempts:0};
-    let baseline=0,unsafe=false,finished=false;
-    function reset(){
-      Object.assign(state,{active:true,round:1,phase:'plan',units:{gate:4,bridge:1,yard:1},gateOrder:'messenger',gateActor:'gate',evidence:[],learning:[],progress:0,elapsed:0,
-        evacuated:0,threat:.08,gateOpen:false,gateOpened:false,delivered:false,messengerReturned:false,retreatReady:false,evacuationProgress:0,paused:false,outcome:null,support:0,attempts:0});
-      baseline=0;unsafe=false;finished=false;return state;
+    let baseline=0,unsafe=false,finished=false,roundStart=null;
+    function captureCheckpoint(){
+      roundStart={version:1,round:state.round,units:copy(state.units),learning:copy(state.learning)};
+    }
+    function reset(saved){
+      const restored=readCheckpoint(saved),round=restored?.round??1;
+      baseline=round===1?0:ROUNDS[round-2].target;
+      Object.assign(state,{active:true,round,phase:'plan',units:restored?.units??{gate:4,bridge:1,yard:1},gateOrder:round===3?'':'messenger',gateActor:'gate',
+        evidence:[],learning:restored?.learning??[],progress:0,elapsed:0,evacuated:baseline,threat:.08,gateOpen:false,gateOpened:round>1,delivered:round>1,
+        messengerReturned:false,retreatReady:false,evacuationProgress:baseline,paused:false,outcome:null,support:0,attempts:0});
+      unsafe=false;finished=false;captureCheckpoint();return state;
     }
     function plan(change){
       if(!state.active||state.phase!=='plan')return false;
       if(change.units){
-        const u=change.units;if(!['gate','bridge','yard'].every(k=>Number.isInteger(u[k])&&u[k]>=0)||u.gate+u.bridge+u.yard!==TOTAL)return false;
+        const u=change.units;if(!validUnits(u))return false;
         state.units={gate:u.gate,bridge:u.bridge,yard:u.yard};
       }
       if(['gate','messenger','yard'].includes(change.gateActor))state.gateActor=change.gateActor;
@@ -111,16 +132,16 @@ var RG_DEFENSE=(()=>{
       state.learning.push({round:state.round,attempts:state.attempts,support:state.support,corrected:state.attempts>1,evidence:ROUNDS[state.round-1].clauses[state.evidence[0]],reading:true});
       baseline=state.evacuated;
       if(state.round===3){finished=true;state.phase='complete';state.active=false;return true;}
-      state.round++;Object.assign(state,{phase:'plan',gateOrder:state.round===3?'':'messenger',evidence:[],elapsed:0,progress:0,gateOpen:false,threat:.08,messengerReturned:false,retreatReady:false,outcome:null,support:0,attempts:0});return true;
+      state.round++;Object.assign(state,{phase:'plan',gateOrder:state.round===3?'':'messenger',evidence:[],elapsed:0,progress:0,gateOpen:false,threat:.08,messengerReturned:false,retreatReady:false,outcome:null,support:0,attempts:0});captureCheckpoint();return true;
     }
     function result(){return {rescued:state.evacuated,total:TOTAL,gateOpened:state.gateOpened,delivered:state.delivered,
       learning:{mastered:state.learning.filter(r=>r.reading).length,total:3,rounds:copy(state.learning),corrections:state.learning.reduce((n,r)=>n+Math.max(0,r.attempts-1),0)},
       reason:'守っていた門が里人を閉じ込めていたと知り、内側の最後の二人を外へ出した。速さではなく、六人の退路と伝令の道を護った判断の記録。'};}
     function payload(){return {units:copy(state.units),gateOpen:state.gateOpen,progress:state.progress,evacuated:state.evacuated,total:TOTAL,threat:state.threat,
       phase:state.phase==='complete'?'result':state.phase,round:state.round,messengerReturned:state.messengerReturned,retreatReady:state.retreatReady,evacuationProgress:state.evacuationProgress};}
-    return {state,start:reset,plan,begin,frame,retry,advance,result,payload,pause(v){state.paused=!!v;},stop(){state.active=false;state.phase='stopped';state.gateOpen=false;},support(){if(state.phase==='plan')state.support=Math.min(3,state.support+1);return state.support;}};
+    return {state,start:reset,checkpoint:()=>copy(roundStart),plan,begin,frame,retry,advance,result,payload,pause(v){state.paused=!!v;},stop(){state.active=false;state.phase='stopped';state.gateOpen=false;},support(){if(state.phase==='plan')state.support=Math.min(3,state.support+1);return state.support;}};
   }
-  function create({host,world,camera,onFinish}){
+  function create({host,world,camera,onFinish,onCheckpoint}){
     if(!host||!world)throw new Error('Defense needs a host and world');
     const sim=createSimulation(),s=sim.state;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -214,17 +235,18 @@ var RG_DEFENSE=(()=>{
     }
     helpButton.onclick=()=>{sim.support();render();};
     run.onclick=()=>{if(!s.evidence.length||!s.gateOrder)return;if(sim.begin()){publish();render();}};
-    retry.onclick=()=>{if(sim.retry()){publish();render();run.focus();}};
+    function publishCheckpoint(){onCheckpoint?.(sim.checkpoint());}
+    retry.onclick=()=>{if(sim.retry()){publish();render();run.focus();publishCheckpoint();}};
     const alternate=button('閉門した未来を見る',()=>{
       root.hidden=true;
       onFinish({...sim.result(),gateOpened:false,reason:'四人は橋を渡った。庭の二人は、支度を終えても門を通れなかった。',retryFinal(){
         if(!sim.retry())return;
-        world.show('defense');world.focusCamera(camera,'defense');root.hidden=false;publish(true);render();letter.querySelector('button')?.focus();
+        world.show('defense');world.focusCamera?.(camera,'defense');root.hidden=false;publish(true);render();letter.querySelector('button')?.focus();publishCheckpoint();
       }});
     });
     actions.append(alternate);
-    next.onclick=()=>{if(!sim.advance())return;if(s.phase==='complete'){root.hidden=true;publish();if(!notified){notified=true;onFinish?.(sim.result());}}else{publish();render();letter.querySelector('button')?.focus();}};
-    return {state:s,start(){if(disposed)return;notified=false;lastPhase='';transferFrom='gate';sim.start();root.hidden=false;world.show('defense');world.focusCamera?.(camera,'defense');publish(true);render();letter.querySelector('button')?.focus();},
+    next.onclick=()=>{if(!sim.advance())return;if(s.phase==='complete'){root.hidden=true;publish();if(!notified){notified=true;onFinish?.(sim.result());}}else{publish();render();letter.querySelector('button')?.focus();publishCheckpoint();}};
+    return {state:s,start(saved){if(disposed)return;notified=false;lastPhase='';transferFrom='gate';sim.start(saved);root.hidden=false;world.show('defense');world.focusCamera?.(camera,'defense');publish(true);render();letter.querySelector('button')?.focus();publishCheckpoint();},
       frame(dt){if(disposed||!s.active||s.paused||s.phase!=='run')return;sim.frame(dt);publish();if(s.phase!==lastPhase)render();else updateHUD();},
       pause(v){sim.pause(v);root.setAttribute('data-paused',String(!!v));},stop(){sim.stop();root.hidden=true;},dispose(){if(disposed)return;sim.stop();root.remove();disposed=true;}};
   }
