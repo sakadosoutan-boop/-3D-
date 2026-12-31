@@ -115,8 +115,8 @@ var RG_WORLD=(function(){
         [.26,.896,.11,1.84,.445,0],[.48,.927,.224,1.901,.44,0],
         [.645,.986,.308,1.962,.413,.015],[.786,1.093,.385,2.025,.38,.06],
         [.878,1.227,.466,2.105,.331,.13],[.918,1.374,.55,2.187,.289,.25],
-        [.929,1.523,.632,2.258,.253,.43],[.946,1.667,.717,2.322,.219,.61],
-        [.99,1.817,.802,2.381,.194,.8],[1.055,1.978,.89,2.427,.171,.94],
+        [.902,1.57,.632,2.258,.235,.43],[.899,1.723,.717,2.322,.196,.61],
+        [.936,1.872,.802,2.381,.174,.8],[1.018,2.018,.89,2.427,.159,.94],
         [1.138,2.115,.99,2.454,.15,1],[1.194,2.236,1.099,2.45,.113,1],
         [1.185,2.316,1.168,2.397,.053,1]
       ];
@@ -158,9 +158,10 @@ var RG_WORLD=(function(){
       }
       poseSkin(skinGeo,restSkin,sides,0,0);
       var head=group(neck,'head-pivot',0,.87,.57);
+      head.scale.set(1.24,1.32,1.24);
       profile(head,'skull',coat,[
-        [-.121,-.102,.046,.063],[-.072,-.198,.119,.14],[.012,-.248,.151,.172],
-        [.108,-.253,.14,.181],[.186,-.228,.103,.165],[.252,-.219,.046,.143],
+        [-.121,-.102,.046,.063],[-.072,-.216,.119,.15],[.012,-.274,.151,.18],
+        [.108,-.292,.14,.193],[.186,-.246,.103,.17],[.252,-.219,.046,.143],
         [.335,-.266,-.042,.115],[.426,-.326,-.128,.11],[.489,-.36,-.188,.115],
         [.548,-.355,-.26,.084]
       ]);
@@ -174,17 +175,18 @@ var RG_WORLD=(function(){
         profile(ear,'ear',coat,[[0,-.048,.036,.037],[.071,-.049,.058,.052],
           [.138,-.025,.066,.045],[.201,.021,.072,.025],[.227,.059,.066,.004]],true);
         muscle(ear,darkCoat,0,.122,.055,.031,.079,.012,'ear-inner',.145);
+        ear.scale.set(.92,.84,.92);
         ear.rotation.z=-side*.21;
         ears.push(ear);
         muscle(head,darkCoat,side*.15,.003,.183,.026,.038,.052,'eye-socket',.37);
         muscle(head,material(0x160f0a,{roughness:.19}),side*.164,.004,.19,.017,.025,.035,'eye',.36);
         muscle(head,material(0xeee0c6),side*.18,.014,.198,.004,.005,.005,'eye-glint');
         muscle(head,material(0x33201d),side*.106,-.266,.543,.018,.019,.03,'nostril',.54);
-        beam(head,leather,[side*.146,.088,.026],[side*.189,-.09,.148],.013,.013,'cheekpiece');
-        beam(head,leather,[side*.189,-.09,.148],[side*.124,-.313,.46],.013,.012,'cheekpiece');
-        beam(head,trim,[side*.146,.088,.026],[side*.116,.083,.156],.014,.011,'browband');
+        beam(head,leather,[side*.153,.088,.026],[side*.197,-.09,.148],.013,.013,'cheekpiece');
+        beam(head,leather,[side*.197,-.09,.148],[side*.124,-.313,.46],.013,.012,'cheekpiece');
+        beam(head,trim,[side*.153,.088,.026],[side*.116,.083,.156],.014,.011,'browband');
         beam(head,trim,[side*.116,.083,.156],[0,.103,.193],.012,.012,'browband');
-        muscle(head,brass,side*.149,.088,.026,.016,.017,.017,'bridle-stud');
+        muscle(head,brass,side*.156,.088,.026,.016,.017,.017,'bridle-stud');
         ring(head,brass,side*.124,-.313,.46,.031,'bit-ring');
         bridleBits.push(new T.Vector3(side*.124,-.313,.46));
         beam(head,trim,[side*.124,-.313,.46],[side*.113,-.194,.438],.014,.014,'noseband');
@@ -468,7 +470,7 @@ var RG_WORLD=(function(){
         body.rotation.set((Math.sin(p+.26)*.098*trotToGallop+Math.sin(p*2)*.013*(1-trotToGallop))*activity*(1-jumpBlend)+bodyJumpPitch,0,-lean*.23+roll*.034*activity);
         neck.rotation.x=(Math.cos(p-.64)*.124*trotToGallop+Math.sin(p)*.035*(1-trotToGallop))*activity-bodyJumpPitch*.50+landingLoad*.065;
         neck.rotation.y=lean*.16+roll*.038*activity;
-        head.rotation.x=-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
+        head.rotation.x=.185-neck.rotation.x*.58+Math.sin(p-.34)*.044*activity;
         poseSkin(skinGeo,restSkin,sides,0,breathing);
         poseSkin(crest.geometry,crestRest,20,9,0);
         nose.scale.x=(1+breathing*.042);
