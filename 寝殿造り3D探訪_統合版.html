@@ -17326,6 +17326,7 @@ if($("modeBriefOk"))$("modeBriefOk").onclick=()=>hideModeBrief();
 if($("modeBriefMute"))$("modeBriefMute").onclick=()=>{if(modeBriefCurrent){try{localStorage.setItem("shinden3d-modebrief-v1-"+modeBriefCurrent,"hide");}catch(e){}}hideModeBrief();beep(420,.04);};
 function enterMode(m){
   modeTasks.length=0;
+  if(APP.kaimami){kaimamiRestoreActors(APP.kaimami);APP.kaimami=null;} // 垣間見の途中で別のモードへ移る時も、人物と調度を元の場所へ戻す
   APP.quiz=null;APP.quest=null;
   beacon.visible=false;questHideModeProps();
   clearTimeout(dialogueTimer);$("dialogueBubble").classList.remove("show");
@@ -18344,12 +18345,16 @@ function questFinish(){
    [Learning] 垣間見ミッション
    通常時の描画負荷を増やさず、このモード中だけ中央視線を判定する。
 ============================================================ */
-const KAIMAMI_ZONE={hold:1.25,start:[47.0,17.0]};
+/* start は従者の巡回(視界と捜索中の広がりを含む)の外。見つかった時もここへ戻る */
+const KAIMAMI_ZONE={hold:1.25,reveal:1.7,start:[52.5,31.0],yaw:.42};
 const KAIMAMI_SECRETS=[
   {id:"east",   name:"開いた東の格子",  x:12.2,z:-3.8, r:2.10,color:0x53d8c0,guarded:false},
-  {id:"north",  name:"北の破れた壁代",  x:2.5, z:-9.2, r:2.00,color:0xa58be3,guarded:false},
+  {id:"north",  name:"北の破れた壁代",  x:3.0, z:-7.6, r:1.80,color:0xa58be3,guarded:false},
   {id:"tsumado",name:"妻戸を通った先",  x:8.8, z:3.2,  r:2.10,color:0xe77964,guarded:true },
 ];
+/* 垣間見の間だけの座敷のしつらえ。三つの観察地点それぞれから、柱と調度のすき間に姫君が見えるように並べ替える(終われば元に戻す)。
+   姫君は御帳台を出て、女房と母屋の中央に座っている */
+const KAIMAMI_HIME={x:3.2,z:-2.0,yaw:1.15};
 const KAIMAMI_ALERT=1.10;
 const kaimamiRay=new THREE.Raycaster(),kaimamiDetectRay=new THREE.Raycaster(),kaimamiHits=[],KAIMAMI_CENTER={x:0,y:0};
 function makeKaimamiGuard(){
@@ -18443,6 +18448,7 @@ function kaimamiRestoreActors(k=APP.kaimami){
   if(k&&k.shitomi)k.shitomi.forEach((v,i)=>gimmicks.shitomi[i].open=v);
   if(k&&k.misu)k.misu.forEach((v,i)=>gimmicks.misu[i].up=v);
   if(k&&k.kabeshiroCloth)k.kabeshiroCloth.visible=true;
+  if(k&&k.fov0&&camera.fov!==k.fov0){camera.fov=k.fov0;camera.updateProjectionMatrix();}
   [...kaimamiGuards,...kaimamiNyobo].forEach(g=>g.visible=false);kaimamiMarkers.forEach(g=>g.visible=false);kaimamiNorthTear.visible=false;
   $("kaimamiEye").style.display="none";
   if(k&&k.prevLabel!==undefined)setLabelMode(k.prevLabel,false,true);
@@ -18480,16 +18486,42 @@ function kaimamiWatcherSees(w){
   const hits=kaimamiDetectRay.intersectObjects(rayTargets,false);
   return !hits.some(h=>!kaimamiOwns(w.g,h.object));
 }
+/* 姫君のほうを向いているか(画面の中央に捉えているか) */
 function kaimamiLookAtHime(route){
   const hime=people[0]&&people[0].g;if(!hime||!route)return false;
-  // 几帳越しは建物内側から北向きで覗き込む姿勢が必要
-  if(route.id==="kichou"){
-    // プレイヤーが几帳より南(z > route.z)にいて、かつ北向き(cos(yaw)>0.42 ≒ ±65°以内)
-    if(player.pos.z<route.z+0.5||Math.cos(player.yaw)<0.42)return false;
-  }
-  const target=new THREE.Vector3(hime.position.x,hime.position.y+1.12,hime.position.z),dir=new THREE.Vector3();
+  const target=new THREE.Vector3(hime.position.x,hime.position.y+.85,hime.position.z),dir=new THREE.Vector3();
   camera.getWorldDirection(dir);const to=target.sub(camera.position),dist=to.length();
   return dist<=22&&dir.dot(to.normalize())>=.965;
+}
+/* 姫君の姿が、柱・御簾・調度・人にさえぎられず目に届いているか。顔と、胸・両肩・膝のうち二か所以上が見えて初めて「見えた」とする */
+function kaimamiBlockers(){
+  const area=new THREE.Box3(new THREE.Vector3(-3.4,1.25,-10.6),new THREE.Vector3(14,4.4,6.6)),b=new THREE.Box3(),list=[];
+  const skip=new Set([people[0].g,...kaimamiGuards,...kaimamiNyobo,...kaimamiMarkers,...WAKA_MESHES,...people.map(p=>p.g),...householdPeople]);
+  (function walk(o){
+    if(skip.has(o)||o.userData&&o.userData.estateVisitor)return;
+    if(o.isMesh&&o.geometry&&o.layers.test(kaimamiRay.layers)){
+      const m=Array.isArray(o.material)?o.material[0]:o.material;
+      if(m&&!(m.transparent&&m.opacity<.35)&&m.depthWrite!==false){b.setFromObject(o);if(!b.isEmpty()&&b.intersectsBox(area))list.push(o);}
+    }
+    o.children.forEach(walk);
+  })(scene); // まとめ描きの建物は world ではなく scene の直下にある
+  return list;
+}
+function kaimamiSeesHime(k){
+  const hime=people[0].g,eye=camera.position,p=hime.position,d=Math.hypot(p.x-eye.x,p.z-eye.z)||1,sx=-(p.z-eye.z)/d,sz=(p.x-eye.x)/d;
+  const people_=[...k.watchers.map(w=>w.g),...people.slice(1).map(q=>q.g),...householdPeople].filter(g=>g.visible);
+  const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true;};
+  const clear=(side,up)=>{
+    const t=new THREE.Vector3(p.x+sx*side,p.y+up,p.z+sz*side),v=t.clone().sub(eye),len=v.length();
+    for(const g of people_){ // 間に立つ人: 視線と人の軸の近さで見る
+      const u=((g.position.x-eye.x)*v.x+(g.position.z-eye.z)*v.z)/(v.x*v.x+v.z*v.z);if(u<=.03||u>=.93)continue;
+      if(Math.hypot(eye.x+v.x*u-g.position.x,eye.z+v.z*u-g.position.z)<.26&&eye.y+v.y*u<g.position.y+(g.userData.guardPhase!==undefined||k.watchers.some(w=>w.g===g)?1.75:1.15))return false;
+    }
+    kaimamiRay.set(eye,v.normalize());kaimamiRay.near=.05;kaimamiRay.far=len-.45;
+    return !k.blockers.some(o=>{if(!shown(o))return false;kaimamiHits.length=0;o.raycast(kaimamiRay,kaimamiHits);return kaimamiHits.length>0;});
+  };
+  if(!clear(0,1.0))return false; // 顔
+  return [[0,.68],[-.24,.66],[.24,.66],[0,.34]].filter(q=>clear(q[0],q[1])).length>=2;
 }
 function kaimamiEyeUpdate(watcher,k){
   const eye=$("kaimamiEye"),pct=Math.min(100,Math.round(k.exposure/KAIMAMI_ALERT*100));
@@ -23853,7 +23885,7 @@ function updateBoss(K,t,now,dt){
 /* APP_COMBAT_EMBED_END */
 function startKaimami(){
   scene.updateMatrixWorld(true);
-  const restore=[people[0],people[1],people[2]].map(p=>({g:p.g,pos:p.g.position.clone(),rot:p.g.rotation.clone(),visible:p.g.visible,base:p.base,basePos:p.base.clone()}));
+  const restore=people.map(p=>({g:p.g,pos:p.g.position.clone(),rot:p.g.rotation.clone(),visible:p.g.visible,base:p.base,basePos:p.base.clone()}));
   const shitomi=gimmicks.shitomi.map(st=>st.open),misu=gimmicks.misu.map(st=>st.up);
   const eastTarget=new THREE.Vector3(SH.cx+SH.hw/2,0,-4.05),tmp=new THREE.Vector3();let eastIndex=0,eastDist=Infinity;
   gimmicks.shitomi.forEach((st,i)=>{st.root.getWorldPosition(tmp);const d=tmp.distanceToSquared(eastTarget);if(d<eastDist){eastDist=d;eastIndex=i;}});
@@ -23861,15 +23893,23 @@ function startKaimami(){
   APP.kaimami={hold:0,done:false,caught:0,exposure:0,grace:3.0,restore,watchers:[],prevLabel:APP.labelMode,
     shitomi,misu,kabeshiroCloth,eastIndex,hintAt:performance.now()+40000,hintShown:false,noiseUntil:0,noiseAt:null};APP.quest=null;
   const k=APP.kaimami;
-  people[0].g.position.set(.35,SH.f3+.02,-1.05);people[0].g.rotation.y=.42;people[0].base.copy(people[0].g.position);people[0].g.visible=true;
-  people[1].g.visible=false;people[2].g.visible=false;setLabelMode(0,false,true);
+  k.fov0=camera.fov;k.clock=0;k.moved=false;k.reveal=0;k.sees=false;k.seeAt=0;
+  const put=(p,x,z,yaw)=>{p.g.position.set(x,SH.f3+.02,z);p.g.rotation.y=yaw;p.base.copy(p.g.position);p.g.visible=true;};
+  const aside=(g,x,z,show)=>{restore.push({g,pos:g.position.clone(),rot:g.rotation.clone(),visible:g.visible});if(show===false)g.visible=false;else{g.position.x+=x;g.position.z+=z;}};
+  const near=(id,x,z)=>(interactables[id]?.roots||[]).filter(g=>{const b=new THREE.Box3().setFromObject(g);return b.min.x-.1<x&&b.max.x+.1>x&&b.min.z-.1<z&&b.max.z+.1>z;})[0];
+  put(people[0],KAIMAMI_HIME.x,KAIMAMI_HIME.z,KAIMAMI_HIME.yaw);put(people[3],1.55,-.55,2.35); // 姫君と、向かい合う女房
+  people[4].g.visible=false;people[8].g.visible=false;                                          // 北廂で視線をふさぐ女房と、先に覗いている貴公子
+  aside(interactables.michoudai.roots[0],-3.9,0);                                               // 御帳台は西へ寄せる
+  [near("tatami",-1.2,-1),near("shitone",-1.2,-1)].forEach(g=>g&&aside(g,0,0,false));
+  householdPeople.filter(g=>g.userData.householdId==="myobu").forEach(g=>aside(g,0,0,false));
+  setLabelMode(0,false,true);
   gimmicks.shitomi.forEach(st=>st.open=false);gimmicks.misu.forEach(st=>st.up=false);
   gimmicks.shitomi[eastIndex].open=true;if(gimmicks.misu[eastIndex])gimmicks.misu[eastIndex].up=true;
   if(kabeshiroCloth)kabeshiroCloth.visible=false;kaimamiNorthTear.visible=true;kaimamiMarkers.forEach(g=>g.visible=false);
   k.watchers.push(
-    {g:kaimamiNyobo[0],cx:-2.2,cz:1.4,rx:2.0,rz:.85,speed:.31,phase:.2,range:6.0,fov:.92,name:"女房",guard:true},
-    {g:kaimamiNyobo[1],cx:5.0,cz:-.8,rx:1.8,rz:1.05,speed:-.27,phase:1.7,range:6.2,fov:.94,name:"女房",guard:true},
-    {g:kaimamiNyobo[2],cx:2.5,cz:-6.7,rx:3.2,rz:.35,speed:.24,phase:3.0,range:6.0,fov:.90,name:"北廂の女房",guard:true},
+    {g:kaimamiNyobo[0],cx:-2.2,cz:1.55,rx:2.0,rz:.55,speed:.31,phase:.2,range:6.0,fov:.92,name:"女房",guard:true},
+    {g:kaimamiNyobo[1],cx:4.0,cz:1.25,rx:1.6,rz:.35,speed:-.27,phase:1.7,range:6.2,fov:.94,name:"女房",guard:true},
+    {g:kaimamiNyobo[2],cx:-3.7,cz:-7.0,rx:3.0,rz:.45,speed:.24,phase:3.0,range:6.0,fov:.90,name:"北廂の女房",guard:true},
     {g:kaimamiGuards[0],cx:43.0,cz:17.5,rx:3.2,rz:1.5,speed:.20,phase:.8,range:6.8,fov:1.00,name:"従者",guard:true},
     {g:kaimamiGuards[1],cx:32.5,cz:16.0,rx:4.0,rz:1.7,speed:-.18,phase:2.5,range:6.8,fov:1.00,name:"従者",guard:true},
     {g:kaimamiGuards[2],cx:21.5,cz:10.0,rx:3.0,rz:2.6,speed:.17,phase:4.1,range:6.5,fov:.96,name:"従者",guard:true},
@@ -23877,16 +23917,24 @@ function startKaimami(){
     {g:kaimamiGuards[4],cx:-1.0,cz:-9.8,rx:5.0,rz:.55,speed:.16,phase:2.1,range:6.4,fov:.92,name:"北側の従者",guard:true}
   );
   k.watchers.forEach(w=>kaimamiPlaceWatcher(w,0));
-  APP.view="fp";player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=Math.PI/2;player.pitch=-.04;
+  APP.view="fp";player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=KAIMAMI_ZONE.yaw;player.pitch=-.02;
+  scene.updateMatrixWorld(true);k.blockers=kaimamiBlockers();
   setTime("dusk");updateControlUI();
   $("questTitle").textContent="垣間見 — 人目を忍べ";
-  $("questText").textContent="南正面からは入れない。巡回を避け、①東格子 ②北の壁代 ③妻戸を通った先の三つの観察地点から姫君を画面中央に捉えよう。";
+  $("questText").textContent="南正面からは入れない。巡回を避け、①東格子 ②北の壁代 ③妻戸を通った先の三つの観察地点を探し、柱や調度のすき間から姫君の姿を見よう。動き出すまで、見回りは始まらない。";
   $("questProg").textContent="三つの観察地点を探す。妻戸の音には注意";
   $("kaimamiEye").style.display="flex";beacon.visible=false;
 }
 function kaimamiUpdate(dt){
   const k=APP.kaimami;if(APP.mode!=="kaimami"||!k||k.done)return;
-  const t=performance.now()*.001;
+  /* 動き出すまで見回りを止める(説明を読んでいる間に見つからないように) */
+  if(!k.moved){
+    if(Math.hypot(player.pos.x-KAIMAMI_ZONE.start[0],player.pos.z-KAIMAMI_ZONE.start[1])>.35){k.moved=true;k.hintAt=performance.now()+40000;}
+    else{k.grace=3;k.hintAt=performance.now()+40000;}
+  }
+  if(k.reveal>0){kaimamiReveal(k,dt);return;}
+  if(k.moved)k.clock+=dt;
+  const t=k.clock;
   /* 捜索モード: 逃走直後に9秒間、速度・視野を増幅 */
   const searchActive=k.searchUntil&&performance.now()<k.searchUntil;
   k.watchers.forEach(w=>{w._searchMul=searchActive?1.55:1.0;});
@@ -23929,33 +23977,53 @@ function kaimamiUpdate(dt){
       wd<3.2?"至近で鉢合わせた。足音が近づいたら物陰で待とう":
       "視線に長く入りすぎた。危険メーターが赤くなる前に遮蔽へ";
     k.caught++;k.exposure=0;k.hold=0;k.grace=2.6;seNG();
-    player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=Math.PI/2;player.pitch=-.04;
+    player.pos.set(KAIMAMI_ZONE.start[0],groundH(...KAIMAMI_ZONE.start)+1.62,KAIMAMI_ZONE.start[1]);player.yaw=KAIMAMI_ZONE.yaw;player.pitch=-.02;
     toast(`${watcher.name}に見つかった——${cause}`,3800);
   }
   if(!k.hintShown&&performance.now()>=k.hintAt){k.hintShown=true;kaimamiMarkers.forEach(g=>g.visible=true);toast("三つの観察地点が淡く光り始めた",3000);}
   if(k.hintShown)kaimamiMarkers.forEach((g,i)=>{const pulse=1+Math.sin(performance.now()*.004+i)*.12;g.userData.ring.scale.setScalar(pulse);});
   const secret=KAIMAMI_SECRETS.find(s=>Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<s.r);
-  if(!secret){k.hold=0;$("questProg").textContent=watcher?`見つかりそう… ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
+  if(!secret){k.hold=0;k.sees=false;kaimamiZoom(k,0,dt);$("questProg").textContent=watcher?`見つかりそう… ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
     `警戒 ${k.caught}回 / 東格子・北壁代・妻戸先の観察地点を探す`;return;}
-  const seesHime=kaimamiLookAtHime(secret);
+  const facing=kaimamiLookAtHime(secret);
+  k.seeAt-=dt;if(!facing)k.sees=false;else if(k.seeAt<=0){k.seeAt=.12;k.sees=kaimamiSeesHime(k);} // 見えるかどうかは一秒に八回ほど確かめる
+  const seesHime=facing&&k.sees;
+  kaimamiZoom(k,seesHime&&!watcher?k.hold/KAIMAMI_ZONE.hold*.5:0,dt);
   k.hold=seesHime&&!watcher?Math.min(KAIMAMI_ZONE.hold,k.hold+dt):Math.max(0,k.hold-dt*2.2);
   const pct=Math.round(k.hold/KAIMAMI_ZONE.hold*100);
   $("questProg").textContent=watcher?`視線を感じる… 隠れよ ${Math.round(k.exposure/KAIMAMI_ALERT*100)}% / 警戒 ${k.caught}回`:
-    seesHime?`姫君を見つけた… 視線を保つ ${pct}% / 警戒 ${k.caught}回`:
-    `${secret?secret.name:"正面"}から姫君を画面中央に捉える / 警戒 ${k.caught}回`;
-  if(k.hold>=KAIMAMI_ZONE.hold){
+    seesHime?`姫君が見えた… 視線を保つ ${pct}% / 警戒 ${k.caught}回`:
+    facing?`物にさえぎられて見えない。少し動いて、すき間を探す / 警戒 ${k.caught}回`:
+    `${secret.name}から、すき間の奥の姫君を探す / 警戒 ${k.caught}回`;
+  if(k.hold>=KAIMAMI_ZONE.hold){k.secret=secret;k.reveal=.001;$("questProg").textContent="すき間の奥に、姫君の姿";$("dangerVignette").style.opacity=0;seOK();}
+}
+/* 目を寄せるように、画角をゆっくり狭める */
+function kaimamiZoom(k,amount,dt){
+  if(REDUCED_MOTION)return;
+  const want=k.fov0*(1-.46*amount);if(Math.abs(camera.fov-want)<.05)return;
+  camera.fov+=(want-camera.fov)*Math.min(1,dt*3.2);camera.updateProjectionMatrix();
+}
+/* 見えた瞬間の短い間。姫君へ寄ってから結果へ進む */
+function kaimamiReveal(k,dt){
+  k.reveal+=dt;kaimamiZoom(k,1,dt);
+  const h=people[0].g.position,dx=h.x-player.pos.x,dz=h.z-player.pos.z,yaw=Math.atan2(-dx,-dz),pitch=Math.atan2(h.y+.78-player.pos.y,Math.hypot(dx,dz)),q=Math.min(1,dt*3.5);
+  player.yaw+=Math.atan2(Math.sin(yaw-player.yaw),Math.cos(yaw-player.yaw))*q;player.pitch+=(pitch-player.pitch)*q;
+  if(k.reveal>=(REDUCED_MOTION?.8:KAIMAMI_ZONE.reveal))kaimamiFinish(k,k.secret);
+}
+function kaimamiFinish(k,secret){
+  {
     /* 波O: ストーリー内垣間見は結果画面を出さず、警戒回数だけ物語へ返す */
     if(APP.storyKaimami){
       const cb=APP.storyKaimami;APP.storyKaimami=null;
-      k.done=true;seOK();
+      k.done=true;
       kaimamiRestoreActors(k);
       APP.kaimami=null;$("questHud").style.display="none";$("kaimamiEye").style.display="none";
       cb(true,k.caught);
       return;
     }
-    k.done=true;beacon.visible=false;seOK();
+    k.done=true;beacon.visible=false;
     $("resTitle").textContent="垣間見 達成";$("resRank").textContent="見初めたり";
-    $("resDetail").innerHTML=`牛車から邸へ忍び、従者と女房の巡回を避けて${secret?secret.name:"几帳の隙間"}から実際に姫君の姿を捉えた。見つかった回数: <b>${k.caught}回</b><br><br>平安文学の<b>垣間見</b>は、姿を公に見せない高貴な女性を男性が偶然、あるいは密かに見る重要な出会いの型。『源氏物語』若紫巻などで物語が動き始める。`;
+    $("resDetail").innerHTML=`牛車から邸へ忍び、従者と女房の巡回を避けて、${secret.name}のすき間から姫君の姿を見た。見つかった回数: <b>${k.caught}回</b><br><br>平安文学の<b>垣間見</b>は、姿を公に見せない高貴な女性を男性が偶然、あるいは密かに見る重要な出会いの型。『源氏物語』若紫巻などで物語が動き始める。`;
     markDailyMission("kaimami");
     recordProgress("kaimami",1);gainParam("stealth",4);gainParam("social",1);
     kaimamiRestoreActors(k);setDefaultResultActions();showResultPanel();APP.kaimami=null;APP.mode="walk";$("questHud").style.display="none";$("modeTag").textContent="自由散策";
