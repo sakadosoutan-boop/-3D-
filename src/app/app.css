@@ -2991,7 +2991,7 @@ body.tour-mode #joy,body.tour-mode #interactBtn,body.tour-mode #crosshair{displa
 #bootLoader.failed .bl-petals{display:none}
 #bootLoader.failed .bl-inner{margin:auto;padding:28px 22px;max-width:520px;gap:14px}
 #bootLoader.failed .bl-title{font-size:16px;color:#c9b88f}
-#bootLoader .bl-fail-title{margin:0;font-size:23px;line-height:1.5;font-weight:600;color:#fff3d6}
+#bootLoader .bl-fail-title{margin:0;font-size:clamp(18px,5.6vw,23px);text-wrap:balance;line-height:1.5;font-weight:600;color:#fff3d6}
 #bootLoader .bl-fail-why{margin:0;font-size:15px;line-height:1.85;color:#eadcb8;text-align:left}
 #bootLoader .bl-fail-steps{margin:0;padding:0 0 0 1.5em;font-size:15px;line-height:1.85;color:#f6ecd2;text-align:left}
 #bootLoader .bl-fail-steps li+li{margin-top:6px}

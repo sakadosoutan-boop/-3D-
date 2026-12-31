@@ -95,11 +95,13 @@ async function checkGame(browser, target, size) {
       return {
         bar: Math.round(bar.getBoundingClientRect().height), barZ: z(bar), hudZ: z($id('storyHud')),
         options: [...host.children].map(window.__auditVisible), quit: window.__auditVisible($id('stQuit')),
+        chip: document.querySelector('#storyHud .st-chip').getBoundingClientRect().right <= $id('stMenuBtn').getBoundingClientRect().left,
       };
     });
     if (process.env.AUDIT_SHOTS) await page.screenshot({ path: `${process.env.AUDIT_SHOTS}/story-${size.name}.png` });
     expect(story.bar > 20 && story.barZ < story.hudZ, `物語の黒帯が手前にある: ${JSON.stringify(story)}`);
     expect(story.options.length === 3 && story.options.every((v) => v === 'ok'), `物語の選択肢が見えない: ${story.options.join('|')}`);
+    expect(story.chip, '物語の題の札が、右上のボタンと重なる');
     expect(story.quit === 'ok', `物語の閉じるボタンが見えない: ${story.quit}`);
   } catch (error) {
     errors.push(`[audit ${size.name}] ${error.message}`);

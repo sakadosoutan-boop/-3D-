@@ -210,6 +210,7 @@ function stInject(){
     "body.story-mode #topbar{display:none!important}",
     "body.story-mode #worldStatusBar{display:none!important}",
     "#storyHud .st-chip{flex-direction:column;display:flex;align-items:center}",
+    "@media(max-width:560px){#storyHud .st-chip{left:10px;right:86px;transform:none;box-sizing:border-box;text-align:center;white-space:normal}}", // 右上の二つのボタンに題の札が潜らないように
     "#storyHud .st-chip .st-goal{display:block;font-size:11px;color:#b9a888;font-family:var(--sans);letter-spacing:.04em;margin-top:1px}"
   ].join("\n");
   const st=document.createElement("style");st.id="storyCss";st.textContent=css;document.head.appendChild(st);
