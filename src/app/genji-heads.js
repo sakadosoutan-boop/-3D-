@@ -13,7 +13,7 @@ var GENJI_HEADS=(()=>{
     kata1:      [72,-65,12,14,5.7,-1.3,2.8,10,18,67],
     kata2:      [65,-77,17,14.6,4.3,2.5,5.3,15,19,74],
     warawabe1:  [66,-59,9,13.4,5.5,-1.1,3,9,15,63],
-    koui:       [68, -69, 13, 14.5, 6.35, -1.3, 3.6, 12, 18, 70],
+    koui:       [68, -69, 11, 16.0, 7.9, .9, 3.0, 9, 15.5, 70], // 姫君: 源氏の値より目を大きく、口と鼻を小さくする
     fujitsubo:  [67, -71, 15, 15.4, 5.65, .55, 4.2, 12.6, 18.5, 73],
     kokiden:    [70, -71, 15, 15.3, 4.6, 3.5, 5.4, 14, 20, 74],
     haha:       [70, -73, 14, 13.7, 4.5,-1.6, 3.6, 14, 20, 71],
@@ -36,7 +36,7 @@ var GENJI_HEADS=(()=>{
   var contours = {
     youngGenji: [28,42,53,29,15,1.24,4,-37],
     sozu:       [35,49,62,30,16,1.8,  0,0],
-    koui:       [25,38,50,28,18,.95,-2,-124],
+    koui:       [25,38,50,29.5,20.5,.72,-2,-124],
     fujitsubo:  [26,39,51,29,19,1.02,3,-148],
     kokiden:    [32,45,56,28,15,1.48,0,-91],
     haha:       [30,43,55,30,19,1.1,-6,-102],
@@ -68,7 +68,7 @@ var GENJI_HEADS=(()=>{
     warawabe:   [.63,.57,-.22,.05,6.9,1.9,2.8,7.3,5.4,-14,-.9,5,17,33],
     warawabe1:  [.88,.68,.28,.15,6.3,2.7,2.9,7,5.6,-13,-1.9,4.5,16,31],
     ichinomiya: [.82,.73,.14,-.2,6.35,1.7,3.6,8.3,6.2,-15,-.7,4.1,18,34],
-    koui:       [.62,.8,-.14,.25,6.55,3.1,3.9,7.2,5.4,-12,-1.8,5.6,19,33],
+    koui:       [.60,.74,-.08,.16,7.75,2.2,2.6,6.2,4.4,-12,-4.4,6.3,19,33],
     fujitsubo:  [.69,.74,-.03,.2,6.6,2.9,4.2,7.35,5.65,-15,-1.5,5.4,20,34],
     kokiden:    [1.1,.71,-.31,.33,6,2,4.8,8.5,6.4,-17,-.4,5.8,21,37],
     haha:       [.61,1.05,.27,-.13,6.15,4.1,4.7,10.1,7.8,-18,-.8,4.8,21,34],
@@ -214,8 +214,8 @@ var GENJI_HEADS=(()=>{
     [-1,1].forEach(function(side){
       ctx.save();ctx.scale(side,1);
       shade(52,-p.ey+2,16,48,'#ba6c5123');
-      shade(38,-p.ey+19,31,19,p.monk?'#ae6c4e28':p.baby?'#ff7c787a':p.old?'#d57a6842':'#ff889660');
-      shade(p.f[8],-p.ny+2.6,p.f[7]*.36,1.47,p.kid?'#8d453f80':'#8d453fb0');
+      shade(38,-p.ey+19,31,19,p.monk?'#ae6c4e28':p.baby?'#ff7c787a':p.old?'#d57a6842':p.id==='koui'?'#ff7f9290':'#ff889660');
+      shade(p.f[8],-p.ny+2.6,p.f[7]*.36,1.47,p.kid||p.id==='koui'?'#8d453f70':'#8d453fb0');
       shade(p.f[7],-p.ny-12,6,15,'#96493636');
       shade(p.f[8]+4,-p.ny,3,5,'#ab645330');
       if(!p.kid&&!p.monk){
@@ -318,12 +318,12 @@ var GENJI_HEADS=(()=>{
           g.fillStyle=sclera;g.fillRect(-18,-12,36,25);
           g.translate(-1.22,-.42);
           var r=p.f[4]*(p.id==='murasaki'?1.06:p.id==='ichinomiya'?.93:p.id==='koui'?1.07:p.id==='kokiden'?.94:1), iris=g.createRadialGradient(0,1,1,0,0,r);
-          iris.addColorStop(0,'#372128');iris.addColorStop(.7,p.old?'#725042':p.id==='murasaki'?'#754632':p.id==='inuki'?'#915b39':'#814e35');iris.addColorStop(.92,'#402929');iris.addColorStop(1,'#221921');
+          iris.addColorStop(0,p.id==='koui'?'#24151b':'#372128');iris.addColorStop(.7,p.id==='koui'?'#5b3427':p.old?'#725042':p.id==='murasaki'?'#754632':p.id==='inuki'?'#915b39':'#814e35');iris.addColorStop(.92,'#402929');iris.addColorStop(1,'#221921');
           g.fillStyle=iris;g.beginPath();g.arc(0,0,r,0,PI*2);g.fill();
           for(var h=0;h<34;h++){
             g.rotate(PI/17);g.fillStyle=h%2?'#ffdb9850':'#240d145a';g.fillRect(r*.51,0,r*(.19+.16*Math.sin(h*7)),.19);
           }
-          g.fillStyle='#1d141b';g.beginPath();g.arc(0,-.3,r*(p.kid?.62:.55),0,PI*2);g.fill();
+          g.fillStyle='#1d141b';g.beginPath();g.arc(0,-.3,r*(p.kid||p.id==='koui'?.62:.55),0,PI*2);g.fill();
           g.translate(1.22,.42);line(upper,'#39212265',3.4);
           if((!p.kid&&!p.monk)||p.id==='murasaki'){
             // 上瞼が白目と虹彩に落とす影。閉じる途中も同じ輪郭で切り抜く。
@@ -332,10 +332,14 @@ var GENJI_HEADS=(()=>{
             g.fillStyle=shadow;g.fillRect(-18,-12,36,25);
           }
           g.fillStyle='#fffcf4';g.beginPath();g.ellipse(-1.22-side*2,-1.65,1.1,.87,.2,0,PI*2);g.fill();
+          if(p.id==='koui'){ // 姫君: 瞳の光を大きく、下側をほのかに明るくする
+            g.beginPath();g.ellipse(-1.22-side*2.1,-2.3,2.0,1.6,.2,0,PI*2);g.fill();var glow=g.createRadialGradient(-1.2,4.6,0,-1.2,4.6,5);glow.addColorStop(0,'#d9977a90');glow.addColorStop(1,'#d9977a00');g.fillStyle=glow;g.fillRect(-10,0,18,9);
+          }
           g.fillStyle='#ffedcdb0';g.beginPath();g.arc(-1+side*2,2.4,.44,0,PI*2);g.fill();
           g.restore();
         }
-        line(upper,p.infant?'#85564c':'#382124',p.monk||p.infant?.79:p.kid?.97:1.19);
+        line(upper,p.infant?'#85564c':'#382124',p.monk||p.infant?.79:p.kid?.97:p.id==='koui'?1.75:1.19);
+        if(p.id==='koui'){var tip=lid(p,1,false)-p.tilt*.5,lo=lid(p,1,true)-p.tilt*.5,ye=tip*(1-k)+k*lo;line('M'+(p.ew-3.2)+' '+(ye-1.6*(1-k))+' Q'+(p.ew-.6)+' '+(ye-.6)+' '+(p.ew+2.3)+' '+(ye-1.5),'#38212499',1.15);} // 目尻のまつげ
         g.restore();
       });
       g.restore();
@@ -364,7 +368,7 @@ var GENJI_HEADS=(()=>{
         ' C'+(peak+3)+' '+height+' 12 -1'+right+' Q0 3 -18 '+corner;
       var color=p.monk?['#ad7162','#d39280']:p.id==='murasaki'?['#b86f6a','#e39991']:p.kid?['#bd796b','#e29987']:
         p.id==='kokiden'?['#902e41','#c14e57']:p.old?['#9e5752','#c77a6c']:
-        p.id==='koui'?['#b65967','#e7868d']:['#b45259','#de7779'];
+        p.id==='koui'?['#c4566a','#ee8f98']:['#b45259','#de7779'];
       fill(top,color[0]);
       fill(left+' Q0 '+(d*2+form[3])+right+' Q0 2 -18 '+corner,color[1]);
       fill(left+' Q-4 -1 0 -.25 Q5 -1'+right+' Q0 '+(d*2+1.6)+' -18 '+corner,'#72343b');
@@ -466,7 +470,9 @@ var GENJI_HEADS=(()=>{
     if(d.nrm){for(let i=0;i<d.nrm.length;i+=3){const l=Math.hypot(d.nrm[i],d.nrm[i+1],d.nrm[i+2])||1;d.nrm[i]/=l;d.nrm[i+1]/=l;d.nrm[i+2]/=l;}g.setAttribute("normal",new THREE.BufferAttribute(d.nrm,3));}else g.computeVertexNormals();
     let uv=d.uv;const slim=kind==="skin"&&!/^(warawabe|ichinomiya)/.test(id);
     if(!uv&&kind==="skin"&&!d.col){uv=new Float32Array(r.n*2);for(let i=0;i<r.n;i++){const X=d.pos[i*3]*1000,Y=d.pos[i*3+1]*1000,Z=d.pos[i*3+2]*1000;let ty=Y+90;if(Y<-54)ty+=(14-ty)*fade(-54,-77,Y)*fade(67,32,Z);uv[i*2]=.5+X/180;uv[i*2+1]=ty/220;}}
-    if(slim)for(let i=0;i<d.pos.length;i+=3){const k=fade(-76,-106,d.pos[i+1]*1000);if(k){d.pos[i]*=1-.42*k;d.pos[i+2]=d.pos[i+2]*(1-.5*k)-.012*k;}} // 首の下は襟の中へ細くして納める
+    if(id==="koui")for(let i=0;i<d.pos.length;i+=3){ // 姫君: 目から下を詰めて顎を小さく、頬をふっくらさせる(絵の座標は上で決めてあるので、絵も一緒に動く)
+      const y=d.pos[i+1]*1000,front=fade(-10,45,d.pos[i+2]*1000);d.pos[i+1]+=.0052*fade(-4,-62,y);if(kind==="skin"){d.pos[i]*=1+(.035*bell(y+22,20)-.05*bell(y+66,16))*front;}}
+    if(slim)for(let i=0;i<d.pos.length;i+=3){const k=fade(-76,-106,d.pos[i+1]*1000);if(k){d.pos[i]*=1-(MAN[id]?.54:.42)*k;d.pos[i+2]=d.pos[i+2]*(1-(MAN[id]?.62:.5)*k)-(MAN[id]?.024:.012)*k;}} // 首の下は襟の中へ細くして納める
     if(uv)g.setAttribute("uv",new THREE.BufferAttribute(uv,2));if(d.col)g.setAttribute("color",new THREE.BufferAttribute(d.col,3));
     if(d.al){const c=new Float32Array(r.n*4).fill(1);for(let i=0;i<r.n;i++)c[i*4+3]=d.al[i];g.setAttribute("color",new THREE.BufferAttribute(c,4));}
     g.computeBoundingSphere();geos.set(key,g);return g;
@@ -568,7 +574,7 @@ diffuseColor.rgb*=vec3(1.,1.-.31*lipF,1.-.19*lipF)*(1.-eyeF*.49-foldF*.32);`)
   }
   function plain(g){ // 家来・子ども・門番の人形
     const h=g.userData.headGroup,kind=g.userData.headKind,id=WHO[g.userData.householdId]||WHO[g.parent?.userData.householdId]||(kind==="child"?child[kp++%3]:kind==="guard"?guard[gp++%4]:kind==="nyobo"?pool[np++%pool.length]:"haha");
-    dress(h,{id,at:kind==="child"?[0,-.02,.02]:kind==="low"?[0,.005,.015]:[0,-.055,.01],scale:kind==="child"?1.32:kind==="low"?1.2:1.3,old:meshes(h)});
+    dress(h,{id,at:kind==="child"?[0,-.02,.02]:kind==="low"?[0,.036,.015]:[0,-.035,.01],scale:kind==="child"?1.32:kind==="low"?1.3:1.46,old:meshes(h)});
   }
   function update(dt,t){
     if(!loaded||NONE)return;

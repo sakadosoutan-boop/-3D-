@@ -4659,6 +4659,7 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
       <details class="t-changelog">
         <summary>▸ 最近の更新</summary>
         <div class="cl-list">
+          <div>🌸 姫君の顔をより愛らしく作り直し、邸の全員の頭・首・肩の釣り合いを整えました。遠くに見える人や子ども・門番も、襟に顔が埋もれず自然な肩になりました</div>
           <div>👆 はじめの説明を「一行の手引き」に替えました。散策・蹴鞠・貝合わせ・歌合・位階出世は、光る所を触るだけで始められます。横向きのスマホで盤が切れていたのも直しました</div>
           <div>👥 邸の人々の顔を作り直しました。姫君・女房・主人・北の方・家司・随身・子どもまで、一人ずつ違う顔です。家司・随身・舎人・下男は近づくと狩衣姿の細かな人物になります</div>
           <div>🏷 散策に「見どころ」15か所と集め帳、クイズに実際の場面を見て答える問題、図鑑と古文の再現を行き来する札を加えました。音は全体・環境音・音楽・効果音を別々に調整できます</div>
@@ -9750,9 +9751,12 @@ function heianSleeveBetween(g,mat,shoulder,wrist,width,depth=1){
 /* 人形の頭をひとまとめにする。近づいた時に GENJI_HEADS が人物ごとの顔へ差し替える。 */
 const DOLL_HEADS=[];
 // 肩から襟元へなだらかに下りる布と、白い襟。
-function dollYoke(g,mat,y,r,top){
-  const m=new THREE.Mesh(new THREE.LatheGeometry([[r,0],[r*.93,.035],[r*.68,.066],[top+.028,.094],[top,.112]].map(p=>new THREE.Vector2(p[0],p[1])),16),mat);m.position.y=y-.004;g.add(m);
-  const c=new THREE.Mesh(new THREE.TorusGeometry(top,.011,6,18),heianTextile(0xf1ead9));c.rotation.x=Math.PI/2;c.position.y=y+.108;g.add(c);return m;
+function dollTorso(rb,rt,h,top){ // 肩先を落とした胴。箱肩の円柱だと大きくした頭と釣り合わず、襟が口元まで隠れる
+  const t=h/2;
+  return new THREE.LatheGeometry([[rb,-t],[(rb+rt)/2,0],[rt*.95,t-.17],[rt*.90,t-.105],[rt*.74,t-.055],[top+.032,t-.018],[top,t+.004]].map(p=>new THREE.Vector2(p[0],p[1])),16);
+}
+function dollCollar(g,y,r){
+  const c=new THREE.Mesh(new THREE.TorusGeometry(r,.011,6,18),heianTextile(0xf1ead9));c.rotation.x=Math.PI/2;c.position.y=y;g.add(c);
 }
 function splitDollHead(g,kind,minY,hy){
   const h=new THREE.Group();h.name="doll-head";h.position.y=hy;
@@ -10232,7 +10236,7 @@ function makeLowRankPerson({female=false,color=0x6f5438,under=0xc8a96a,tool="non
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.205,.32,.80,14),inner);skirt.position.y=.42-.82;waist.add(skirt);
   const hem=new THREE.Mesh(new THREE.CylinderGeometry(.325,.33,.045,14),robe);hem.position.y=.045-.82;waist.add(hem);
   // 胴: 肩を広く腰を締めた台形にして樽のような寸胴感を解消
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.265,.215,.60,14),robe);body.position.y=.965;g.add(body);
+  const body=new THREE.Mesh(dollTorso(.215,.262,.60,.062),robe);body.position.y=.965;g.add(body);
   g.add(box(.46,.052,.27,cord,0,.685,.02));                       // 帯
   const neck=cyl(.050,.060,.11,skin,0,1.27,.01,8);g.add(neck);   // 首(頭が肩に埋まらないよう短く通す)
   // 打ち合わせのV字襟(内衣の色を胸元に覗かせる)
@@ -10244,7 +10248,7 @@ function makeLowRankPerson({female=false,color=0x6f5438,under=0xc8a96a,tool="non
   [-1,1].forEach(s=>{
     const side=s<0?"L":"R";
     // 肩ピボット: 袖の付け根付近(=肩)。子は元のposition/rotationからピボット位置分を引いた相対値。
-    const shoulder=new THREE.Group();shoulder.position.set(s*.255,1.06,.05);g.add(shoulder);
+    const shoulder=new THREE.Group();shoulder.position.set(s*.232,1.045,.05);g.add(shoulder);
     const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.072,.135,.46,9),robe);sleeve.position.set(0,.97-1.06,0);sleeve.rotation.z=s*.30;sleeve.rotation.x=-.10;shoulder.add(sleeve);
     const hand=new THREE.Mesh(new THREE.SphereGeometry(.046,9,7),skin);hand.position.set(s*.365-s*.255,.765-1.06,.155-.05);hand.scale.set(1,.85,1.12);shoulder.add(hand);
     // 股関節ピボット: 脚の付け根(=股)。スカート(裳)の内側に隠れる高さに置く。
@@ -10282,7 +10286,7 @@ function makeLowRankPerson({female=false,color=0x6f5438,under=0xc8a96a,tool="non
   limbs.waist=waist; // 裾の揺れ用(腰ピボット)
   g.userData.limbs=limbs;
   g.scale.setScalar(scale);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  mergeIndexedCharacterDetail(splitDollHead(g,"low",1.15,1.375),"household-head");dollYoke(g,robe,1.265,.262,.062);
+  mergeIndexedCharacterDetail(splitDollHead(g,"low",1.15,1.375),"household-head");dollCollar(g,1.267,.062);
   mergeIndexedCharacterDetail(g,"household-static"); // 腰・袖・脚の可動グループは個別に残す。
   return g;
 }
@@ -12115,7 +12119,7 @@ const sparrowChase={birds:[],child:null};
 function makeWarawa(){
   const g=new THREE.Group(),robe=heianTextile(0x8b4b32,false,3),under=heianTextile(0xc59855,false,2),cord=M({color:0x2d4b44,roughness:.82});
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.18,.31,.62,11),under);skirt.position.y=.33;g.add(skirt);
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.48,11),robe);body.position.y=.82;g.add(body);
+  const body=new THREE.Mesh(dollTorso(.24,.185,.48,.052),robe);body.position.y=.82;g.add(body);
   const sash=box(.46,.055,.30,cord,0,.63,.01);g.add(sash);
   const knot=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),cord);knot.position.set(.20,.64,.17);knot.scale.set(1.25,.75,.65);g.add(knot);
   [-1,1].forEach(s=>{const tie=box(.035,.16,.018,cord,.235*s,.57,.17,false);tie.rotation.z=s*.20;g.add(tie);});
@@ -12137,7 +12141,7 @@ function makeWarawa(){
   const nose=new THREE.Mesh(new THREE.ConeGeometry(.012,.045,6),HEIAN_SKIN);nose.position.set(0,1.205,.16);nose.rotation.x=Math.PI/2;g.add(nose);
   g.add(box(.05,.008,.006,new THREE.MeshBasicMaterial({color:0x8d5148}),0,1.17,.158,false));
   [-1,1].forEach(s=>{const collar=box(.034,.17,.018,M({color:0xf1ead9,roughness:.86}),s*.036,1.00,.186,false);collar.rotation.set(-.10,0,-s*.42);g.add(collar);});
-  g.userData.head=splitDollHead(g,"child",1.15,1.22);dollYoke(g,robe,1.06,.178,.052);g.userData.body=body;
+  g.userData.head=splitDollHead(g,"child",1.15,1.22);dollCollar(g,1.062,.052);g.userData.body=body;
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;
 }
 (function buildSparrowChase(){
@@ -18252,15 +18256,15 @@ function makeKaimamiGuard(){
   const g=new THREE.Group(),robe=heianTextile(0x303b31,false,1),under=heianTextile(0x5b4931,false,3),skin=HEIAN_SKIN,
     armor=M({color:0x242322,roughness:.62,metalness:.08}),cord=M({color:0x7b2f27,roughness:.78});
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.24,.38,.86,12),under);skirt.position.y=.45;g.add(skirt);
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,.72,12),robe);body.position.y=1.14;g.add(body);
+  const body=new THREE.Mesh(dollTorso(.32,.245,.72,.066),robe);body.position.y=1.14;g.add(body);
   const belt=box(.62,.075,.32,M({color:0x56351f,roughness:.74}),0,.91,.01);g.add(belt);
   const breast=box(.44,.33,.08,armor,0,1.22,.23,false);breast.rotation.x=-.04;g.add(breast);
   [-2,-1,0,1,2].forEach(i=>{const plate=box(.070,.34,.020,M({color:i%2?0x2e2b28:0x1f2020,roughness:.68,metalness:.06}),i*.075,1.22,.278,false);g.add(plate);});
   [1.39,1.27,1.15].forEach((y,j)=>{const lace=box(.47-j*.04,.016,.018,cord,0,y,.323,false);g.add(lace);});
   const arms=[],legs=[];
-  [-1,1].forEach(s=>{const shoulder=new THREE.Mesh(HEIAN_GEO.sphere,robe);shoulder.position.set(s*.25,1.38,0);shoulder.scale.set(.14,.14,.14);g.add(shoulder);
-    const sode=box(.20,.34,.065,armor,s*.39,1.24,.03,false);sode.rotation.z=s*.11;g.add(sode);
-    [1.34,1.25,1.16].forEach(y=>{const l=box(.18,.012,.068,cord,s*.39,y,.073,false);l.rotation.z=s*.11;g.add(l);});
+  [-1,1].forEach(s=>{const shoulder=new THREE.Mesh(HEIAN_GEO.sphere,robe);shoulder.position.set(s*.205,1.335,0);shoulder.scale.set(.10,.10,.11);g.add(shoulder);
+    const sode=box(.20,.34,.065,armor,s*.355,1.225,.03,false);sode.rotation.z=s*.11;g.add(sode);
+    [1.325,1.235,1.145].forEach(y=>{const l=box(.18,.012,.068,cord,s*.355,y,.073,false);l.rotation.z=s*.11;g.add(l);});
     const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.095,.58,9),robe);arm.position.set(s*.31,1.12,.04);arm.rotation.z=s*.18;arm.userData.side=s;g.add(arm);arms.push(arm);
     const hand=new THREE.Mesh(new THREE.SphereGeometry(.055,9,7),skin);hand.position.set(s*.36,.82,.10);g.add(hand);
     // [歩行アニメ]股関節ピボット: 家中(household)側で歩行時の脚振りに使う(既存の腕アニメ(userData.arms)には手を触れない・追加のみ)
@@ -18286,7 +18290,7 @@ function makeKaimamiGuard(){
   const spear=new THREE.Mesh(new THREE.ConeGeometry(.045,.18,5),M({color:0xb9b4a8,roughness:.38,metalness:.35}));spear.position.set(.44,1.57,.04);spear.rotation.z=-.05;g.add(spear);
   const sword=box(.075,.72,.045,M({color:0x34251c,roughness:.68}),-.39,.70,-.05);sword.rotation.z=-.10;g.add(sword);
   const guardPlate=box(.18,.035,.050,M({color:0x4a3b25,roughness:.65}),-.36,1.05,-.02,false);guardPlate.rotation.z=-.10;g.add(guardPlate);
-  g.userData.head=splitDollHead(g,"guard",1.6,1.72);dollYoke(g,robe,1.50,.246,.066);g.userData.body=body;g.userData.arms=arms;g.userData.legs=legs;
+  g.userData.head=splitDollHead(g,"guard",1.6,1.72);dollCollar(g,1.502,.066);g.userData.body=body;g.userData.arms=arms;g.userData.legs=legs;
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.visible=false;scene.add(g);return g;
 }
 const gateGuards=[
@@ -18302,15 +18306,17 @@ const gateGuards=[
 function makeKaimamiNyobo(color){
   const g=new THREE.Group(),outer=heianTextile(color,false,3),inner=heianTextile(0xd6c28e,false,3);
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.26,.44,1.02,14),outer);skirt.position.y=.52;g.add(skirt);
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.33,.72,12),outer);body.position.y=1.18;g.add(body);
-  [-1,1].forEach(s=>{const cap=new THREE.Mesh(HEIAN_GEO.sphere,outer);cap.position.set(s*.25,1.40,0);cap.scale.set(.13,.14,.13);g.add(cap);
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.085,.50,8),inner);arm.position.set(s*.30,1.18,.08);arm.rotation.z=s*.16;g.add(arm);});
+  const body=new THREE.Mesh(dollTorso(.32,.232,.72,.064),outer);body.position.y=1.18;g.add(body);
+  [-1,1].forEach(s=>{const cap=new THREE.Mesh(HEIAN_GEO.sphere,outer);cap.position.set(s*.185,1.365,.01);cap.scale.set(.092,.088,.10);g.add(cap);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.078,.15,.50,12),outer);arm.position.set(s*.285,1.165,.05);arm.rotation.z=s*.30;arm.rotation.x=-.10;g.add(arm);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.150,.153,.022,12),inner);cuff.position.set(s*.360,.921,.075);cuff.rotation.copy(arm.rotation);g.add(cuff);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.046,9,7),HEIAN_SKIN);hand.position.set(s*.33,.915,.16);g.add(hand);});
   const head=new THREE.Mesh(HEIAN_GEO.head,HEIAN_SKIN);head.position.set(0,1.76,.02);head.scale.set(.15,.19,.145);g.add(head);
   const hair=new THREE.Mesh(HEIAN_GEO.hairCap,HEIAN_HAIR);hair.position.set(0,1.84,-.015);hair.scale.set(.158,.15,.15);g.add(hair);
   const backHair=box(.24,.55,.07,HEIAN_HAIR,0,1.54,-.10);g.add(backHair);
   [-1,1].forEach(s=>{const eye=box(.032,.006,.006,HEIAN_FACE,s*.045,1.76,.153,false);g.add(eye);});
   const scroll=box(.24,.12,.018,M({color:0xe9dec3,roughness:.9}),0,1.10,.30,false);g.add(scroll);
-  splitDollHead(g,"nyobo",1.5,1.76);dollYoke(g,outer,1.54,.236,.064);
+  splitDollHead(g,"nyobo",1.5,1.76);dollCollar(g,1.542,.064);
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.visible=false;scene.add(g);return g;
 }
 const kaimamiGuards=[makeKaimamiGuard(),makeKaimamiGuard(),makeKaimamiGuard(),makeKaimamiGuard(),makeKaimamiGuard()];
@@ -53236,7 +53242,7 @@ var GENJI_HEADS=(()=>{
     kata1:      [72,-65,12,14,5.7,-1.3,2.8,10,18,67],
     kata2:      [65,-77,17,14.6,4.3,2.5,5.3,15,19,74],
     warawabe1:  [66,-59,9,13.4,5.5,-1.1,3,9,15,63],
-    koui:       [68, -69, 13, 14.5, 6.35, -1.3, 3.6, 12, 18, 70],
+    koui:       [68, -69, 11, 16.0, 7.9, .9, 3.0, 9, 15.5, 70], // 姫君: 源氏の値より目を大きく、口と鼻を小さくする
     fujitsubo:  [67, -71, 15, 15.4, 5.65, .55, 4.2, 12.6, 18.5, 73],
     kokiden:    [70, -71, 15, 15.3, 4.6, 3.5, 5.4, 14, 20, 74],
     haha:       [70, -73, 14, 13.7, 4.5,-1.6, 3.6, 14, 20, 71],
@@ -53259,7 +53265,7 @@ var GENJI_HEADS=(()=>{
   var contours = {
     youngGenji: [28,42,53,29,15,1.24,4,-37],
     sozu:       [35,49,62,30,16,1.8,  0,0],
-    koui:       [25,38,50,28,18,.95,-2,-124],
+    koui:       [25,38,50,29.5,20.5,.72,-2,-124],
     fujitsubo:  [26,39,51,29,19,1.02,3,-148],
     kokiden:    [32,45,56,28,15,1.48,0,-91],
     haha:       [30,43,55,30,19,1.1,-6,-102],
@@ -53291,7 +53297,7 @@ var GENJI_HEADS=(()=>{
     warawabe:   [.63,.57,-.22,.05,6.9,1.9,2.8,7.3,5.4,-14,-.9,5,17,33],
     warawabe1:  [.88,.68,.28,.15,6.3,2.7,2.9,7,5.6,-13,-1.9,4.5,16,31],
     ichinomiya: [.82,.73,.14,-.2,6.35,1.7,3.6,8.3,6.2,-15,-.7,4.1,18,34],
-    koui:       [.62,.8,-.14,.25,6.55,3.1,3.9,7.2,5.4,-12,-1.8,5.6,19,33],
+    koui:       [.60,.74,-.08,.16,7.75,2.2,2.6,6.2,4.4,-12,-4.4,6.3,19,33],
     fujitsubo:  [.69,.74,-.03,.2,6.6,2.9,4.2,7.35,5.65,-15,-1.5,5.4,20,34],
     kokiden:    [1.1,.71,-.31,.33,6,2,4.8,8.5,6.4,-17,-.4,5.8,21,37],
     haha:       [.61,1.05,.27,-.13,6.15,4.1,4.7,10.1,7.8,-18,-.8,4.8,21,34],
@@ -53437,8 +53443,8 @@ var GENJI_HEADS=(()=>{
     [-1,1].forEach(function(side){
       ctx.save();ctx.scale(side,1);
       shade(52,-p.ey+2,16,48,'#ba6c5123');
-      shade(38,-p.ey+19,31,19,p.monk?'#ae6c4e28':p.baby?'#ff7c787a':p.old?'#d57a6842':'#ff889660');
-      shade(p.f[8],-p.ny+2.6,p.f[7]*.36,1.47,p.kid?'#8d453f80':'#8d453fb0');
+      shade(38,-p.ey+19,31,19,p.monk?'#ae6c4e28':p.baby?'#ff7c787a':p.old?'#d57a6842':p.id==='koui'?'#ff7f9290':'#ff889660');
+      shade(p.f[8],-p.ny+2.6,p.f[7]*.36,1.47,p.kid||p.id==='koui'?'#8d453f70':'#8d453fb0');
       shade(p.f[7],-p.ny-12,6,15,'#96493636');
       shade(p.f[8]+4,-p.ny,3,5,'#ab645330');
       if(!p.kid&&!p.monk){
@@ -53541,12 +53547,12 @@ var GENJI_HEADS=(()=>{
           g.fillStyle=sclera;g.fillRect(-18,-12,36,25);
           g.translate(-1.22,-.42);
           var r=p.f[4]*(p.id==='murasaki'?1.06:p.id==='ichinomiya'?.93:p.id==='koui'?1.07:p.id==='kokiden'?.94:1), iris=g.createRadialGradient(0,1,1,0,0,r);
-          iris.addColorStop(0,'#372128');iris.addColorStop(.7,p.old?'#725042':p.id==='murasaki'?'#754632':p.id==='inuki'?'#915b39':'#814e35');iris.addColorStop(.92,'#402929');iris.addColorStop(1,'#221921');
+          iris.addColorStop(0,p.id==='koui'?'#24151b':'#372128');iris.addColorStop(.7,p.id==='koui'?'#5b3427':p.old?'#725042':p.id==='murasaki'?'#754632':p.id==='inuki'?'#915b39':'#814e35');iris.addColorStop(.92,'#402929');iris.addColorStop(1,'#221921');
           g.fillStyle=iris;g.beginPath();g.arc(0,0,r,0,PI*2);g.fill();
           for(var h=0;h<34;h++){
             g.rotate(PI/17);g.fillStyle=h%2?'#ffdb9850':'#240d145a';g.fillRect(r*.51,0,r*(.19+.16*Math.sin(h*7)),.19);
           }
-          g.fillStyle='#1d141b';g.beginPath();g.arc(0,-.3,r*(p.kid?.62:.55),0,PI*2);g.fill();
+          g.fillStyle='#1d141b';g.beginPath();g.arc(0,-.3,r*(p.kid||p.id==='koui'?.62:.55),0,PI*2);g.fill();
           g.translate(1.22,.42);line(upper,'#39212265',3.4);
           if((!p.kid&&!p.monk)||p.id==='murasaki'){
             // 上瞼が白目と虹彩に落とす影。閉じる途中も同じ輪郭で切り抜く。
@@ -53555,10 +53561,14 @@ var GENJI_HEADS=(()=>{
             g.fillStyle=shadow;g.fillRect(-18,-12,36,25);
           }
           g.fillStyle='#fffcf4';g.beginPath();g.ellipse(-1.22-side*2,-1.65,1.1,.87,.2,0,PI*2);g.fill();
+          if(p.id==='koui'){ // 姫君: 瞳の光を大きく、下側をほのかに明るくする
+            g.beginPath();g.ellipse(-1.22-side*2.1,-2.3,2.0,1.6,.2,0,PI*2);g.fill();var glow=g.createRadialGradient(-1.2,4.6,0,-1.2,4.6,5);glow.addColorStop(0,'#d9977a90');glow.addColorStop(1,'#d9977a00');g.fillStyle=glow;g.fillRect(-10,0,18,9);
+          }
           g.fillStyle='#ffedcdb0';g.beginPath();g.arc(-1+side*2,2.4,.44,0,PI*2);g.fill();
           g.restore();
         }
-        line(upper,p.infant?'#85564c':'#382124',p.monk||p.infant?.79:p.kid?.97:1.19);
+        line(upper,p.infant?'#85564c':'#382124',p.monk||p.infant?.79:p.kid?.97:p.id==='koui'?1.75:1.19);
+        if(p.id==='koui'){var tip=lid(p,1,false)-p.tilt*.5,lo=lid(p,1,true)-p.tilt*.5,ye=tip*(1-k)+k*lo;line('M'+(p.ew-3.2)+' '+(ye-1.6*(1-k))+' Q'+(p.ew-.6)+' '+(ye-.6)+' '+(p.ew+2.3)+' '+(ye-1.5),'#38212499',1.15);} // 目尻のまつげ
         g.restore();
       });
       g.restore();
@@ -53587,7 +53597,7 @@ var GENJI_HEADS=(()=>{
         ' C'+(peak+3)+' '+height+' 12 -1'+right+' Q0 3 -18 '+corner;
       var color=p.monk?['#ad7162','#d39280']:p.id==='murasaki'?['#b86f6a','#e39991']:p.kid?['#bd796b','#e29987']:
         p.id==='kokiden'?['#902e41','#c14e57']:p.old?['#9e5752','#c77a6c']:
-        p.id==='koui'?['#b65967','#e7868d']:['#b45259','#de7779'];
+        p.id==='koui'?['#c4566a','#ee8f98']:['#b45259','#de7779'];
       fill(top,color[0]);
       fill(left+' Q0 '+(d*2+form[3])+right+' Q0 2 -18 '+corner,color[1]);
       fill(left+' Q-4 -1 0 -.25 Q5 -1'+right+' Q0 '+(d*2+1.6)+' -18 '+corner,'#72343b');
@@ -53689,7 +53699,9 @@ var GENJI_HEADS=(()=>{
     if(d.nrm){for(let i=0;i<d.nrm.length;i+=3){const l=Math.hypot(d.nrm[i],d.nrm[i+1],d.nrm[i+2])||1;d.nrm[i]/=l;d.nrm[i+1]/=l;d.nrm[i+2]/=l;}g.setAttribute("normal",new THREE.BufferAttribute(d.nrm,3));}else g.computeVertexNormals();
     let uv=d.uv;const slim=kind==="skin"&&!/^(warawabe|ichinomiya)/.test(id);
     if(!uv&&kind==="skin"&&!d.col){uv=new Float32Array(r.n*2);for(let i=0;i<r.n;i++){const X=d.pos[i*3]*1000,Y=d.pos[i*3+1]*1000,Z=d.pos[i*3+2]*1000;let ty=Y+90;if(Y<-54)ty+=(14-ty)*fade(-54,-77,Y)*fade(67,32,Z);uv[i*2]=.5+X/180;uv[i*2+1]=ty/220;}}
-    if(slim)for(let i=0;i<d.pos.length;i+=3){const k=fade(-76,-106,d.pos[i+1]*1000);if(k){d.pos[i]*=1-.42*k;d.pos[i+2]=d.pos[i+2]*(1-.5*k)-.012*k;}} // 首の下は襟の中へ細くして納める
+    if(id==="koui")for(let i=0;i<d.pos.length;i+=3){ // 姫君: 目から下を詰めて顎を小さく、頬をふっくらさせる(絵の座標は上で決めてあるので、絵も一緒に動く)
+      const y=d.pos[i+1]*1000,front=fade(-10,45,d.pos[i+2]*1000);d.pos[i+1]+=.0052*fade(-4,-62,y);if(kind==="skin"){d.pos[i]*=1+(.035*bell(y+22,20)-.05*bell(y+66,16))*front;}}
+    if(slim)for(let i=0;i<d.pos.length;i+=3){const k=fade(-76,-106,d.pos[i+1]*1000);if(k){d.pos[i]*=1-(MAN[id]?.54:.42)*k;d.pos[i+2]=d.pos[i+2]*(1-(MAN[id]?.62:.5)*k)-(MAN[id]?.024:.012)*k;}} // 首の下は襟の中へ細くして納める
     if(uv)g.setAttribute("uv",new THREE.BufferAttribute(uv,2));if(d.col)g.setAttribute("color",new THREE.BufferAttribute(d.col,3));
     if(d.al){const c=new Float32Array(r.n*4).fill(1);for(let i=0;i<r.n;i++)c[i*4+3]=d.al[i];g.setAttribute("color",new THREE.BufferAttribute(c,4));}
     g.computeBoundingSphere();geos.set(key,g);return g;
@@ -53791,7 +53803,7 @@ diffuseColor.rgb*=vec3(1.,1.-.31*lipF,1.-.19*lipF)*(1.-eyeF*.49-foldF*.32);`)
   }
   function plain(g){ // 家来・子ども・門番の人形
     const h=g.userData.headGroup,kind=g.userData.headKind,id=WHO[g.userData.householdId]||WHO[g.parent?.userData.householdId]||(kind==="child"?child[kp++%3]:kind==="guard"?guard[gp++%4]:kind==="nyobo"?pool[np++%pool.length]:"haha");
-    dress(h,{id,at:kind==="child"?[0,-.02,.02]:kind==="low"?[0,.005,.015]:[0,-.055,.01],scale:kind==="child"?1.32:kind==="low"?1.2:1.3,old:meshes(h)});
+    dress(h,{id,at:kind==="child"?[0,-.02,.02]:kind==="low"?[0,.036,.015]:[0,-.035,.01],scale:kind==="child"?1.32:kind==="low"?1.3:1.46,old:meshes(h)});
   }
   function update(dt,t){
     if(!loaded||NONE)return;
@@ -53891,7 +53903,18 @@ var ESTATE_FIGURES=(()=>{
   const NOHEAD=()=>({group:new THREE.Group(),setBlink(){}});
   function make(name,extra,face){
     const s=SPECS[name],c=cache();c.use(true);extra=Object.assign({head:face?GENJI_HEADS.make(face):NOHEAD()},extra||{});
-    try{return TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra));}finally{c.use(false);}
+    try{const f=TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra));if(face)balance(f,s.make==="makeRoujin",face);return f;}finally{c.use(false);}
+  }
+  /* 頭と体の釣り合い。頭は GENJI_HEADS の原寸だと装束に対して小さいので、首の付け根を軸に大きくし、首が長く見えないよう少し沈める。 */
+  const HEAD_SIZE={koui:1.27};
+  function balance(f,man,face){const h=f.userData.head.children[0],k=HEAD_SIZE[face]||(man?1.19:1.2);h.position.multiplyScalar(k);h.position.y-=man?.020:.022;h.scale.multiplyScalar(k);}
+  /* 肩: 収めた形は肩先が顎の高さまで張っているので、開く時に肩先を下げて撫で肩にし、二の腕の幅も詰める。手首から下は動かさない。
+     y は首の付け根からの高さで見る(立ち姿も座り姿も、肩と手首の高さの差はほぼ同じ)。 */
+  const NECK={gaze:.694,fan:.695,carry:1.361,roujin:1.379},ease=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  function slope(key,pos){
+    if(/\|(h[LR]|f[LR])\|/.test(key))return;const man=/^roujin/.test(key),drop=man?.066:.078,neck=man?NECK.roujin:NECK[(/nyobo\|(\w+)/.exec(key)||[])[1]];if(!neck||!pos)return;
+    for(let i=0;i<pos.length;i+=3){const r=pos[i+1]-neck,a=Math.abs(pos[i]),up=ease(-.40,-.10,r)*ease(.03,-.03,r);if(!up)continue;
+      pos[i]*=1-.13*up*ease(.05,.16,a);pos[i+1]-=drop*up*ease(.055,.19,a);}
   }
 
   /* 収めた形を開く。圧縮を解けない古い環境では、元の人物のまま動かす。 */
@@ -53913,7 +53936,7 @@ var ESTATE_FIGURES=(()=>{
         out[k]=dst;
       }
       for(const k of part.none||[])out[k]=null;
-      cache().baked.set(part.key,out);
+      slope(part.key,out.pos);cache().baked.set(part.key,out);
     }
     return true;
   }

@@ -26,7 +26,18 @@ var ESTATE_FIGURES=(()=>{
   const NOHEAD=()=>({group:new THREE.Group(),setBlink(){}});
   function make(name,extra,face){
     const s=SPECS[name],c=cache();c.use(true);extra=Object.assign({head:face?GENJI_HEADS.make(face):NOHEAD()},extra||{});
-    try{return TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra));}finally{c.use(false);}
+    try{const f=TSURE_FIGURES[s.make](Object.assign({quality:QUALITY_KEY},s.o,extra));if(face)balance(f,s.make==="makeRoujin",face);return f;}finally{c.use(false);}
+  }
+  /* 頭と体の釣り合い。頭は GENJI_HEADS の原寸だと装束に対して小さいので、首の付け根を軸に大きくし、首が長く見えないよう少し沈める。 */
+  const HEAD_SIZE={koui:1.27};
+  function balance(f,man,face){const h=f.userData.head.children[0],k=HEAD_SIZE[face]||(man?1.19:1.2);h.position.multiplyScalar(k);h.position.y-=man?.020:.022;h.scale.multiplyScalar(k);}
+  /* 肩: 収めた形は肩先が顎の高さまで張っているので、開く時に肩先を下げて撫で肩にし、二の腕の幅も詰める。手首から下は動かさない。
+     y は首の付け根からの高さで見る(立ち姿も座り姿も、肩と手首の高さの差はほぼ同じ)。 */
+  const NECK={gaze:.694,fan:.695,carry:1.361,roujin:1.379},ease=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  function slope(key,pos){
+    if(/\|(h[LR]|f[LR])\|/.test(key))return;const man=/^roujin/.test(key),drop=man?.066:.078,neck=man?NECK.roujin:NECK[(/nyobo\|(\w+)/.exec(key)||[])[1]];if(!neck||!pos)return;
+    for(let i=0;i<pos.length;i+=3){const r=pos[i+1]-neck,a=Math.abs(pos[i]),up=ease(-.40,-.10,r)*ease(.03,-.03,r);if(!up)continue;
+      pos[i]*=1-.13*up*ease(.05,.16,a);pos[i+1]-=drop*up*ease(.055,.19,a);}
   }
 
   /* 収めた形を開く。圧縮を解けない古い環境では、元の人物のまま動かす。 */
@@ -48,7 +59,7 @@ var ESTATE_FIGURES=(()=>{
         out[k]=dst;
       }
       for(const k of part.none||[])out[k]=null;
-      cache().baked.set(part.key,out);
+      slope(part.key,out.pos);cache().baked.set(part.key,out);
     }
     return true;
   }
