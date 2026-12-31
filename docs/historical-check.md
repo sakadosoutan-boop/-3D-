@@ -18,6 +18,7 @@
 | 家司 | 狩衣（肩の下を縫わず、袖口に括り紐）と指貫 | 水干が狩衣とほぼ同じ形とされることだけ確認 | [japanesewiki "Heian-style costume"](https://www.japanesewiki.com/culture/Heian-style%20costume.html) | 脇の開きと袖括りは一般知識で作り、出典は未確認 |
 | 随身・門番 | 濃紺の上衣（褐衣）に袴、背に胡籙、手に弓 | 『随身庭騎絵巻』の随身のうち七人が矢を入れた胡籙を背負う。前の三人は立烏帽子 | [Wikipedia "Zuijin Teiki Emaki"](https://en.wikipedia.org/wiki/Zuijin_Teiki_Emaki) | 絵巻は鎌倉時代の作。褐衣の色と仕立て、本来の冠と緌、門番が同じ姿だったか |
 | 舎人・下男・童 | 裾を袴に入れた水干に、菊綴を付ける | 水干は低い身分の官人が着た。裾は袴に入れることも出すこともあり、菊綴を四か所に付けた。童の水干は菊綴が五つ | [Wikipedia "Suikan"](https://en.wikipedia.org/wiki/Suikan)、[japanesewiki "Heian-style costume"](https://www.japanesewiki.com/culture/Heian-style%20costume.html) | 菊綴の数は簡略。童の髪を結い分けていない |
+| 安倍晴明 | 白の狩衣に紫の指貫、立烏帽子。五芒星と扇は演出 | なし | なし | 当時の陰陽師の装い |
 | 下女 | 小袖の腰に短い布（褶）を巻く | なし | なし | 一般知識で作った。平安の下女の装いの図像 |
 
 ## 図鑑の説明（2026-12-31 に直したもの）

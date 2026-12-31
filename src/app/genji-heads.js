@@ -569,7 +569,7 @@ diffuseColor.rgb*=vec3(1.,1.-.31*lipF,1.-.19*lipF)*(1.-eyeF*.49-foldF*.32);`)
   const pool=["nyobo","kata2","kata","otona","kata1","amagimi","kokiden"],court=["genji","kandachime0","kandachime2","koremitsu","kandachime1"],child=["warawabe1","warawabe","ichinomiya"],guard=["kandachime1","koremitsu","kandachime2","kandachime0"];let np=0,cp=0,kp=0,gp=0;
   const meshes=g=>{const a=[];g.traverse(o=>{if(o.isMesh)a.push(o);});return a;};
   function rigged(r){ // 装束の人形
-    let face=null;for(let o=r.g;o&&!face;o=o.parent)face=o.userData.faceId;const id=face||WHO[r.g.userData.householdId]||WHO[r.g.parent?.userData.householdId]||(r.role==="himegimi"?"koui":r.prop==="shaku"?court[cp++%court.length]:pool[np++%pool.length]),man=!!MAN[id];
+    let face=null;for(let o=r.g;o&&!face;o=o.parent)face=o.userData.faceId;const id=face||WHO[r.g.userData.householdId]||WHO[r.g.parent?.userData.householdId]||(r.role==="himegimi"?"koui":r.prop==="shaku"||r.g.userData.wear?.role==="kikoshi"?court[cp++%court.length]:pool[np++%pool.length]),man=!!MAN[id];
     dress(r.head,{id,at:[0,(man?-.085:-.095)+(r.standing?0:.035),.012],scale:1.36,old:meshes(r.head)});
   }
   function plain(g){ // 家来・子ども・門番の人形
@@ -594,5 +594,5 @@ diffuseColor.rgb*=vec3(1.,1.-.31*lipF,1.-.19*lipF)*(1.-eyeF*.49-foldF*.32);`)
   // 彫刻の人物を見せている間は、人形の頭を引っ込める
   function cover(root,on){root.traverse(o=>{const e=o.userData.genjiDoll;if(e){e.covered=on;if(on){if(e.near)e.near.group.visible=false;if(e.far)e.far.group.visible=false;e.state=0;}}});}
   const ready=unpack().catch(err=>{console.warn("顔の形を開けないため、元の顔で表示します",err);return false;});
-  return {ready,has,make,dress,update,cover,dolls,geos,mats,hair:hairMat,ids:()=>[...new Set((parts.list||[]).map(r=>r.id))],get active(){return loaded&&!NONE;}};
+  return {ready,has,make,dress,adopt:rigged,update,cover,dolls,geos,mats,hair:hairMat,ids:()=>[...new Set((parts.list||[]).map(r=>r.id))],get active(){return loaded&&!NONE;}};
 })();
