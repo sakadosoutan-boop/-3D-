@@ -26,8 +26,10 @@ async function checkGame(browser, target, size) {
   const expect = (ok, message) => { if (!ok) errors.push(`[audit ${size.name}] ${message}`); };
   await page.addInitScript(init);
   try {
-    await page.goto(target, { waitUntil: 'load', timeout: 60_000 });
+    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.waitForFunction(() => typeof KENKO_HERMITAGE !== 'undefined' && typeof APP !== 'undefined', null, { timeout: 90_000 });
+    /* ここで見るのは仕組みと配置なので、画面を保存しない時は描画を省いて速く進める */
+    if (!process.env.AUDIT_SHOTS) await page.evaluate(() => { renderer.render = () => {}; });
 
     /* 垣間見: 三つの地点から姿が見え、始めた場所は見回りの外で、動くまで見回りが始まらず、終われば元に戻る */
     const kaimami = await page.evaluate(async () => {
@@ -118,7 +120,7 @@ async function checkBootFailure(browser, target, size) {
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/i.test(type) ? null : get.call(this, type, ...rest); };
   });
   try {
-    await page.goto(target, { waitUntil: 'load', timeout: 60_000 });
+    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.waitForFunction(() => document.getElementById('bootLoader')?.classList.contains('failed'), null, { timeout: 30_000 });
     const boot = await page.evaluate(() => {
       const root = document.getElementById('bootLoader');

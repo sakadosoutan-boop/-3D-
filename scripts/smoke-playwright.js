@@ -1057,6 +1057,7 @@ async function launchBrowser() {
     if (!status.modelSmoke.gisshaYardVisibilityOk) errors.push('gissha yard did not toggle visibility by mode');
     if (!status.modelSmoke.gisshaCarryOk) errors.push('gissha carry mini-game did not start and move the cart');
     if (!status.modelSmoke.onmyoDivinationOk) errors.push('onmyo divination panel did not register/open/resolve');
+    await page.close(); // 描画が続くページを残すと、次のページの読み込みが間に合わない
     errors.push(...await require('./lib/audit-fixes-checks')(browser, target));
     if (errors.length) {
       console.error(JSON.stringify({ status, mobileStatus, errors }, null, 2));
