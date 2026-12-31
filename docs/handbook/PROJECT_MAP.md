@@ -34,6 +34,7 @@
 | `src/app/estate-light.js` | 散策の光と水。池の水鏡（MAT.water に映りを重ねる。池の見える範囲だけを1回描く）、篝火の炎・火の粉・照り返し、雨脚・池の輪・軒の雫、柱や庭石の足元の陰、小型端末での金と漆の映り。画質の段階で軽くし、低画質・省電力・再現・退治では水鏡と雨を止める。`?mirror=0` で水鏡だけ停止。検証は `npm run test:estate-light`。 |
 | `src/app/estate-trees.js` | 散策の樹と草。松・楓・桜・梅を TSURE_TREES の樹に替え（1本ずつ遅延生成、元の樹はレイヤー9に隠して当たり判定に残す）、汀の草・下草・薄を細い葉の株にする。遠い樹は葉の数と細い枝を減らす。画質「低」以下・省電力では元の樹に戻す。`?trees=0` で樹だけ停止。検証は `npm run test:estate-trees`。 |
 | `src/app/estate-figures.js`・`estate-figure-data.js` | 散策の人物。近い数人だけを TSURE_FIGURES の人物に替える（元の人物はレイヤー9に隠して当たり判定に残す）。形は `node scripts/bake-estate-figures.js`（要 meshoptimizer）で作って収める。TSURE_FIGURES の形か SPECS を変えたら作り直す。`?figures=0` で停止。`npm run test:estate-figures` |
+| `src/app/yokai-forms.js`・`yokai-forms-data.js` | 夜の物の怪（鬼・河童・提灯お化け・雪女・人魂・狐火・式神）と退治の怨霊の姿。元の形はレイヤー9に隠す。形の設計は `scripts/yokai/*.js`、変えたら `node scripts/bake-yokai.js`（約2分）→ `npm run build:app`。`?yokai=0` で元の姿。検査は `npm run test:yokai-forms` |
 | `src/app/estate-indoor.js` | 室内の光。殿舎の素材に、庭側から奥へ環境光を弱める式を足す。`?indoor=0` で停止。装束・高欄の根拠は `docs/historical-check.md` |
 | `scripts/saigen-okagami-playwright.js` | 大鏡の回帰テスト（全19場・全ショットの早送り、代替形状への落ち込み検出、後始末）。`OKAGAMI_SHOTS=<dir>` で各絵を保存 |
 | `scripts/build-story.js` | 章JSONからHTML内 `STORY_EMBED` を同期/確認 |

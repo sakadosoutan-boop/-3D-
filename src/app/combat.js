@@ -793,6 +793,7 @@ function makeHpBar(){
 }
 function taijiDisposeSpirit(sp){
   const root=sp?.g;if(!root)return;
+  if(typeof YOKAI_FORMS!=="undefined"&&YOKAI_FORMS)YOKAI_FORMS.release(root); // 共有の形を捨てないよう先に外す
   const geometries=new Set(),materials=new Set(),textures=new Set();
   root.traverse(o=>{
     // makeTaijiKekkai creates two unique sphere geometries and materials per spirit.

@@ -415,6 +415,20 @@
     "end": "/* APP_ESTATE_FIGURES_EMBED_END */"
   },
   {
+    "name": "yokai-forms-data",
+    "src": "src/app/yokai-forms-data.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_YOKAI_FORMS_DATA_EMBED_BEGIN (src/app/yokai-forms-data.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_YOKAI_FORMS_DATA_EMBED_END */"
+  },
+  {
+    "name": "yokai-forms",
+    "src": "src/app/yokai-forms.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_YOKAI_FORMS_EMBED_BEGIN (src/app/yokai-forms.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_YOKAI_FORMS_EMBED_END */"
+  },
+  {
     "name": "saigen-links",
     "src": "src/app/saigen-links.js",
     "kind": "markers-exist",

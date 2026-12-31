@@ -37,7 +37,9 @@ const errors=[],samples=[],events=[];
       window.__memoryTrackOwners=()=>{
         const sharedG=new Set(Object.values(HEIAN_GEO));if(HEIAN_FINGER_GEO)sharedG.add(HEIAN_FINGER_GEO);if(typeof HEIAN_SHAKU_GEO!=='undefined'&&HEIAN_SHAKU_GEO)sharedG.add(HEIAN_SHAKU_GEO);
         for(const cache of Object.values(GEO_CACHE))for(const g of cache.values())sharedG.add(g);
-        const sharedT=new Set();for(const m of [...Object.values(MAT),...HEIAN_MATS.values()])for(const v of Object.values(m))if(v?.isTexture)sharedT.add(v);
+        for(const set of [GENJI_HEADS,YOKAI_FORMS])for(const g of set.geos?.values()||[])sharedG.add(g); // 人物の頭と物の怪の形は、邸の人物と退治の霊で使い回す
+        const sharedT=new Set();for(const m of GENJI_HEADS.mats?.values()||[])if(m.map)sharedT.add(m.map);
+        for(const m of [...Object.values(MAT),...HEIAN_MATS.values()])for(const v of Object.values(m))if(v?.isTexture)sharedT.add(v);
         for(const label of _labelTexCache.values())sharedT.add(label.tex);
         const spirits=new Set(APP.taiji?.spirits?.map(s=>s.g)||[]);
         scene.traverse(o=>{
