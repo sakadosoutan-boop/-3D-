@@ -380,11 +380,11 @@
     "end": "/* APP_GENJI_HEADS_EMBED_END */"
   },
   {
-    "name": "estate-figure-data",
-    "src": "src/app/estate-figure-data.js",
+    "name": "estate-hands-data",
+    "src": "src/app/estate-hands-data.js",
     "kind": "markers-exist",
-    "begin": "/* APP_ESTATE_FIGURE_DATA_EMBED_BEGIN (src/app/estate-figure-data.js から自動生成。ここを直接編集しない) */",
-    "end": "/* APP_ESTATE_FIGURE_DATA_EMBED_END */"
+    "begin": "/* APP_ESTATE_HANDS_DATA_EMBED_BEGIN (src/app/estate-hands-data.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_HANDS_DATA_EMBED_END */"
   },
   {
     "name": "first-move",
@@ -406,6 +406,20 @@
     "kind": "markers-exist",
     "begin": "/* APP_ESTATE_INDOOR_EMBED_BEGIN (src/app/estate-indoor.js から自動生成。ここを直接編集しない) */",
     "end": "/* APP_ESTATE_INDOOR_EMBED_END */"
+  },
+  {
+    "name": "estate-robes",
+    "src": "src/app/estate-robes.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_ROBES_EMBED_BEGIN (src/app/estate-robes.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_ROBES_EMBED_END */"
+  },
+  {
+    "name": "estate-wear",
+    "src": "src/app/estate-wear.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_ESTATE_WEAR_EMBED_BEGIN (src/app/estate-wear.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_ESTATE_WEAR_EMBED_END */"
   },
   {
     "name": "estate-figures",

@@ -1,21 +1,22 @@
-/* 散策の人物の形を前もって作り、軽くして src/app/estate-figure-data.js に収める。
-   使い方: npm install --no-save meshoptimizer && node scripts/bake-estate-figures.js && npm run build:app
-   TSURE_FIGURES の形か ESTATE_FIGURES の SPECS を変えた時に実行する。 */
+/* 散策の人物の手を前もって彫り、軽くして src/app/estate-hands-data.js に収める(装束は estate-wear.js がその場で仕立てる)。
+   使い方: npm install --no-save meshoptimizer && node scripts/bake-estate-hands.js && npm run build:app
+   TSURE_FIGURES の手の形を変えた時に実行する。 */
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),OUT=path.join(root,'src/app/estate-figure-data.js');
+const root=path.resolve(__dirname,'..'),OUT=path.join(root,'src/app/estate-hands-data.js');
 (async()=>{
   const {MeshoptSimplifier:S}=await import(process.env.MESHOPT||'meshoptimizer');await S.ready;
   const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL});const page=await browser.newPage({viewport:{width:320,height:200}});
   page.on('pageerror',e=>{throw e;});
   await page.addInitScript(()=>{window.__SHINDEN_BENCH_PAUSE=true;window.SHINDEN_ONLINE_CONFIG={enabled:false};});
-  await page.goto(pathToFileURL(path.join(root,'寝殿造り3D探訪_統合版.html')).href);await page.waitForFunction(()=>typeof ESTATE_FIGURES!=='undefined'&&ESTATE_FIGURES.SPECS,null,{timeout:90000});
+  await page.goto(pathToFileURL(path.join(root,'寝殿造り3D探訪_統合版.html')).href);await page.waitForFunction(()=>typeof TSURE_FIGURES!=='undefined',null,{timeout:90000});
   const parts=new Map();
-  for(const name of await page.evaluate(()=>Object.keys(ESTATE_FIGURES.SPECS).filter(k=>!['keishi','zuishin','toneri','genan'].includes(k)))){
-    const got=await page.evaluate(name=>{
-      const c=TSURE_FIGURES._dev.GEO_CACHE;c.baked.clear();for(const k of [...c.keys()])c.delete(k);TSURE_FIGURES._dev.setFine(.5);ESTATE_FIGURES.make(name).userData.dispose();TSURE_FIGURES._dev.setFine(1);
+  const HANDS={hold:['makeNyobo',{pose:'gaze',attire:'uchiki'}],fan:['makeNyobo',{pose:'fan',attire:'uchiki'}],carry:['makeNyobo',{pose:'carry'}],man:['makeRoujin',{pose:'walk',variant:'estate',headParams:{skin:0xd9ad8a,skinRed:0xc08a70}}]};
+  for(const [name,spec] of Object.entries(HANDS)){
+    const got=await page.evaluate(([name,make,o])=>{
+      const c=TSURE_FIGURES._dev.GEO_CACHE;c.baked.clear();for(const k of [...c.keys()])c.delete(k);TSURE_FIGURES._dev.setFine(.5);c.use(true);TSURE_FIGURES[make](Object.assign({quality:'medium',head:{group:new THREE.Group(),setBlink(){}}},o)).userData.dispose();c.use(false);TSURE_FIGURES._dev.setFine(1);
       const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);};
-      return [...c.keys()].map(key=>{const p=c.get(key),a={},none=[];for(const [k,v] of Object.entries(p)){if(v&&v.BYTES_PER_ELEMENT)a[k]=[v.constructor.name,b64(v)];else if(v===null)none.push(k);}return {key,n:p.n,a,none};});
-    },name);
+      return [...c.keys()].filter(k=>/\|h[LR]\|/.test(k)).map(key=>{const p=c.get(key),a={},none=[];for(const [k,v] of Object.entries(p)){if(v&&v.BYTES_PER_ELEMENT)a[k]=[v.constructor.name,b64(v)];else if(v===null)none.push(k);}return {key:name+/\|h([LR])\|/.exec(key)[1],n:p.n,a,none};});
+    },[name,...spec]);
     for(const p of got){for(const k in p.a){const b=Buffer.from(p.a[k][1],'base64');p.a[k]=new globalThis[p.a[k][0]](b.buffer.slice(b.byteOffset,b.byteOffset+b.length));}parts.set(p.key,p);}
     console.log(name,got.length,'parts');
   }
@@ -23,7 +24,7 @@ const root=path.resolve(__dirname,'..'),OUT=path.join(root,'src/app/estate-figur
   const head=[],chunks=[];let at=0,before=0,after=0;
   const push=buf=>{const here=at;chunks.push(buf);at+=buf.length;const pad=(4-at%4)%4;if(pad){chunks.push(Buffer.alloc(pad));at+=pad;}return here;};
   for(const p of parts.values()){
-    const n=p.n,face=/^(head|nyAhead)\|/.test(p.key),hand=/\|h[LR]$/.test(p.key),hair=!!p.a.dir;
+    const n=p.n,face=/^(head|nyAhead)\|/.test(p.key),hand=true,hair=!!p.a.dir;
     const keep=face?.42:hand?.30:hair?.22:.17,limit=face?.0025:.006;
     // 布の重ねの色の段(lam)と陰の濃淡(col)が崩れないよう、減らす時の重みに入れる。
     const cols=[['nrm',3,face?.6:.35],['col',3,.5]];if(p.a.lam)cols.push(['lam',1,.35]);if(p.a.fw)cols.push(['fw',1,1]);
@@ -46,6 +47,6 @@ const root=path.resolve(__dirname,'..'),OUT=path.join(root,'src/app/estate-figur
   }
   const h=Buffer.from(JSON.stringify(head)),len=Buffer.alloc(4);len.writeUInt32LE(h.length);
   const all=Buffer.concat([len,h,Buffer.alloc((4-h.length%4)%4),...chunks]),gz=zlib.gzipSync(all,{level:9});
-  fs.writeFileSync(OUT,'/* scripts/bake-estate-figures.js が作る。手で編集しない。 */\nvar ESTATE_FIGURE_DATA="'+gz.toString('base64')+'";\n');
+  fs.writeFileSync(OUT,'/* scripts/bake-estate-hands.js が作る。手で編集しない。 */\nvar ESTATE_HANDS_DATA="'+gz.toString('base64')+'";\n');
   console.log({parts:head.length,before,after,raw:all.length,base64:gz.length*4/3|0});
 })().catch(e=>{console.error(e);process.exit(1);});
