@@ -13,7 +13,7 @@ const url=pathToFileURL(path.resolve(__dirname,'..','寝殿造り3D探訪_統合
 
   // 散策: 見回す→歩く→調べる。ほかの知らせは重ならず、終わってから出る
   await enter('walk');await step('walk',0);assert(await fit());await page.waitForTimeout(1100);
-  assert.deepEqual(await page.evaluate(()=>[document.getElementById('modeBrief').classList.contains('show'),getComputedStyle(document.getElementById('toast')).display,getComputedStyle(document.getElementById('selectedWorldOpen')).visibility]),[false,'none','hidden']);
+  assert.deepEqual(await page.evaluate(()=>[document.getElementById('modeBrief').classList.contains('show'),getComputedStyle(document.getElementById('toast')).display,(()=>{const a=document.getElementById('firstMove').getBoundingClientRect(),b=document.getElementById('selectedWorldOpen').getBoundingClientRect();return b.width>0&&a.bottom<=b.top;})()]),[false,'none',true]);
   await page.evaluate(()=>{player.yaw+=.5;});await step('walk',1);await page.waitForFunction(()=>document.getElementById('joy').classList.contains('fm-spot'));
   await page.evaluate(()=>{player.pos.x+=3;});await step('walk',2);
   await page.evaluate(()=>showInfo(Object.keys(ITEMS)[0]));await ended('walk');
