@@ -380,6 +380,13 @@
     "end": "/* APP_ESTATE_FIGURE_DATA_EMBED_END */"
   },
   {
+    "name": "first-move",
+    "src": "src/app/first-move.js",
+    "kind": "markers-exist",
+    "begin": "/* APP_FIRST_MOVE_EMBED_BEGIN (src/app/first-move.js から自動生成。ここを直接編集しない) */",
+    "end": "/* APP_FIRST_MOVE_EMBED_END */"
+  },
+  {
     "name": "sound-mixer",
     "src": "src/app/sound-mixer.js",
     "kind": "markers-exist",

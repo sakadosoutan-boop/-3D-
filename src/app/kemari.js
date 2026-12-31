@@ -125,7 +125,27 @@ function kmrTechniqueForDelivery(S,partner){
   const cycle=partner===0?["pass","high","receive"]:partner===2?["pass","receive","high"]:["high","pass","receive"];
   return cycle[n%cycle.length];
 }
+/* 初回の三鞠: ゆっくりした鞠で「タップ→寄る→高蹴り」を一つずつ覚える。落としても余裕は減らない。 */
+const KMR_LESSON=[
+  {technique:"receive",lane:0,flight:2900,peak:150},
+  {technique:"receive",lane:1,flight:3300,peak:150},
+  {technique:"high",lane:0,flight:3100,peak:262}
+];
+function kmrLesson(S){
+  S.lesson=true;const btn=id=>()=>kmr$(id);
+  FIRST_MOVE.start("kemari",[
+    {text:IS_TOUCH?"鞠が足もとに落ちてきたら、画面をタップ":"鞠が足もとに落ちてきたら、Zキーかクリック",spot:btn("kmrReceive"),done:()=>S.rally>=1},
+    {text:IS_TOUCH?"輪が右にあります。右へ払って寄り、落ちてきたらタップ":"輪が右にあります。Dキーで寄り、落ちてきたらZキー",spot:()=>S.targetX<.9?kmr$("kmrRight"):kmr$("kmrReceive"),done:()=>S.rally>=2},
+    {text:IS_TOUCH?"高く上がる鞠です。真ん中へ戻り、上へ払って高蹴り":"高く上がる鞠です。Aキーで戻り、Xキーで高蹴り",spot:()=>S.targetX>.1?kmr$("kmrLeft"):kmr$("kmrHigh"),done:()=>S.rally>=3},
+    {text:"その調子です。落とさず、仲間へつなぎましょう",ms:4000}
+  ],{mode:"kemari",end:()=>{S.lesson=false;kmrMarkHelpSeen();},
+     more:()=>{const help=kmr$("kemariHelp");if(!help||KMR!==S||S.over)return;kmrClearTimers(S);S.helpOpen=true;S.phase="intro";S.delivery=null;help.classList.add("show");}});
+}
 function kmrCreateDelivery(S){
+  if(S.lesson&&S.rally<KMR_LESSON.length){
+    const l=KMR_LESSON[S.rally];
+    return {partner:1,technique:l.technique,lane:l.lane,fromX:0,drift:0,flight:l.flight,peak:l.peak,start:kmrNow(),call:"ゆるりと参ろう。",landX:l.lane};
+  }
   const partner=S.nextPartner;
   const technique=kmrTechniqueForDelivery(S,partner);
   let lane;
@@ -165,7 +185,8 @@ function startKemari(){
   const go=kmr$("kemariGameOver"),newBest=kmr$("kmrNewBest"),judge=kmr$("kmrJudge"),help=kmr$("kemariHelp");
   if(go)go.classList.remove("show");if(newBest)newBest.classList.remove("show");
   if(judge){judge.textContent="";judge.className="kmr-judge";}
-  KMR.helpOpen=!kmrSeenHelp()&&!!help;if(help)help.classList.toggle("show",KMR.helpOpen);
+  KMR.helpOpen=false;if(help)help.classList.remove("show");
+  if(!kmrSeenHelp()&&!KMR.online)kmrLesson(KMR);
   kmrSetText("kmrRally",0);kmrSetText("kmrScore",0);kmrSetText("kmrBest",KMR.best.rally||0);
   const versus=kmr$("kmrVersus");
   if(versus){
@@ -287,7 +308,7 @@ function kmrNextPartner(S,d,kind){
   return d.partner===0?1:d.partner===1?(S.playerX<0?0:2):1;
 }
 function kmrDrop(S,data){
-  S.poise--;S.combo=0;S.teamSync=kmrClamp(S.teamSync-18,0,100);S.miyabi=kmrClamp(S.miyabi-9,0,100);
+  if(!S.lesson)S.poise--;S.combo=0;S.teamSync=kmrClamp(S.teamSync-18,0,100);S.miyabi=kmrClamp(S.miyabi-9,0,100);
   S.lastFailure=kmrFailureReason(S,data);
   S.impact=.5;S.shake=7;S.message=`${S.lastFailure}　残る余裕 ${Math.max(0,S.poise)}。`;
   kmrSound("miss");if(typeof seNG==="function")kmrSafe(()=>seNG());
