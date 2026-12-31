@@ -208,7 +208,7 @@ const EDG=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,
 // edges as (axis, corner offsets) for neighbour tracking
 const EDGA=[];for(let ax=0;ax<3;ax++)for(let o1=0;o1<2;o1++)for(let o2=0;o2<2;o2++)EDGA.push([ax,o1,o2]);
 let POLY_STATS={evals:0};
-let FINE=1;// 前もって形を作る時（scripts/bake-estate-figures.js）だけ、布や襟の縁が欠けないよう格子を細かくする
+let FINE=1;// 前もって形を作る時（scripts/bake-estate-hands.js）だけ、布や襟の縁が欠けないよう格子を細かくする
 function polygonize(F0,bmin,bmax,h,opt){h*=FINE;opt=opt||{};
   let evals=0;const F=(x,y,z)=>{evals++;return F0(x,y,z);};
   const Lip=opt.lip||1.2,L=opt.levels!=null?opt.levels:3,ST=1<<L;
@@ -2211,5 +2211,5 @@ void RE_Direct_NySkin(const in IncidentLight directLight,const in GeometricConte
   T_.total=performance.now()-t0;g.userData.timings=T_;g.userData.stats={ms:T_.total,tris,meshes:ms};
   return g;}
 
-return{makeKenko,makeRoujin,makeMago,makeJuusha,makeNyobo,NYOBO_KASANE:Object.keys(NY_KASANE),_dev:{GEO_CACHE,setFine(v){FINE=v||1;},headSDF,polygonize,bakeAO,POLY_STATS,kenkoRig,kenkoRobe,handSDF,footSDF,HANDP,T,U}};
+return{makeKenko,makeRoujin,makeMago,makeJuusha,makeNyobo,NYOBO_KASANE:Object.keys(NY_KASANE),_dev:{Res,fanGeom,nyFanOpen,nyFanClosed,GEO_CACHE,setFine(v){FINE=v||1;},headSDF,polygonize,bakeAO,POLY_STATS,kenkoRig,kenkoRobe,handSDF,footSDF,HANDP,T,U}};
 })();
