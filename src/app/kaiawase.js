@@ -47,7 +47,16 @@ function startKaiawase(){
   kaiUpdateBestDisplay(null);
   const lore=$("kaiLoreBanner");if(lore){lore.textContent="2枚めくって、同じ絵柄の貝をそろえよう。";lore.classList.remove("hit");}
   const dp=$("kaiDiffPicker");if(dp)dp.classList.add("show");
-  const help=$("kaiHelp");if(help)help.classList.toggle("show",!kaiSeenHelp());
+  const help=$("kaiHelp");if(help)help.classList.remove("show");
+  if(!kaiSeenHelp()){ // 初回は「やさしい」で始め、対になる二枚を光らせて一組そろえてもらう
+    kaiChooseDifficulty("easy");
+    const a=0,b=KAI.cards.findIndex((c,i)=>i>0&&c.t===KAI.cards[a].t),el=i=>KAI&&KAI.cardEls[i];
+    FIRST_MOVE.start("kai",[
+      {text:"光っている貝をめくりましょう",spot:()=>el(a),done:()=>!!KAI&&(KAI.flippedIdx.length>0||KAI.moves>0)},
+      {text:"同じ絵の貝が、もう一枚あります",spot:()=>KAI&&!KAI.cards[b].matched?[a,b].filter(i=>!KAI.flippedIdx.includes(i)).map(el):null,done:()=>!!KAI&&KAI.matchedCount>0},
+      {text:"そろいました。絵と場所を覚えて、残りもそろえましょう",ms:5000}
+    ],{mode:"kaiawase",more:()=>$("kaiHelp").classList.add("show"),end:kaiMarkHelpSeen});
+  }
   // 3Dシーンはこの間まったく見えないため、影マップ更新を止めて軽量化する(位階出世ゲームと同じ手法)
   renderer.shadowMap.autoUpdate=false;
 }
@@ -63,7 +72,7 @@ function kaiRenderBoard(){
   board.innerHTML="";
   const total=KAI.cards.length;
   const cols=total<=12?4:(total<=16?4:5);
-  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;board.style.setProperty("--kai-half",Math.ceil(total/2));
   KAI.cardEls=[];
   KAI.cards.forEach((c,idx)=>{
     const el=document.createElement("div");

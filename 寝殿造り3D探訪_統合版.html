@@ -1511,7 +1511,7 @@ body.taiji-lowhp #tjHpFill{box-shadow:0 0 12px rgba(255,40,40,.9)}
 .ikai-stat{padding:4px 10px;border-radius:8px;border:1px solid rgba(201,162,63,.4);background:rgba(24,16,9,.7);font-size:11px;color:#d8c6a0;text-align:center}
 .ikai-stat span{display:block;font-size:11px;letter-spacing:.1em;opacity:.75}
 .ikai-stat b{font-size:14px;color:#ffd9a0}
-.ikai-board{position:relative;width:min(300px,80vw);aspect-ratio:280/400;margin-top:2px}
+.ikai-board{position:relative;width:min(300px,80vw,calc((100dvh - 72px)*.7));aspect-ratio:280/400;margin-top:2px}
 #ikaiCanvas{width:100%;height:100%;border-radius:10px;border:1px solid rgba(201,162,63,.5);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;display:block}
 .ikai-next-wrap{position:absolute;right:-6px;top:-6px;display:flex;flex-direction:column;align-items:center;gap:3px;
   padding:5px 7px;border-radius:9px;border:1px solid rgba(201,162,63,.42);background:rgba(20,14,8,.86);box-shadow:0 6px 16px rgba(0,0,0,.4)}
@@ -1594,6 +1594,8 @@ body.taiji-lowhp #tjHpFill{box-shadow:0 0 12px rgba(255,40,40,.9)}
 .kai-diff-picker .t-btn small{display:block;font-size:11px;opacity:.75;margin-top:2px}
 .kai-board{display:grid;gap:7px;width:min(460px,94vw);margin:2px auto 8px;flex:none}
 .kai-card{position:relative;aspect-ratio:3/4;cursor:pointer}
+/* 横向きのスマホ: 二段に並べ、全部の貝を一画面に収める */
+@media (orientation:landscape) and (max-height:520px){.kai-board{grid-template-columns:repeat(var(--kai-half,8),1fr)!important;width:min(94vw,calc((100dvh - 124px)*var(--kai-half,8)*.36))}}
 /* 神経衰弱の「めくり」はopacity/scaleのクロスフェードで再現する(rotateY+backface-visibilityの3D反転は、
    グリッド端のカードでperspectiveの歪みにより裏面の角がわずかに透けて見える環境があるため避ける) */
 .kai-card-inner{position:absolute;inset:0}
@@ -4352,6 +4354,34 @@ canvas,#joy{touch-action:none}
 #zoomReset{position:fixed;z-index:9990;display:none;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--kin);background:rgba(20,13,7,.94);color:#f3e8ce;font:600 14px var(--sans);transform-origin:0 0}
 #info,#codex,#gfx,#help,#credits,#saigenHud .sg-panel,#result{touch-action:pan-x pan-y pinch-zoom}
 .info-body{touch-action:pan-y pinch-zoom}
+
+/* ===== はじめの一手: 触る所を光らせる一行の手引き ===== */
+#firstMove{position:fixed;z-index:90;left:50%;top:calc(env(safe-area-inset-top) + var(--topbar-h,52px) + 50px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:min(560px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:10px;pointer-events:none;
+  background:rgba(28,20,13,.93);border:1px solid rgba(214,178,92,.75);color:#fff5d7;font:15px/1.5 var(--serif);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#firstMove[hidden]{display:none}
+#firstMove[data-for=kemari]{top:calc(env(safe-area-inset-top) + 48px)}
+#firstMove[data-for=kai]{top:calc(env(safe-area-inset-top) + 54px)}
+#firstMove[data-for=ikai]{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+@media (max-width:640px){
+  #firstMove .fm-dots{display:none}
+  #firstMove[data-for=walk]{top:calc(env(safe-area-inset-top) + var(--topbar-h,52px) + 146px)}
+  #firstMove[data-for=kai]{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #firstMove[data-for=kai]{top:calc(env(safe-area-inset-top) + 46px)}
+  #firstMove[data-for=ikai]{left:calc(env(safe-area-inset-left) + 12px);top:120px;bottom:auto;transform:none;animation:none;flex-wrap:wrap;max-width:calc(50vw - 150px)}
+}
+#firstMove b{font-weight:600}
+#firstMove .fm-dots{font-size:11px;letter-spacing:.12em;color:#d6b866;white-space:nowrap}
+#firstMove button{pointer-events:auto;flex:none;min-height:36px;min-width:36px;border:1px solid rgba(214,178,92,.45);border-radius:7px;background:rgba(255,245,215,.08);color:#f3e3bd;font:12px var(--sans);cursor:pointer}
+#firstMove .fm-more{padding:0 10px}
+#firstMove .fm-more[hidden]{display:none}
+#firstMove.fm-in{animation:fmIn .28s ease}
+@keyframes fmIn{from{opacity:0;transform:translate(-50%,-8px)}}
+.fm-spot{outline:3px solid #ffd66e!important;outline-offset:3px;animation:fmSpot 1.1s ease-in-out infinite alternate!important}
+@keyframes fmSpot{to{outline-color:rgba(255,214,110,.35);outline-offset:7px}}
+@media (prefers-reduced-motion:reduce){.fm-spot,#firstMove.fm-in{animation:none!important}}
 /* APP_CSS_EMBED_END */
 /* APP_SELECTED_UX_CSS_EMBED_BEGIN (src/app/selected-ux.css から自動生成。ここを直接編集しない) */
 #homeNext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;text-align:left;padding:10px 12px 10px 14px;margin:14px 0 0;background:rgba(52,38,18,.55);border:1px solid rgba(201,162,63,.38);border-left:3px solid #c9a23f;border-radius:8px;color:#f4ead5}
@@ -4629,6 +4659,7 @@ body.kenko-hermitage-mode #modeBrief{display:none!important}
       <details class="t-changelog">
         <summary>▸ 最近の更新</summary>
         <div class="cl-list">
+          <div>👆 はじめの説明を「一行の手引き」に替えました。散策・蹴鞠・貝合わせ・歌合・位階出世は、光る所を触るだけで始められます。横向きのスマホで盤が切れていたのも直しました</div>
           <div>👥 邸の人々の顔を作り直しました。姫君・女房・主人・北の方・家司・随身・子どもまで、一人ずつ違う顔です。家司・随身・舎人・下男は近づくと狩衣姿の細かな人物になります</div>
           <div>🏷 散策に「見どころ」15か所と集め帳、クイズに実際の場面を見て答える問題、図鑑と古文の再現を行き来する札を加えました。音は全体・環境音・音楽・効果音を別々に調整できます</div>
           <div>🧭 表紙を整理しました。入口を「散策・物語と古典・遊ぶ・学ぶ・恋文」の5枚に絞り、図鑑・立身伝・あゆみ・暦・時代移動は名前だけの小さな札に。本日の任務・はじめの一巻・お気に入りの設定・更新履歴・クレジットは下の「そのほか」に畳み、香合わせは「遊ぶ」、兼好の草庵は「物語・古典」へ移しました</div>
@@ -12923,6 +12954,67 @@ const itemFocus=new THREE.Group();
    → 音源は1つずつ後から差し込める／欠損してもアプリは壊れない。
    出典・ライセンスは sounds/CREDITS.md に記録(CC0/パブリックドメインのみ採用)。
 ============================================================ */
+/* APP_FIRST_MOVE_EMBED_BEGIN (src/app/first-move.js から自動生成。ここを直接編集しない) */
+/* ============================================================
+   はじめの一手 — 説明の札を読ませる代わりに、触る所を光らせて一行ずつ手引きする。
+   手引きは一度終えると出ない。「くわしく」で元の説明札を開ける。
+   FIRST_MOVE.start(id,steps,opt)
+     steps: [{text, spot?:()=>要素|要素の配列, done?:()=>真偽, ms?:表示時間}]
+     opt:   {mode, more?:()=>くわしい説明を開く, end?:()=>終わりの処理}
+============================================================ */
+const FIRST_MOVE=(()=>{
+  const KEY="shinden3d-firstmove-";let cur=null,timer=0,box=null,text=null,dots=null,more=null;const held=[];
+  const seen=id=>{try{return localStorage.getItem(KEY+id)==="1";}catch(e){return false;}};
+  const mark=id=>{try{localStorage.setItem(KEY+id,"1");}catch(e){}};
+  function build(){
+    if(box)return;box=document.createElement("div");box.id="firstMove";box.setAttribute("role","status");box.setAttribute("aria-live","polite");box.hidden=true;
+    dots=document.createElement("span");dots.className="fm-dots";text=document.createElement("b");
+    more=document.createElement("button");more.type="button";more.className="fm-more";more.textContent="くわしく";more.onclick=()=>{const f=cur&&cur.opt.more;if(cur&&!cur.opt.keep)stop(true);if(f)f();};
+    const x=document.createElement("button");x.type="button";x.className="fm-x";x.textContent="×";x.setAttribute("aria-label","手引きを閉じる");x.onclick=()=>stop(true);
+    box.append(dots,text,more,x);document.body.append(box);
+  }
+  const lit=new Set();
+  function light(list){const next=new Set(list.filter(Boolean));for(const e of lit)if(!next.has(e)){e.classList.remove("fm-spot");lit.delete(e);}for(const e of next){if(!lit.has(e)||!e.classList.contains("fm-spot"))e.classList.add("fm-spot");lit.add(e);}}
+  function show(i){
+    cur.i=i;cur.at=performance.now();const s=cur.steps[i];text.textContent=typeof s.text==="function"?s.text():s.text;
+    dots.textContent=cur.steps.map((_,k)=>k<i?"●":k===i?"◉":"○").join("");box.hidden=false;
+    box.classList.remove("fm-in");void box.offsetWidth;box.classList.add("fm-in");
+  }
+  function tick(){
+    if(!cur)return;if(APP.mode!==cur.mode){stop(false);return;}
+    if(cur.opt.wait&&cur.opt.wait()){box.hidden=true;return;}
+    if(box.hidden)show(Math.max(0,cur.i));
+    const s=cur.steps[cur.i];let ok=false;
+    try{const sp=s.spot?s.spot():null;light(sp?[].concat(sp):[]);ok=s.done?!!s.done():false;}catch(e){stop(false);return;}
+    if(!ok&&performance.now()-cur.at>(s.ms||Infinity))ok=true;
+    if(ok){if(cur.i+1<cur.steps.length)show(cur.i+1);else stop(true);}
+  }
+  function start(id,steps,opt={}){
+    stop(false);build();cur={id,steps,opt,mode:opt.mode||APP.mode,i:-1,at:0};more.hidden=!opt.more;
+    box.dataset.for=id;document.body.classList.add("first-move-on");cur.i=0;tick();timer=setInterval(tick,140);return true;
+  }
+  function stop(finished){
+    if(!cur)return;const c=cur;cur=null;clearInterval(timer);light([]);if(box)box.hidden=true;document.body.classList.remove("first-move-on");
+    if(finished){mark(c.id);if(c.opt.end)c.opt.end();}
+    // 手引きのあいだ預かっていた知らせは、同じ場にいるときだけ順に出す
+    const list=held.splice(0).filter(()=>APP.mode===c.mode);list.forEach((h,i)=>setTimeout(()=>{if(APP.mode===c.mode)toast(h[0],h[1]);},700+i*4600));
+  }
+  // 急がない知らせ: 手引きの最中なら終わるまで預かる
+  function later(s,ms){if(cur)held.push([s,ms]);else toast(s,ms);}
+
+  function walk(){
+    if(seen("walk"))return false;let muted=false;try{muted=localStorage.getItem("shinden3d-modebrief-v1-walk")==="hide";}catch(e){}if(muted)return false;
+    const yaw=player.yaw,x=player.pos.x,z=player.pos.z,kama=APP.map==="kamakura",turn=()=>Math.abs(Math.atan2(Math.sin(player.yaw-yaw),Math.cos(player.yaw-yaw)));
+    return start("walk",[
+      {text:"画面をドラッグして、見回してみましょう",done:()=>turn()>.3||Math.hypot(player.pos.x-x,player.pos.z-z)>2.5},
+      {text:IS_TOUCH?"左下の丸を動かして、歩いてみましょう":"W・A・S・Dキーで、歩いてみましょう",spot:()=>IS_TOUCH?document.getElementById("joy"):null,done:()=>Math.hypot(player.pos.x-x,player.pos.z-z)>2},
+      kama?{text:"堀・土塁・矢倉門など、守りの構えを探してみましょう",ms:6000}
+          :{text:(IS_TOUCH?"気になる建物や道具をタップ":"気になる建物や道具をクリック")+"すると、図鑑に載ります",done:()=>document.getElementById("info")?.classList.contains("open")}
+    ],{mode:"walk",wait:()=>!!(APP.gisshaCarry?.active||APP.tour?.active||APP.view==="ov"||document.querySelector("#onboardPanel.show"))});
+  }
+  return {start,stop,later,walk,seen,get active(){return cur?cur.id:null;},get step(){return cur?cur.i:-1;}};
+})();
+/* APP_FIRST_MOVE_EMBED_END */
 /* APP_SOUND_MIXER_EMBED_BEGIN (src/app/sound-mixer.js から自動生成。ここを直接編集しない) */
 /* 音の卓: 全体・環境音・音楽・効果音の四本の音量と、音源ごとの大きさのそろえ、合成音の音割れ防止。
    <audio> は .volume に書かれた値を「演出上の音量」として覚え、実際の音量へは卓の分を掛けて渡す。
@@ -16405,7 +16497,7 @@ function koyomiWalkCheck(){
   const shownKey=pick.title+"|"+(pick.byDate?"date":"season");
   if(!koyomiWalkShownKeys.has(shownKey)){
     koyomiWalkShownKeys.add(shownKey);
-    setTimeout(()=>{if(koyomiWalkAllowed()&&g&&g.visible)toast(pick.visual.announce,4200);},900); // 「ドラッグで見回し…」の案内トーストと重ならぬよう少し遅らせる
+    setTimeout(()=>{if(koyomiWalkAllowed()&&g&&g.visible)FIRST_MOVE.later(pick.visual.announce,4200);},900); // 手引きの最中なら、終わるまで預かる
   }
 }
 
@@ -16647,9 +16739,7 @@ $("onboardSkip").onclick=onboardClose;
 $("onboardStartWalk").onclick=()=>{
   onboardClose();
   enterMode("walk");
-  setTimeout(()=>toast("左下のスティックで歩き、画面ドラッグで見回そう",3200),0);
-  setTimeout(()=>toast("札の付いた建物や調度をタップすると図鑑に登録される",3200),3800);
-  setTimeout(()=>toast("3件見つけたら🏯立身伝で最初の昇進だ",3200),7600);
+  // 操作の案内は FIRST_MOVE の一行の手引きが受け持つ
 };
 addEventListener("keydown",e=>{if(e.key==="Escape"){
   if($("careerSenji").classList.contains("show"))careerCloseSenji();
@@ -17125,7 +17215,8 @@ function showModeBrief(m,opt={}){
   if(!blocking)modeBriefTimer=setTimeout(()=>hideModeBrief(),opt.ms||7600);
 }
 function scheduleModeBrief(m){
-  if(m==="walk"||m==="quest"||m==="kaimami")setTimeout(()=>{if(APP.mode===m&&!APP.gisshaCarry?.active)showModeBrief(m);},520);
+  if(m==="walk"){setTimeout(()=>{if(APP.mode===m&&!APP.gisshaCarry?.active)FIRST_MOVE.walk();},520);return;}
+  if(m==="quest"||m==="kaimami")setTimeout(()=>{if(APP.mode===m&&!APP.gisshaCarry?.active)showModeBrief(m);},520);
 }
 if($("modeBriefClose"))$("modeBriefClose").onclick=()=>hideModeBrief();
 if($("modeBriefOk"))$("modeBriefOk").onclick=()=>hideModeBrief();
@@ -17246,7 +17337,6 @@ function enterMode(m){
   if(m==="renaiShort")renaiShowTargetPicker("short");
   if(m==="renaiSim")renaiShowTargetPicker("sim");
   if((m==="renaiShort"||m==="renaiSim")&&typeof RENAI_BGM!=="undefined")RENAI_BGM.start(APP.season); // 優美な和風BGMを流す
-  if(m==="walk")toast("ドラッグで見回し、タップ/クリックで調べられます",3400);
   // 波6-C1: 散策入場時のみ年中行事の軽量演出を判定・表示し、退場時は必ず片付ける
   if(m==="walk"&&typeof koyomiWalkCheck==="function")koyomiWalkCheck();
   else if(typeof koyomiWalkHideAllDeco==="function")koyomiWalkHideAllDeco();
@@ -18395,7 +18485,15 @@ function startIkaiSuika(){
   $("ikaiGameOver").classList.remove("show");
   {const nb=$("ikaiNewBest");if(nb)nb.classList.remove("show");}
   {const gl=$("ikaiGallery");if(gl)gl.classList.remove("show");}
-  $("ikaiHelp").classList.toggle("show",!ikaiSeenHelp());
+  $("ikaiHelp").classList.remove("show");
+  if(!ikaiSeenHelp()){ // 初回は同じ位を二枚続けて渡し、一度は必ず出世できるようにする
+    IKAI.current=IKAI.next=0;ikaiUpdateNextIcon();
+    FIRST_MOVE.start("ikai",[
+      {text:"盤の上で指を動かして狙い、離すと落ちます",spot:()=>$("ikaiCanvas"),done:()=>!!IKAI&&IKAI.pieces.length>0},
+      {text:"同じ位の人です。先ほどの人の上に落としましょう",spot:()=>$("ikaiCanvas"),done:()=>!!IKAI&&IKAI.score>0},
+      {text:"同じ位が合わさると出世します。朱線を越えないように、太政大臣まで",ms:5000}
+    ],{mode:"ikaiSuika",more:()=>$("ikaiHelp").classList.add("show"),end:ikaiMarkHelpSeen});
+  }
   // 3Dシーンはこの間まったく見えないため、影マップ更新を止めて軽量化する(退治モードと同じ手法)
   renderer.shadowMap.autoUpdate=false;
   if(!ikaiLoopActive){ikaiLoopActive=true;_ikaiLastTs=0;requestAnimationFrame(ikaiLoop);}
@@ -18715,7 +18813,16 @@ function startKaiawase(){
   kaiUpdateBestDisplay(null);
   const lore=$("kaiLoreBanner");if(lore){lore.textContent="2枚めくって、同じ絵柄の貝をそろえよう。";lore.classList.remove("hit");}
   const dp=$("kaiDiffPicker");if(dp)dp.classList.add("show");
-  const help=$("kaiHelp");if(help)help.classList.toggle("show",!kaiSeenHelp());
+  const help=$("kaiHelp");if(help)help.classList.remove("show");
+  if(!kaiSeenHelp()){ // 初回は「やさしい」で始め、対になる二枚を光らせて一組そろえてもらう
+    kaiChooseDifficulty("easy");
+    const a=0,b=KAI.cards.findIndex((c,i)=>i>0&&c.t===KAI.cards[a].t),el=i=>KAI&&KAI.cardEls[i];
+    FIRST_MOVE.start("kai",[
+      {text:"光っている貝をめくりましょう",spot:()=>el(a),done:()=>!!KAI&&(KAI.flippedIdx.length>0||KAI.moves>0)},
+      {text:"同じ絵の貝が、もう一枚あります",spot:()=>KAI&&!KAI.cards[b].matched?[a,b].filter(i=>!KAI.flippedIdx.includes(i)).map(el):null,done:()=>!!KAI&&KAI.matchedCount>0},
+      {text:"そろいました。絵と場所を覚えて、残りもそろえましょう",ms:5000}
+    ],{mode:"kaiawase",more:()=>$("kaiHelp").classList.add("show"),end:kaiMarkHelpSeen});
+  }
   // 3Dシーンはこの間まったく見えないため、影マップ更新を止めて軽量化する(位階出世ゲームと同じ手法)
   renderer.shadowMap.autoUpdate=false;
 }
@@ -18731,7 +18838,7 @@ function kaiRenderBoard(){
   board.innerHTML="";
   const total=KAI.cards.length;
   const cols=total<=12?4:(total<=16?4:5);
-  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  board.style.gridTemplateColumns=`repeat(${cols},1fr)`;board.style.setProperty("--kai-half",Math.ceil(total/2));
   KAI.cardEls=[];
   KAI.cards.forEach((c,idx)=>{
     const el=document.createElement("div");
@@ -18975,7 +19082,27 @@ function kmrTechniqueForDelivery(S,partner){
   const cycle=partner===0?["pass","high","receive"]:partner===2?["pass","receive","high"]:["high","pass","receive"];
   return cycle[n%cycle.length];
 }
+/* 初回の三鞠: ゆっくりした鞠で「タップ→寄る→高蹴り」を一つずつ覚える。落としても余裕は減らない。 */
+const KMR_LESSON=[
+  {technique:"receive",lane:0,flight:2900,peak:150},
+  {technique:"receive",lane:1,flight:3300,peak:150},
+  {technique:"high",lane:0,flight:3100,peak:262}
+];
+function kmrLesson(S){
+  S.lesson=true;const btn=id=>()=>kmr$(id);
+  FIRST_MOVE.start("kemari",[
+    {text:IS_TOUCH?"鞠が足もとに落ちてきたら、画面をタップ":"鞠が足もとに落ちてきたら、Zキーかクリック",spot:btn("kmrReceive"),done:()=>S.rally>=1},
+    {text:IS_TOUCH?"輪が右にあります。右へ払って寄り、落ちてきたらタップ":"輪が右にあります。Dキーで寄り、落ちてきたらZキー",spot:()=>S.targetX<.9?kmr$("kmrRight"):kmr$("kmrReceive"),done:()=>S.rally>=2},
+    {text:IS_TOUCH?"高く上がる鞠です。真ん中へ戻り、上へ払って高蹴り":"高く上がる鞠です。Aキーで戻り、Xキーで高蹴り",spot:()=>S.targetX>.1?kmr$("kmrLeft"):kmr$("kmrHigh"),done:()=>S.rally>=3},
+    {text:"その調子です。落とさず、仲間へつなぎましょう",ms:4000}
+  ],{mode:"kemari",end:()=>{S.lesson=false;kmrMarkHelpSeen();},
+     more:()=>{const help=kmr$("kemariHelp");if(!help||KMR!==S||S.over)return;kmrClearTimers(S);S.helpOpen=true;S.phase="intro";S.delivery=null;help.classList.add("show");}});
+}
 function kmrCreateDelivery(S){
+  if(S.lesson&&S.rally<KMR_LESSON.length){
+    const l=KMR_LESSON[S.rally];
+    return {partner:1,technique:l.technique,lane:l.lane,fromX:0,drift:0,flight:l.flight,peak:l.peak,start:kmrNow(),call:"ゆるりと参ろう。",landX:l.lane};
+  }
   const partner=S.nextPartner;
   const technique=kmrTechniqueForDelivery(S,partner);
   let lane;
@@ -19015,7 +19142,8 @@ function startKemari(){
   const go=kmr$("kemariGameOver"),newBest=kmr$("kmrNewBest"),judge=kmr$("kmrJudge"),help=kmr$("kemariHelp");
   if(go)go.classList.remove("show");if(newBest)newBest.classList.remove("show");
   if(judge){judge.textContent="";judge.className="kmr-judge";}
-  KMR.helpOpen=!kmrSeenHelp()&&!!help;if(help)help.classList.toggle("show",KMR.helpOpen);
+  KMR.helpOpen=false;if(help)help.classList.remove("show");
+  if(!kmrSeenHelp()&&!KMR.online)kmrLesson(KMR);
   kmrSetText("kmrRally",0);kmrSetText("kmrScore",0);kmrSetText("kmrBest",KMR.best.rally||0);
   const versus=kmr$("kmrVersus");
   if(versus){
@@ -19137,7 +19265,7 @@ function kmrNextPartner(S,d,kind){
   return d.partner===0?1:d.partner===1?(S.playerX<0?0:2):1;
 }
 function kmrDrop(S,data){
-  S.poise--;S.combo=0;S.teamSync=kmrClamp(S.teamSync-18,0,100);S.miyabi=kmrClamp(S.miyabi-9,0,100);
+  if(!S.lesson)S.poise--;S.combo=0;S.teamSync=kmrClamp(S.teamSync-18,0,100);S.miyabi=kmrClamp(S.miyabi-9,0,100);
   S.lastFailure=kmrFailureReason(S,data);
   S.impact=.5;S.shake=7;S.message=`${S.lastFailure}　残る余裕 ${Math.max(0,S.poise)}。`;
   kmrSound("miss");if(typeof seNG==="function")kmrSafe(()=>seNG());
@@ -24547,9 +24675,21 @@ function ukPresentIntro(){
   const intro=()=>{ukSE("banner");
     ukCut({eyebrow:"歌 合 ・ うたあわせ",big:"題　"+u.topic.label,
       sub:u.place+"　／　判者 "+u.judge+(u.judgePref?"（"+(u.judgePref.theme||u.judgePref.tech)+"を好む）":"")+"　／　右方 "+u.opponent,dur:2600});};
-  if(!seen){const ob=$("ukOnboard");ob.classList.add("on");
-    $("ukObStart").onclick=()=>{ob.classList.remove("on");try{localStorage.setItem(UTAKAI_HELP_KEY,"1");}catch(e){}intro();};
-  }else intro();
+  intro();
+  if(seen)return;
+  const ob=$("ukOnboard"),card=()=>{ // 手札のうち、題と場にいちばん合う一首を光らせる
+    const v=APP.utakai;if(!v||!v.hand)return null;
+    const ctx={topic:v.topic,place:v.place,judgePref:v.judgePref,buff:v.buff,collected:v.collected,judge:v.judge};
+    const best=v.hand.map(w=>[scoreWaka(w,ctx,null,"good","L").total,w.id]).sort((a,b)=>b[0]-a[0])[0];
+    return best?[...document.querySelectorAll("#ukCards .uk-card")].find(e=>e.dataset.id===best[1]):null;};
+  let pick=null;const gold=()=>document.querySelector("#ukActions .uk-btn.gold");
+  $("ukObStart").onclick=()=>ob.classList.remove("on");
+  FIRST_MOVE.start("utakai",[
+    {text:()=>"題は「"+u.topic.label+"」。光る短冊が、手札でいちばん点を取れそうです",spot:()=>pick&&pick.isConnected?pick:(pick=card()),done:()=>!!u.selectedId},
+    {text:"「この歌で精神統一」を押しましょう",spot:gold,done:()=>u.phase!=="select"},
+    {text:"印が光の帯の真ん中に来たら、止めましょう",spot:gold,done:()=>u.phase!=="focus"},
+    {text:"題・場・判者の好みに合う歌ほど、点が高くなります。二勝すれば勝ち",ms:7000}
+  ],{mode:APP.mode,more:()=>ob.classList.add("on"),keep:true,wait:()=>APP.utakai!==u||$("ukCut").classList.contains("show")||ob.classList.contains("on"),end:()=>{try{localStorage.setItem(UTAKAI_HELP_KEY,"1");}catch(e){}}});
 }
 function startUtakai(options={}){
   const deck=getUtakaiDeck();

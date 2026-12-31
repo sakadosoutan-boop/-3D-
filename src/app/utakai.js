@@ -287,9 +287,21 @@ function ukPresentIntro(){
   const intro=()=>{ukSE("banner");
     ukCut({eyebrow:"歌 合 ・ うたあわせ",big:"題　"+u.topic.label,
       sub:u.place+"　／　判者 "+u.judge+(u.judgePref?"（"+(u.judgePref.theme||u.judgePref.tech)+"を好む）":"")+"　／　右方 "+u.opponent,dur:2600});};
-  if(!seen){const ob=$("ukOnboard");ob.classList.add("on");
-    $("ukObStart").onclick=()=>{ob.classList.remove("on");try{localStorage.setItem(UTAKAI_HELP_KEY,"1");}catch(e){}intro();};
-  }else intro();
+  intro();
+  if(seen)return;
+  const ob=$("ukOnboard"),card=()=>{ // 手札のうち、題と場にいちばん合う一首を光らせる
+    const v=APP.utakai;if(!v||!v.hand)return null;
+    const ctx={topic:v.topic,place:v.place,judgePref:v.judgePref,buff:v.buff,collected:v.collected,judge:v.judge};
+    const best=v.hand.map(w=>[scoreWaka(w,ctx,null,"good","L").total,w.id]).sort((a,b)=>b[0]-a[0])[0];
+    return best?[...document.querySelectorAll("#ukCards .uk-card")].find(e=>e.dataset.id===best[1]):null;};
+  let pick=null;const gold=()=>document.querySelector("#ukActions .uk-btn.gold");
+  $("ukObStart").onclick=()=>ob.classList.remove("on");
+  FIRST_MOVE.start("utakai",[
+    {text:()=>"題は「"+u.topic.label+"」。光る短冊が、手札でいちばん点を取れそうです",spot:()=>pick&&pick.isConnected?pick:(pick=card()),done:()=>!!u.selectedId},
+    {text:"「この歌で精神統一」を押しましょう",spot:gold,done:()=>u.phase!=="select"},
+    {text:"印が光の帯の真ん中に来たら、止めましょう",spot:gold,done:()=>u.phase!=="focus"},
+    {text:"題・場・判者の好みに合う歌ほど、点が高くなります。二勝すれば勝ち",ms:7000}
+  ],{mode:APP.mode,more:()=>ob.classList.add("on"),keep:true,wait:()=>APP.utakai!==u||$("ukCut").classList.contains("show")||ob.classList.contains("on"),end:()=>{try{localStorage.setItem(UTAKAI_HELP_KEY,"1");}catch(e){}}});
 }
 function startUtakai(options={}){
   const deck=getUtakaiDeck();

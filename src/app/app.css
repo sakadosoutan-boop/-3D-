@@ -458,7 +458,7 @@ body.taiji-lowhp #tjHpFill{box-shadow:0 0 12px rgba(255,40,40,.9)}
 .ikai-stat{padding:4px 10px;border-radius:8px;border:1px solid rgba(201,162,63,.4);background:rgba(24,16,9,.7);font-size:11px;color:#d8c6a0;text-align:center}
 .ikai-stat span{display:block;font-size:11px;letter-spacing:.1em;opacity:.75}
 .ikai-stat b{font-size:14px;color:#ffd9a0}
-.ikai-board{position:relative;width:min(300px,80vw);aspect-ratio:280/400;margin-top:2px}
+.ikai-board{position:relative;width:min(300px,80vw,calc((100dvh - 72px)*.7));aspect-ratio:280/400;margin-top:2px}
 #ikaiCanvas{width:100%;height:100%;border-radius:10px;border:1px solid rgba(201,162,63,.5);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;display:block}
 .ikai-next-wrap{position:absolute;right:-6px;top:-6px;display:flex;flex-direction:column;align-items:center;gap:3px;
   padding:5px 7px;border-radius:9px;border:1px solid rgba(201,162,63,.42);background:rgba(20,14,8,.86);box-shadow:0 6px 16px rgba(0,0,0,.4)}
@@ -541,6 +541,8 @@ body.taiji-lowhp #tjHpFill{box-shadow:0 0 12px rgba(255,40,40,.9)}
 .kai-diff-picker .t-btn small{display:block;font-size:11px;opacity:.75;margin-top:2px}
 .kai-board{display:grid;gap:7px;width:min(460px,94vw);margin:2px auto 8px;flex:none}
 .kai-card{position:relative;aspect-ratio:3/4;cursor:pointer}
+/* 横向きのスマホ: 二段に並べ、全部の貝を一画面に収める */
+@media (orientation:landscape) and (max-height:520px){.kai-board{grid-template-columns:repeat(var(--kai-half,8),1fr)!important;width:min(94vw,calc((100dvh - 124px)*var(--kai-half,8)*.36))}}
 /* 神経衰弱の「めくり」はopacity/scaleのクロスフェードで再現する(rotateY+backface-visibilityの3D反転は、
    グリッド端のカードでperspectiveの歪みにより裏面の角がわずかに透けて見える環境があるため避ける) */
 .kai-card-inner{position:absolute;inset:0}
@@ -3299,3 +3301,31 @@ canvas,#joy{touch-action:none}
 #zoomReset{position:fixed;z-index:9990;display:none;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--kin);background:rgba(20,13,7,.94);color:#f3e8ce;font:600 14px var(--sans);transform-origin:0 0}
 #info,#codex,#gfx,#help,#credits,#saigenHud .sg-panel,#result{touch-action:pan-x pan-y pinch-zoom}
 .info-body{touch-action:pan-y pinch-zoom}
+
+/* ===== はじめの一手: 触る所を光らせる一行の手引き ===== */
+#firstMove{position:fixed;z-index:90;left:50%;top:calc(env(safe-area-inset-top) + var(--topbar-h,52px) + 50px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:min(560px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:10px;pointer-events:none;
+  background:rgba(28,20,13,.93);border:1px solid rgba(214,178,92,.75);color:#fff5d7;font:15px/1.5 var(--serif);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#firstMove[hidden]{display:none}
+#firstMove[data-for=kemari]{top:calc(env(safe-area-inset-top) + 48px)}
+#firstMove[data-for=kai]{top:calc(env(safe-area-inset-top) + 54px)}
+#firstMove[data-for=ikai]{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+@media (max-width:640px){
+  #firstMove .fm-dots{display:none}
+  #firstMove[data-for=walk]{top:calc(env(safe-area-inset-top) + var(--topbar-h,52px) + 146px)}
+  #firstMove[data-for=kai]{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #firstMove[data-for=kai]{top:calc(env(safe-area-inset-top) + 46px)}
+  #firstMove[data-for=ikai]{left:calc(env(safe-area-inset-left) + 12px);top:120px;bottom:auto;transform:none;animation:none;flex-wrap:wrap;max-width:calc(50vw - 150px)}
+}
+#firstMove b{font-weight:600}
+#firstMove .fm-dots{font-size:11px;letter-spacing:.12em;color:#d6b866;white-space:nowrap}
+#firstMove button{pointer-events:auto;flex:none;min-height:36px;min-width:36px;border:1px solid rgba(214,178,92,.45);border-radius:7px;background:rgba(255,245,215,.08);color:#f3e3bd;font:12px var(--sans);cursor:pointer}
+#firstMove .fm-more{padding:0 10px}
+#firstMove .fm-more[hidden]{display:none}
+#firstMove.fm-in{animation:fmIn .28s ease}
+@keyframes fmIn{from{opacity:0;transform:translate(-50%,-8px)}}
+.fm-spot{outline:3px solid #ffd66e!important;outline-offset:3px;animation:fmSpot 1.1s ease-in-out infinite alternate!important}
+@keyframes fmSpot{to{outline-color:rgba(255,214,110,.35);outline-offset:7px}}
+@media (prefers-reduced-motion:reduce){.fm-spot,#firstMove.fm-in{animation:none!important}}
