@@ -26,6 +26,7 @@
     "test:estate-light": "node scripts/estate-light-playwright.js",
     "test:estate-figures": "node scripts/estate-figures-playwright.js",
     "test:estate-study": "node scripts/estate-study-playwright.js",
+    "test:yokai-forms": "node scripts/yokai-forms-playwright.js",
     "test:item-basis": "node scripts/item-basis-test.cjs",
     "test:first-move": "node scripts/first-move-playwright.js",
     "test:estate-trees": "node scripts/estate-trees-playwright.js",

@@ -594,5 +594,5 @@ diffuseColor.rgb*=vec3(1.,1.-.31*lipF,1.-.19*lipF)*(1.-eyeF*.49-foldF*.32);`)
   // 彫刻の人物を見せている間は、人形の頭を引っ込める
   function cover(root,on){root.traverse(o=>{const e=o.userData.genjiDoll;if(e){e.covered=on;if(on){if(e.near)e.near.group.visible=false;if(e.far)e.far.group.visible=false;e.state=0;}}});}
   const ready=unpack().catch(err=>{console.warn("顔の形を開けないため、元の顔で表示します",err);return false;});
-  return {ready,has,make,dress,update,cover,dolls,ids:()=>[...new Set((parts.list||[]).map(r=>r.id))],get active(){return loaded&&!NONE;}};
+  return {ready,has,make,dress,update,cover,dolls,geos,mats,ids:()=>[...new Set((parts.list||[]).map(r=>r.id))],get active(){return loaded&&!NONE;}};
 })();
