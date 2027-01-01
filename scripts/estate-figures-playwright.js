@@ -45,6 +45,13 @@ const url=pathToFileURL(path.resolve(__dirname,'..','寝殿造り3D探訪_統合
     const cast=s.list.filter(e=>e.rig&&SAIGEN_STAGE.children.includes(e.root)),names=cast.map(e=>e.name).sort().join(),dressed=cast.every(e=>e.shown&&e.old.every(o=>o.layers.mask===1<<9)),men=cast.filter(e=>/kikoshi|saburai/.test(e.name)).every(e=>/genji|kandachime|koremitsu/.test(e.face));
     disposeSaigenStage();step(95);return {kept,names,dressed,men,left:s.list.length-before};});
   assert.deepEqual(guests,{kept:true,names:'fan,fan,kikoshi,saburai',dressed:true,men:true,left:0});
+  // 歌合: 人は敷物の上に座り、敷物の範囲の植え込みは座を出している間だけ片付く
+  const seat=await page.evaluate(()=>{const c=UTAKAI_STAGE_CENTER,at=new THREE.Vector3(),m=new THREE.Matrix4();const inside=()=>{let n=0;SEASONAL.senzai.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);at.setFromMatrixPosition(m);if(m.elements[0]||m.elements[5])if(Math.abs(at.x-c.x)<6.5&&Math.abs(at.z-c.z)<4.8)n++;}});return n;};
+    const before=inside(),st=buildUtakaiStage();st.visible=true;const during=inside(),T=st.userData.teams,low=Math.min(...T.left.concat(T.right).map(f=>f.position.y))-groundH(c.x,c.z);st.visible=false;return {before,during,after:inside(),low};});
+  assert(seat.before>0&&seat.during===0&&seat.after===seat.before&&seat.low>=.09,JSON.stringify(seat));
+  // 襲: 五衣は五枚、裾の並びは出典どおり(雪の下は白二枚のあと紅梅が内へ淡くなる)
+  const kasane=await page.evaluate(()=>{const L=c=>{const q=new THREE.Color(c);return .3*q.r+.59*q.g+.11*q.b;},K=ESTATE_WEAR.KASANE,y=K.yukinoshita.itsu.map(L);return {five:Object.values(K).every(k=>k.itsu.length===5&&k.uchiki.length===4),yuki:y[0]>.9&&y[1]>.9&&y[2]<y[3]&&y[3]<y[4]};});
+  assert.deepEqual(kasane,{five:true,yuki:true});
   const glsl=await page.evaluate(()=>{const e=console.error,out=[];console.error=(...a)=>out.push(a.join(' ').slice(0,300));renderer.render(scene,camera);console.error=e;return out;});
   assert.deepEqual(glsl,[]);assert.deepEqual(page.errors,[]);await page.close();
   page=await open('?figures=0&faces=0&indoor=0&kouran=shu');const o=await stand(page);

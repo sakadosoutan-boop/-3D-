@@ -6,19 +6,27 @@ var ESTATE_WEAR=(()=>{
   const NONE=0,MARU=1,HISHI=2,KIKKO=3,WAKU=4;
   const set=(p,i,g,f,pat=0,amt=.6,rough=.68)=>{p[i]=[g,f||g,pat,amt,rough];return p;};
   const base=()=>{const p=[];for(let i=0;i<16;i++)set(p,i,"#efe9dc");set(p,12,"#f3dccb",null,0,0,.62);set(p,13,"#f4f0e6",null,HISHI,.10,.8);set(p,14,"#efe8d6");set(p,15,"#1c1715",null,0,0,.42);return p;};
-  // 襲の色目。五衣は外から内へ
+  /* 襲の色目。itsu(五衣)は外から内へ、hitoe は単。並びは『満佐須計装束抄』による(docs/historical-check.md)。
+     表と裏の色が違う衣は、裾や袖口に出る裏の色を映して淡く染める。表着(uwa)・唐衣(kara)の取り合わせは演出。
+     uchiki は袿姿: いちばん外の袿、そのあとに同じ並びから三枚 */
   const KASANE={
-    sakura:{kara:["#7f9a4e","#e3e8c4"],ura:"#c9627c",uwa:["#f2d3da","#fff6f4"],uchi:"#9c2237",itsu:["#f7e4e8","#f0c4cf","#e39bb0","#d0708e","#b34a6c"],hitoe:"#6f8f42",uchiki:[["#eeb4c2","#fbe6ea"],["#f6d3da","#fff2f3"],["#cf6484","#e99bb0"],["#a93a5c","#c9627c"]]},
-    unohana:{kara:["#5f8a58","#dfe9d2"],ura:"#f3f1e6",uwa:["#f3f1e8","#d9dfc6"],uchi:"#9c2237",itsu:["#fbfaf4","#e9f0da","#cfe0b4","#a7c480","#7ba354"],hitoe:"#527635",uchiki:[["#86aa62","#dfebcb"],["#dfe9cd","#f7faef"],["#f6f4ea","#fffdf5"],["#55803a","#86aa62"]]},
-    nadeshiko:{kara:["#cc6a86","#f7dbe3"],ura:"#6f9150",uwa:["#edb0bf","#fbe6ea"],uchi:"#9c2237",itsu:["#c94f74","#d97392","#e79bb0","#f2c2ce","#fae3e8"],hitoe:"#5d8143",uchiki:[["#d97392","#f7d6de"],["#efb3c1","#fbe6ea"],["#f9e3e7","#fff5f5"],["#5d8143","#83a566"]]},
-    momiji:{kara:["#a93226","#e2bb62"],ura:"#dba53c",uwa:["#b9803f","#e8c67e"],uchi:"#4e1b29",itsu:["#e6c25e","#dfa03a","#d57a2c","#c4522a","#a53025"],hitoe:"#557b3b",uchiki:[["#b5402a","#e6ab64"],["#dd9b3c","#f2cd7c"],["#e8c76a","#f6e2a2"],["#6f8a3e","#93ab5c"]]},
-    yukinoshita:{kara:["#a42a40","#efd08a"],ura:"#f4f2ea",uwa:["#f6f3ea","#e6d6d6"],uchi:"#9c2237",itsu:["#fbf8f2","#f6eeea","#f2d4d9","#e39bac","#c14760"],hitoe:"#5a7d42",uchiki:[["#b13550","#eeb2bd"],["#e6a5b4","#f8dbe1"],["#f8f3ec","#fffdf7"],["#5a7d42","#83a566"]]},
-    matsugasane:{kara:["#5d3c78","#c5aadb"],ura:"#5b7a3d",uwa:["#567840","#a6be7c"],uchi:"#46204a",itsu:["#42652f","#5f8442","#8cab62","#8a6ea2","#66458a"],hitoe:"#b93f52",uchiki:[["#577a40","#b7cc90"],["#8cab62","#c8d8a4"],["#a88fc0","#d5c5e2"],["#66458a","#8f73ab"]]}
+    // 紅梅の匂: 淡い紅梅から内へ濃く。青(緑)の単
+    koubai:{kara:["#7f9a4e","#e3e8c4"],ura:"#c9627c",uwa:["#b9a3cc","#e9dff0"],uchi:"#9c2237",itsu:["#f8dfe5","#f0bfcb","#e294aa","#cf6686","#ae3d61"],hitoe:"#5f8a3f",uchiki:[["#f0b9c6","#fbe6ea"],["#e294aa","#f3c3cf"],["#cf6686","#e39bb0"],["#ae3d61","#c9627c"]]},
+    // 卯花: 表はみな白、裏に白・黄・青。白い単
+    unohana:{kara:["#5f8a58","#dfe9d2"],ura:"#f3f1e6",uwa:["#c3d3a2","#eef3df"],uchi:"#9c2237",itsu:["#fbfaf4","#f8f4e4","#f0e3a4","#a9c586","#cfdfb6"],hitoe:"#fbfaf5",uchiki:[["#86aa62","#dfebcb"],["#fbfaf4","#fffdf5"],["#f0e3a4","#f8f1cf"],["#a9c586","#cfdfb6"]]},
+    // 撫子: 蘇芳を内へ淡く三枚、裏の青い白を二枚。紅の単
+    nadeshiko:{kara:["#cc6a86","#f7dbe3"],ura:"#6f9150",uwa:["#f3dfe3","#dba3b4"],uchi:"#7c1f33",itsu:["#97304e","#bb5a77","#dc94a8","#a9c586","#d5e3bf"],hitoe:"#b8323f",uchiki:[["#d97392","#f7d6de"],["#97304e","#bb5a77"],["#dc94a8","#efc3cf"],["#b9d09b","#dbe8c8"]]},
+    // 紅紅葉: 紅・淡朽葉・黄・濃い青・淡い青。紅の単
+    momiji:{kara:["#a93226","#e2bb62"],ura:"#dba53c",uwa:["#b9803f","#e8c67e"],uchi:"#4e1b29",itsu:["#b8322a","#d98b4c","#e6c25e","#4f7a3c","#9dbb74"],hitoe:"#b02a30",uchiki:[["#b5402a","#e6ab64"],["#d98b4c","#efba86"],["#e6c25e","#f3dd98"],["#4f7a3c","#7ba05c"]]},
+    // 雪の下: 白を二枚、紅梅を内へ淡く三枚。青(緑)の単
+    yukinoshita:{kara:["#8c2f4b","#e3b06a"],ura:"#f4f2ea",uwa:["#8fae5c","#d3e0b0"],uchi:"#a3213a",itsu:["#fbf9f4","#f4f0ea","#d4607f","#e796a9","#f5cbd3"],hitoe:"#4f8038",uchiki:[["#b13550","#eeb2bd"],["#fbf9f4","#fffdf7"],["#d4607f","#eaa2b3"],["#f2bfca","#fae0e5"]]},
+    // 松重: 蘇芳の濃い・淡い、萌黄を内へ淡く三枚。紅の単
+    matsugasane:{kara:["#5d3c78","#c5aadb"],ura:"#5b7a3d",uwa:["#ead9b4","#b98f55"],uchi:"#46204a",itsu:["#8c2f4b","#b9647c","#6f9a44","#9dbb74","#c9dcae"],hitoe:"#b02a30",uchiki:[["#577a40","#b7cc90"],["#8c2f4b","#b9647c"],["#6f9a44","#9dbb74"],["#b4cf92","#d6e5c0"]]}
   };
   const HAKAMA="#b0202e";
-  function lady(k){const q=KASANE[k]||KASANE.sakura,p=base();set(p,0,q.uwa[0],q.uwa[1],MARU,.72,.58);set(p,1,q.uchi,null,NONE,0,.36);q.itsu.forEach((c,i)=>set(p,2+i,c,V2(c,1.22),HISHI,.35,.66));set(p,7,q.hitoe,V2(q.hitoe,1.3),HISHI,.45,.66);
+  function lady(k){const q=KASANE[k]||KASANE.koubai,p=base();set(p,0,q.uwa[0],q.uwa[1],MARU,.72,.58);set(p,1,q.uchi,null,NONE,0,.36);q.itsu.forEach((c,i)=>set(p,2+i,c,V2(c,1.22),HISHI,.35,.66));set(p,7,q.hitoe,V2(q.hitoe,1.3),HISHI,.45,.66);
     set(p,8,HAKAMA,null,NONE,0,.46);set(p,9,q.kara[0],q.kara[1],KIKKO,.85,.52);set(p,10,q.ura,V2(q.ura,1.1),HISHI,.3,.6);set(p,11,"#f6f3ea","#8fa9bd",WAKU,.42,.72);set(p,14,"#f4efdf","#c99b3c",HISHI,.7,.6);return p;}
-  function casual(k){const q=KASANE[k]||KASANE.sakura,p=base();q.uchiki.forEach((c,i)=>set(p,i,c[0],c[1],i?HISHI:MARU,i?.4:.78,.58));set(p,4,q.hitoe,V2(q.hitoe,1.3),HISHI,.45,.66);set(p,8,HAKAMA,null,NONE,0,.46);return p;}
+  function casual(k){const q=KASANE[k]||KASANE.koubai,p=base();q.uchiki.forEach((c,i)=>set(p,i,c[0],c[1],i?HISHI:MARU,i?.4:.78,.58));set(p,4,q.hitoe,V2(q.hitoe,1.3),HISHI,.45,.66);set(p,8,HAKAMA,null,NONE,0,.46);return p;}
   function V2(c,k){return "#"+new THREE.Color(c).multiplyScalar(k).getHexString();}
   const man=(o)=>()=>{const p=base();set(p,0,o.ho[0],o.ho[1],o.ho[2],o.ho[3]==null?.6:o.ho[3],o.rough||.62);set(p,1,o.uchi||"#f2ede0",null,HISHI,.2,.7);set(p,2,o.kinu||"#b5404a",null,HISHI,.3,.66);set(p,8,o.sashi[0],o.sashi[1],o.sashi[2],o.sashi[3]==null?.5:o.sashi[3],.62);set(p,9,o.ho[0],o.ho[1],o.ho[2],o.ho[3]==null?.6:o.ho[3],o.rough||.62);set(p,10,o.ura||o.ho[0],null,0,0,.6);set(p,14,o.cord||"#efe6cf",null,0,0,.7);set(p,12,o.skin||"#e8c4a6",null,0,0,.62);set(p,15,o.shoe||"#191513",null,0,0,o.shoe?.8:.36);return p;};
   const PALS={
@@ -40,8 +48,8 @@ var ESTATE_WEAR=(()=>{
     const k=(c||[]).map(hex),a=k[0]||"#7a6140",b=k[1]||a,d=k[2]||b,e=k[3]||blend(d,"#ffffff",.5),pale=x=>blend(x,"#fff6e6",.45);
     if(role==="man")return man({ho:[a,pale(a),WAKU,.45],sashi:[b,pale(b),MARU,.4],kinu:blend(d,"#b5404a",.45),cord:pale(d)})();
     if(role==="hunt")return man({ho:[a,pale(a),HISHI,.35],sashi:[b,pale(b),HISHI,.3],ura:d,cord:pale(d)})();
-    if(role==="himegimi"){const p=casual("sakura");[a,b,d,e].forEach((x,i)=>set(p,i,x,pale(x),i?HISHI:MARU,i?.4:.7,.58));return p;}
-    const p=lady("sakura");set(p,0,b,pale(b),MARU,.6,.58);[blend(b,d,.4),d,blend(d,e,.5),e,pale(e)].forEach((x,i)=>set(p,2+i,x,pale(x),HISHI,.3,.66));set(p,9,a,pale(a),KIKKO,.7,.52);set(p,10,d,pale(d),HISHI,.3,.6);return p;
+    if(role==="himegimi"){const p=casual("koubai");[a,b,d,e].forEach((x,i)=>set(p,i,x,pale(x),i?HISHI:MARU,i?.4:.7,.58));return p;}
+    const p=lady("koubai");set(p,0,b,pale(b),MARU,.6,.58);[blend(b,d,.4),d,blend(d,e,.5),e,pale(e)].forEach((x,i)=>set(p,2+i,x,pale(x),HISHI,.3,.66));set(p,9,a,pale(a),KIKKO,.7,.52);set(p,10,d,pale(d),HISHI,.3,.6);return p;
   }
 
   /* ---- 布の材質: 番号ごとの色と織り文様、絹のつや、近くでは織り目 ---- */
@@ -104,15 +112,15 @@ var ESTATE_WEAR=(()=>{
     const A=arms[o.pose]||arms.lap,floor=(x,z)=>H(x,z)+.03,half=[[0,.050],[.25,.056],[.5,.056],[.8,.054],[1,.058]],drop=[[0,.05],[.22,.17],[.5,.29],[.8,.25],[1,.185]];
     const ends={};for(const s of [-1,1]){const up=o.pose==="fan"&&s<0;
       ends[s]=R.sleeve(B,s,{arm:A(s),half,drop:up?[[0,.05],[.22,.18],[.5,.30],[.8,.40],[1,.42]]:drop,layer:0,under:kara?[1,2,3,4,5,6,7]:[1,2,3,4],step:kara?.0105:.015,floor,flare:.055,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.030,waves:12});
-      if(kara)R.sleeve(B,s,{arm:A(s),half,grow:.011,drop:up?[[0,.06],[.22,.17],[.5,.27],[.8,.34],[1,.36]]:[[0,.06],[.22,.17],[.5,.26],[.8,.22],[1,.17]],layer:9,under:[10],step:.004,floor,lay:.012,flare:.060,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.03,to:.70,waves:12});}
+      if(kara)R.sleeve(B,s,{arm:A(s),half,grow:.019,drop:up?[[0,.06],[.22,.17],[.5,.27],[.8,.34],[1,.36]]:[[0,.06],[.22,.17],[.5,.26],[.8,.22],[1,.17]],layer:9,under:[10],step:.004,floor,lay:.020,flare:.060,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.03,to:.70,waves:12});}
     if(kara){ // 唐衣: 背から腰までの短い上着。前は開き、衿を外へ返す
       const e=y=>mix(.62,.98,st(.60,.30,y)),yb=.255;
       B.sheet(34,12,(u,v)=>{const y=mix(yb,neck-.012,v),a0=e(y),a=mix(a0,2*PI-a0,u),fl=.012*st(.38,yb,y);return T(a,y,.017+fl+.004*Math.sin(a*8)*st(.45,yb,y));},{layer:9,lip:["v0","u0","u1"],lipLayer:10,out:1,shade:(u,v)=>mix(.86,1,st(0,.3,v))});
       const cy=[[PI,neck+.006],[2.3,neck+.002],[1.55,neck-.008],[1.02,neck-.034],[.72,mix(neck,yb,.30)],[.80,mix(neck,yb,.62)],[.965,yb+.004]]; // 返し衿: 首の後ろから肩を越え、前の縁に沿って下りる
       for(const s of [-1,1])B.sheet(5,26,(u,v)=>{const [a,y]=curve(cy,v),w=mix(.030,.058,st(.12,.5,v)),b=(a+u*w/.16*st(.10,.42,v))*s,yy=y-u*mix(.030,.010,st(.15,.5,v));return T(b,yy,.036+.012*st(.38,.8,v)+.007*Math.sin(u*PI)-.008*u);},{layer:10,lip:["u0","u1"],thick:.004,out:-s,fold:0,minV:13});
       // 裳: 腰の後ろから床へ引くひだ。上の帯(大腰)と、斜めに引く二筋の飾り帯(引腰)
-      const back=(z)=>H(0,z)+.03,mp=[[0,.30,-.205],[0,.24,-.235],[0,.17,-.285],[0,.105,-.37],[0,.055,-.49],[0,.030,-.64],[0,.022,-.86],[0,.018,-1.10],[0,.016,-1.34]],W=t=>mix(.17,.50,Math.pow(st(0,1,t),.8));
-      const mo=(b,t,h=0)=>{const p=curve(mp,t),x=b*W(t),pl=Math.abs(((b*11+50)%1)*2-1),d=V.nrm(V.sub(curve(mp,Math.min(1,t+.02)),curve(mp,Math.max(0,t-.02)))),n=[0,-d[2],d[1]],k=n[1]<0||n[2]>0&&Math.abs(n[1])<.2?-1:1,bend=Math.pow(Math.abs(b),2)*.085*(1-st(.15,.5,t)),q=h+.011*pl+.008*Math.sin(t*13+b*3)*st(.4,.6,t);return [x,Math.max(.012,p[1]+n[1]*k*q-Math.pow(Math.abs(b),2.4)*.02*st(.3,.5,t)),p[2]+n[2]*k*q+bend];};
+      const back=(z)=>H(0,z)+.03,mp=[[0,.30,-.205],[0,.24,-.235],[0,.17,-.285],[0,.120,-.37],[0,.088,-.49],[0,.072,-.63],[0,.034,-.84],[0,.020,-1.10],[0,.016,-1.34]],W=t=>mix(.17,.50,Math.pow(st(0,1,t),.8));
+      const mo=(b,t,h=0)=>{const p=curve(mp,t),x=b*W(t),pl=Math.abs(((b*11+50)%1)*2-1),d=V.nrm(V.sub(curve(mp,Math.min(1,t+.02)),curve(mp,Math.max(0,t-.02)))),n=[0,-d[2],d[1]],k=n[1]<0||n[2]>0&&Math.abs(n[1])<.2?-1:1,bend=Math.pow(Math.abs(b),2)*.085*(1-st(.15,.5,t)),q=h+.011*pl+.008*Math.sin(t*13+b*3)*st(.4,.6,t);return [x,Math.max(.012,p[1]+n[1]*k*q-Math.pow(Math.abs(b),2.4)*.008*st(.3,.5,t)),p[2]+n[2]*k*q+bend];};
       B.sheet(66,24,(u,v)=>mo(u*2-1,v),{layer:11,out:-1,lip:["v1","u0","u1"],fold:1.8,minU:22,uv:.8});
       B.sheet(16,2,(u,v)=>{const p=T(PI+(u-.5)*2.5,mix(.335,.270,v),.034);return p;},{layer:14,out:1,lip:["v0","v1"],fold:0});
       for(const s of [-1,1])B.sheet(2,20,(u,v)=>mo(s*mix(.10,.62,v)+(u-.5)*.07/mix(.22,1,v),mix(.03,.94,v),.022),{layer:14,out:-1,fold:0,lip:["u0","u1"],thick:.003,minV:10});
@@ -120,7 +128,7 @@ var ESTATE_WEAR=(()=>{
       for(const s of [-1,1])R.strap(B,[T(s*1.55,.315,.034),T(s*.9,.318,.026),T(s*.35,.312,.016),[s*.012,.308,T(0,.31)[2]+.012]],.016,13,{up:(p)=>[p[0]*3,0,p[2]+.05],n:10});
       for(const s of [-1,1])R.strap(B,[[s*.006,.308,T(0,.31)[2]+.016],[s*.030,.27,T(0,.27)[2]+.024],[s*.045,.215,T(0,.22)[2]+.040]],.015,13,{up:()=>[0,0,1],n:6});
     }
-    return {B,ends,H,wrist:s=>A(s)[4],neck:[0,.655,-.012],hair:[[0,.690,-.070],[0,.640,-.098],[0,.56,-.146],[0,.45,-.182],[0,.34,kara?-.215:-.200],[0,.235,-.255],[0,.150,-.330],[0,.085,-.45],[0,.050,-.60],[0,.038,-.80],[0,.030,-1.02]]};
+    return {B,ends,H,wrist:s=>A(s)[4],neck:[0,.655,-.012],hair:[[0,.690,-.070],[0,.640,-.098],[0,.56,-.146],[0,.45,-.182],[0,.34,kara?-.215:-.200],[0,.235,-.255],[0,kara?.172:.150,-.330],[0,kara?.132:.085,-.45],[0,kara?.108:.050,-.60],[0,kara?.072:.038,-.80],[0,kara?.052:.030,-1.02]]};
   }
   const STAND=[[.70,.215,.165,.175,-.03],[.90,.190,.150,.150,-.025],[1.02,.180,.142,.132,-.024],[1.12,.180,.134,.122,-.026],[1.18,.162,.112,.112,-.028],[1.225,.128,.088,.096,-.028],[1.26,.095,.070,.082,-.026],[1.295,.070,.058,.070,-.024],[1.325,.060,.054,.064,-.022]];
   function standingLady(fine,o){
@@ -217,7 +225,7 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
     blade(B,T,{y:.593});seam(B,T,.567,.16,-.62,-1.0);
     B.sheet(40,3,(u,v)=>T(u*2*PI,mix(.12,.167,v),.013+.006*Math.sin(v*PI)),{layer:0,loop:true,lip:["v0","v1"],out:1,fold:0,shade:()=>.90});
     const A=s=>[[s*.070,.527,-.018],[s*.186,.483,-.018],[s*.290,.285,.030],[s*.205,.270,.160],[s*.080,.290,.235]],ends={},floor=(x,z)=>H(x,z)+.028;
-    for(const s of [-1,1])ends[s]=R.sleeve(B,s,{arm:A(s),half:[[0,.050],[.25,.062],[.5,.062],[.8,.060],[1,.064]],drop:[[0,.05],[.22,.18],[.5,.27],[.8,.22],[1,.18]],layer:0,under:[13,2],step:.013,floor,flare:.045,flareAt:t=>st(.2,.6,t),seed:s>0?2:6,ext:.04,waves:11,fold:.013,lipLayer:10});
+    for(const s of [-1,1])ends[s]=R.sleeve(B,s,{arm:A(s),half:[[0,.050],[.25,.062],[.5,.062],[.8,.060],[1,.064]],drop:[[0,.05],[.22,.18],[.5,.22],[.8,.20],[1,.17]],layer:0,under:[13,2],step:.013,floor,flare:.030,spread:.45,flareAt:t=>st(.2,.6,t),seed:s>0?2:6,ext:.04,waves:11,fold:.013,lipLayer:10});
     return {B,ends,wrist:s=>A(s)[4],neck:[0,.607,-.004],arm:"front"};
   }
   /* 下女: 筒袖の小袖に褶(しびら)を巻く。髪は背で束ねる */
