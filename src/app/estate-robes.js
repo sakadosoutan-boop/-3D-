@@ -70,12 +70,12 @@ var ESTATE_ROBES=(()=>{
     const top=t=>curve(pts,t),half=t=>table(o.half,t)[0]+(o.grow||0),drop=t=>table(o.drop,t)[0];
     const ring=(t,q,inset=0,seed=0)=>{ // q: 0 上 → .5 下 → 1 上
       const c=top(t),d=V.sub(top(Math.min(1,t+.03)),top(Math.max(0,t-.03)));let n=V.nrm([d[2],0,-d[0]]);if(n[0]*s<0&&t<.5)n=n.map(x=>-x);if(t>=.5){const d5=V.sub(top(.53),top(.47)),n5=V.nrm([d5[2],0,-d5[0]]),k=n5[0]*s<0?-1:1;if(n[0]*n5[0]*k+n[2]*n5[2]*k<0)n=n.map(x=>-x);}
-      const side=q<.5?1:-1,z=1-Math.abs(q*2-1),h=half(t)-inset,D=drop(t)-inset*2,v=st(0,1,z)*.35+z*.65; // z: 0 上 → 1 下
+      const side=q<.5?1:-1,z=1-Math.abs(q*2-1),h0=half(t),h=h0*h0/(h0+inset),D=drop(t)-inset*2,v=st(0,1,z)*.35+z*.65; // z: 0 上 → 1 下
       const wide=h*(Math.sin(Math.min(1,z*3.2)*PI/2))*mix(1,o.thin||.42,st(.35,1,z))*(z>.93?Math.sqrt(cl((1-z)/.07)):1);
       const depth=v*D,ph=t*(o.waves||13)+(o.seed||0)*2.1+noise(t*3+s,z*2+(o.seed||0))*1.5,am=(o.fold||.012)*st(.10,.55,z)*st(0,.12,t+.02);
       let x=side*wide+am*Math.sin(ph)+.5*am*Math.sin(ph*2.3+z*2)+(o.flare||0)*st(.2,1,z)*(o.flareAt?o.flareAt(t):1);
       const p=[c[0]+n[0]*x,c[1]+h*.55*Math.cos(Math.min(1,z*3.2)*PI/2)-h*.2-depth,c[2]+n[2]*x];
-      if(o.floor){const f=o.floor(p[0],p[2])+.010+(o.lay||0)-inset*.6;if(p[1]<f){const e=f-p[1];p[1]=f+.006*Math.sin(ph*1.4+z*9)+side*.004;const w=mix(.34,.22,st(.6,1,t));p[0]+=n[0]*e*w;p[2]+=n[2]*e*w;}}
+      if(o.floor){const f=o.floor(p[0],p[2])+.010+(o.lay||0)-inset*.6;if(p[1]<f){const e=f-p[1];p[1]=f+.006*Math.sin(ph*1.4+z*9)+side*.004;const w=mix(.34,.22,st(.6,1,t))*(o.spread||1);p[0]+=n[0]*e*w;p[2]+=n[2]*e*w;}}
       return p;};
     const t0=o.from||0,t1=o.to||1;
     B.sheet(o.nq||34,o.nt||26,(q,v)=>ring(mix(t0,t1,v),q),{layer:o.layer,loop:true,lip:["v1"],out:-s*(o.out||1),shade:(q,v,p)=>mix(.80,1,st(0,.2,Math.abs(q-.5)))*mix(.82,1,st(0,.22,v))*(o.dim||1),lipLayer:o.lipLayer});
@@ -113,7 +113,7 @@ var ESTATE_ROBES=(()=>{
   function hairBolt(fine,pts,o){
     const B=bolt(fine),nr=(u)=>{const d=V.sub(curve(pts,Math.min(1,u+.03)),curve(pts,Math.max(0,u-.03)));return V.nrm([0,-d[2]*-1*-1,d[1]*-1]);};
     const lock=(dx,k,len,sd)=>B.sheet(16,34,(u,v)=>{const t=v*len,p=curve(pts,t),d=V.nrm(V.sub(curve(pts,Math.min(1,t+.02)),curve(pts,Math.max(0,t-.02)))),n=V.nrm([0,-d[2],d[1]]),up=n[2]>0&&Math.abs(d[1])>.5?n.map(x=>-x):n[1]<0?n.map(x=>-x):n,a=u*2*PI;
-        const W=o.width(t)*k*(1-.93*st(.80,1,v)),TH=o.thick(t)*(1-.6*st(.7,1,v)),wob=.010*Math.sin(t*9+sd)*st(.45,1,t);
+        const W=o.width(t)*k*(1-.72*st(.70,1,v)),TH=o.thick(t)*(1-.90*st(.55,1,v)),wob=.010*Math.sin(t*9+sd)*st(.45,1,t);
         const x=Math.cos(a)*W+dx*o.width(t)*(1+.5*st(.6,1,t))+wob,y=Math.sin(a)*TH+(Math.sin(a)>0?.0016*Math.sin(u*70+sd)+.0010*Math.sin(u*151+sd):0);return [p[0]+x,p[1]+up[1]*(y+TH*.9),p[2]+up[2]*(y+TH*.9)];},
       {layer:0,loop:true,fold:1.2,out:-1,minV:12,shade:(u,v)=>1});
     lock(0,1,.96,0);lock(-.52,.46,1,2.1);lock(.50,.50,.985,4.4);

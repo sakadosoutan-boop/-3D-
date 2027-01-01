@@ -121,24 +121,36 @@ function ukEnsureFairHand(u){
 /* 歌合の座(3D): 左方=赤・右方=青のモブ貴族、中央奥に判者。左右の色は天徳内裏歌合(960年)の例に合わせる。
    南庭の開けた場に常設(初回のみ生成) */
 const UTAKAI_STAGE_CENTER=new THREE.Vector3(0,0,15);
+/* 敷物の上に当たる前栽・薄・草は、座を出している間だけ片付ける */
+const UTAKAI_CLEARED=new Map();
+function utakaiClearPlants(on){
+  if(!on){UTAKAI_CLEARED.forEach((saved,m)=>{saved.forEach((mx,i)=>m.setMatrixAt(i,mx));m.instanceMatrix.needsUpdate=true;});UTAKAI_CLEARED.clear();return;}
+  const c=UTAKAI_STAGE_CENTER,at=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0);
+  const sprigs=typeof ESTATE_TREES!=="undefined"&&ESTATE_TREES.grass?.sprigs;
+  [SEASONAL.senzai,SEASONAL.susuki,sprigs].forEach(root=>root&&root.traverse(m=>{
+    if(!m.isInstancedMesh||UTAKAI_CLEARED.has(m))return;const saved=new Map(),mx=new THREE.Matrix4();m.updateWorldMatrix(true,false);
+    for(let i=0;i<m.count;i++){m.getMatrixAt(i,mx);at.setFromMatrixPosition(mx).applyMatrix4(m.matrixWorld);
+      if(Math.abs(at.x-c.x)<7.1&&Math.abs(at.z-c.z)<5.4)saved.set(i,mx.clone());}
+    if(!saved.size)return;saved.forEach((_,i)=>m.setMatrixAt(i,none));m.instanceMatrix.needsUpdate=true;UTAKAI_CLEARED.set(m,saved);}));
+}
 function buildUtakaiStage(){
   if(window.UTAKAI_STAGE)return window.UTAKAI_STAGE;
   const cx=UTAKAI_STAGE_CENTER.x,cz=UTAKAI_STAGE_CENTER.z;
   const stage=new THREE.Group();stage.name="utakaiStage";
-  const gY=groundH(cx,cz);
+  const gY=groundH(cx,cz),top=gY+.098; // 敷物の上面(.08)に、裾の厚みと所作の上下のぶんを足した高さ
   // 敷物(むしろ)と朱の縁
-  const edge=box(13.6,0.05,9.6,M({color:0x8a3b2c,roughness:.8}),cx,gY+0.03,cz,false);edge.receiveShadow=true;stage.add(edge);
-  const mat=box(13,0.06,9,M({color:0xcabb8c,roughness:.92}),cx,gY+0.05,cz,false);mat.receiveShadow=true;stage.add(mat);
+  const edge=box(13.1,0.05,9.6,M({color:0x8a3b2c,roughness:.8}),cx,gY+0.03,cz,false);edge.receiveShadow=true;stage.add(edge);
+  const mat=box(12.5,0.06,9,M({color:0xcabb8c,roughness:.92}),cx,gY+0.05,cz,false);mat.receiveShadow=true;stage.add(mat);
   const left=[],right=[];
   const leftPal=[0x7c241f,0x9c352c,0xcbb36a],rightPal=[0x27407e,0x35589c,0xcbb36a];
   const rowZ=[cz+3.6,cz+1.0,cz-1.6];
   rowZ.forEach((z,i)=>{
     const bx=cx-4.3,rx=cx+4.3;
     const bf=makeHeianFigure({role:"kikoshi",palette:leftPal,scale:1.0,prop:"shaku"});
-    bf.position.set(bx,groundH(bx,z),z);bf.rotation.y=Math.PI/2; // 中央(+x=右方)を向く=向かい合わせ
+    bf.position.set(bx,top,z);bf.rotation.y=Math.PI/2; // 中央(+x=右方)を向く=向かい合わせ
     bf.userData.baseY=bf.position.y;bf.userData.baseScale=1.0;bf.userData.ph=i*1.3;stage.add(bf);left.push(bf);
     const rf=makeHeianFigure({role:"kikoshi",palette:rightPal,scale:1.0,prop:"shaku"});
-    rf.position.set(rx,groundH(rx,z),z);rf.rotation.y=-Math.PI/2; // 中央(-x=左方)を向く=向かい合わせ
+    rf.position.set(rx,top,z);rf.rotation.y=-Math.PI/2; // 中央(-x=左方)を向く=向かい合わせ
     rf.userData.baseY=rf.position.y;rf.userData.baseScale=1.0;rf.userData.ph=i*1.3+0.7;stage.add(rf);right.push(rf);
   });
   // 判者: 中央奥・一段高い台・紫白の装束で他と差をつける
@@ -146,12 +158,13 @@ function buildUtakaiStage(){
   stage.add(box(2.6,0.34,2.1,M({color:0x6b4a2c,roughness:.8}),jx,dY+0.17,jz,false));
   stage.add(box(2.0,0.20,1.6,M({color:0x9a6a3c,roughness:.8}),jx,dY+0.44,jz,false));
   const judge=makeHeianFigure({role:"kikoshi",palette:[0x4b3a6e,0xece3cf,0xd8b85b],scale:1.22,prop:"shaku"});
-  judge.position.set(jx,dY+0.54,jz);judge.rotation.y=0; // 南(+z=プレイヤー)を向く=こちら向き
+  judge.position.set(jx,dY+0.555,jz);judge.rotation.y=0; // 南(+z=プレイヤー)を向く=こちら向き
   judge.userData.baseY=judge.position.y;judge.userData.baseScale=1.22;judge.userData.ph=0;stage.add(judge);
   // 判者の背後に白い衝立(標)
   stage.add(box(2.8,1.9,0.08,M({color:0xece3cf,roughness:.85}),jx,dY+1.5,jz-1.1,false));
   stage.add(box(3.0,0.13,0.18,M({color:0x8a3b2c}),jx,dY+2.5,jz-1.1,false));
-  stage.visible=false;scene.add(stage);
+  let shown=false;Object.defineProperty(stage,"visible",{configurable:true,enumerable:true,get:()=>shown,set:v=>{v=!!v;if(v!==shown){shown=v;utakaiClearPlants(v);}}});
+  scene.add(stage);
   stage.userData.teams={left,right,judge};
   window.UTAKAI_STAGE=stage;return stage;
 }
@@ -477,6 +490,7 @@ function utakaiUpdate(dt){
   // 座のモブ貴族・判者の所作(微かな上下動／勝った側は歓喜の弾み)
   const st=window.UTAKAI_STAGE;
   if(st&&st.visible&&st.userData.teams){
+    if(!(st.userData.tick=((st.userData.tick||0)+1)%60))utakaiClearPlants(true); // 季節が替わって出てきた草も片付ける
     const t=performance.now()/1000,now=performance.now();
     const anim=arr=>arr.forEach(fig=>{
       fig.position.y=fig.userData.baseY+Math.sin(t*1.5+fig.userData.ph)*0.012;

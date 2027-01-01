@@ -34,10 +34,10 @@ var ESTATE_FIGURES=(()=>{
   const list=[],known=new Set();
   const add=(root,name,o)=>{if(!root||known.has(root))return;known.add(root);const e=Object.assign({root,name,figure:root.children[0],old:[],holder:null,far:null,near:null,shown:false,close:false,used:0,scale:1,last:null,move:0,phase:0},o||{});
     const keep=new Set();(e.keep||[]).forEach(k=>k?.traverse(m=>keep.add(m)));root.traverse(m=>{if(m.isMesh&&!keep.has(m))e.old.push(m);});root.userData.faceId=e.face;list.push(e);};
-  const faces=["nyobo","kata2","kata","otona","kata1","amagimi","kokiden"];const nyobo=["momiji","unohana","matsugasane","yukinoshita","nadeshiko","sakura","momiji"];let k=0;
+  const faces=["nyobo","kata2","kata","otona","kata1","amagimi","kokiden"];const nyobo=["momiji","unohana","matsugasane","yukinoshita","nadeshiko","koubai","momiji"];let k=0;
   people.forEach(p=>{
     const root=p.g,id=root.userData.iid||Object.keys(interactables).find(i=>["himegimi","nyobo","kikoshi"].includes(i)&&interactables[i].roots.includes(root));
-    if(id==="himegimi")add(root,"hime",{face:"koui",kasane:"sakura",scale:1.08});
+    if(id==="himegimi")add(root,"hime",{face:"koui",kasane:"koubai",scale:1.08});
     else if(id==="nyobo"){add(root,k%2?"gaze":"fan",{face:faces[k%faces.length],kasane:nyobo[k%nyobo.length],scale:1.08});k++;}
     else if(id==="kikoshi")add(root,"kikoshi",{face:"genji",scale:1.04});
   });
@@ -54,7 +54,7 @@ var ESTATE_FIGURES=(()=>{
   add(house("toneri"),"toneri",{face:"koremitsu",hold:"pole"});
   add(house("genan"),"genan",{face:"kandachime2",hold:"broom",scale:.98});
   /* 門番・庭の童・垣間見に出てくる人: 顔の割り当ては GENJI_HEADS のまま、姿だけを替える */
-  const spare=["sakura","nadeshiko","yukinoshita","unohana"];let sp=0;
+  const spare=["koubai","nadeshiko","yukinoshita","unohana"];let sp=0;
   function strangers(){
     if(typeof DOLL_HEADS==="undefined")return;
     for(const g of DOLL_HEADS){
@@ -87,10 +87,18 @@ var ESTATE_FIGURES=(()=>{
 
   let built=0,spent=0;
   const dress=(e,fine)=>{const f=ESTATE_WEAR.make(e.name,{fine,face:e.face,kasane:e.kasane,pal:e.pal,colors:e.colors,carry:e.carry,hold:e.hold,headK:e.headK,mat:e.mat});e.mat=f.userData.mat;f.scale.setScalar(e.scale);if(e.flat)f.scale.y/=e.flat;return f;};
+  /* 座っている人の裾は薄いので、床板や畳の厚みのぶん沈むと縁が隠れる。足元の床を調べ、その高さに載せる(10cmを越える物は家具とみなす) */
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),foot=new THREE.Vector3();
+  function floor(e,standing){
+    const people=new Set(list.map(x=>x.root)),solid=[];scene.updateMatrixWorld();e.root.getWorldPosition(foot);const fx=foot.x,fy=foot.y,fz=foot.z;
+    (function walk(o){if(!o.visible||people.has(o))return;if(o.isMesh&&o.layers.mask&1&&!o.material.transparent)solid.push(o);o.children.forEach(walk);})(scene);
+    let top=0;const rs=standing?[0]:[0,.28];for(const r of rs)for(let k=0;k<(r?6:1);k++){const a=k*Math.PI/3;ray.set(foot.set(fx+Math.sin(a)*r,fy+.101,fz+Math.cos(a)*r),down);ray.far=.13;const h=ray.intersectObjects(solid,false)[0];if(h)top=Math.max(top,h.point.y-fy);}
+    return top>0?(top+(standing?0:.004))/(e.root.getWorldScale(foot).y||1):0;
+  }
   function build(e,fine){
     const t0=performance.now();
-    if(!e.holder){e.holder=new THREE.Group();e.holder.name="estate-figure-"+e.name;e.holder.userData.noAutoShadow=true;e.holder.visible=false;e.root.add(e.holder);}
-    const f=dress(e,fine);e[fine?"near":"far"]=f;f.visible=false;e.holder.add(f);if(e.root===sei&&sei.userData.fan){const w=ESTATE_WEAR.grip(e.name);sei.userData.fan.position.set((w[0]+.012)*e.scale,(w[1]-.03)*e.scale,(w[2]+.085)*e.scale);}if(typeof ESTATE_INDOOR!=="undefined")ESTATE_INDOOR.patch(e.mat,true);
+    if(!e.holder){e.holder=new THREE.Group();e.holder.name="estate-figure-"+e.name;e.holder.userData.noAutoShadow=true;e.holder.visible=false;e.root.add(e.holder);}if(e.lift==null)e.lift=floor(e,e.root.userData.standing||!/^(hime|gaze|fan|kikoshi)$/.test(e.name));
+    const f=dress(e,fine);f.position.y=e.lift||0;e[fine?"near":"far"]=f;f.visible=false;e.holder.add(f);if(e.root===sei&&sei.userData.fan){const w=ESTATE_WEAR.grip(e.name);sei.userData.fan.position.set((w[0]+.012)*e.scale,(w[1]-.03)*e.scale,(w[2]+.085)*e.scale);}if(typeof ESTATE_INDOOR!=="undefined")ESTATE_INDOOR.patch(e.mat,true);
     if(fine){built++;f.userData.blinkAt=2+Math.random()*4;}spent=performance.now()-t0;return f;
   }
   function drop(e){e.holder.remove(e.near);e.near=null;e.close=false;built--;}
@@ -128,7 +136,7 @@ var ESTATE_FIGURES=(()=>{
       const f=e.close?e.near:e.far,ud=f.userData;u.uWalk.value.set(still?0:e.move*(ud.standing?1:0),e.phase,.9,ud.stride);
       if(still||e.d>30){u.uBreath.value=0;continue;}
       u.uBreath.value=.0022*Math.sin(t*1.25+e.phase);if(ud.standing)u.uBY.value.set(1,1.3);
-      f.position.y=e.move*.010*Math.abs(Math.sin(e.phase));
+      f.position.y=(e.lift||0)+e.move*.010*Math.abs(Math.sin(e.phase));
       if(!e.close)continue;
       // 近くに来た人へ、首だけを少し向ける。ときどき瞬きをする
       let a=0,p=0;if(e.rig){a=e.rig.head.rotation.y;p=e.rig.head.rotation.x/.6;}else if(e.d<7){const flat=Math.hypot(camera.position.x-at.x,camera.position.z-at.z),up=Math.atan2(camera.position.y-at.y-(ud.standing?1.45:.75)*e.scale,flat);a=Math.atan2(camera.position.x-at.x,camera.position.z-at.z)-e.root.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));a=Math.abs(a)<1.5?Math.max(-.42,Math.min(.42,a)):0;p=-Math.max(-.16,Math.min(.24,up));}
