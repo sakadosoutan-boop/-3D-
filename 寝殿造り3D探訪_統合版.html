@@ -29171,19 +29171,20 @@ const NYOBO_HEAD={anime:false,irisC:[0x2a1712,0x8a5a3a],seed:61,age:25,smile:.55
 function nyHairFrame(){return{zF:y=>.033+.011*sstep(-.07,.03,y)-.006*sstep(.05,.09,y),yF:x=>{const t=Math.min(1,ab(x)/.066);return .083-.052*Math.pow(t,1.3);}};}
 const NY_HF=nyHairFrame();
 function nyHairline(x,y,z){return mx(NY_HF.zF(y)-z,y-NY_HF.yF(x));}// >0 under the hair (headPainter scalp:"fem")
+// 五衣と単の並びは ESTATE_WEAR.KASANE と同じく『満佐須計装束抄』による(sakura は紅梅の匂の並び)。
 // 襲の色目 [地, 文様]: kara 唐衣 / kura 唐衣の裏(返し襟) / uwa 表着 / uchi 打衣 / itsu 五衣(外→内) / hitoe 単 / haka 袴 / mo 裳 ; uk 袿(外→内)×3 / uh 袿姿の単
 const NY_KASANE={
-  sakura:{kara:["#7b9645","#e6ebcf"],kura:"#c25a73",uwa:["#f1dce0","#fbf4f2"],uchi:"#981a2e",itsu:["#a33658","#c55c7c","#dc8da5","#edbdca","#f8e6eb"],hitoe:"#6b8a3a",haka:"#a31c28",mo:["#f2efe7","#c3ccd8"],
+  sakura:{kara:["#7b9645","#e6ebcf"],kura:"#c25a73",uwa:["#b9a3cc","#e9dff0"],uchi:"#981a2e",itsu:["#f8dfe5","#f0bfcb","#e294aa","#cf6686","#ae3d61"],hitoe:"#5f8a3f",haka:"#a31c28",mo:["#f2efe7","#c3ccd8"],
     uk:[["#e7a3b4","#f6dbe2"],["#f2c9d3","#fae6ea"],["#b8405f","#cf6b86"]],uh:"#6b8a3a"},
-  unohana:{kara:["#5e8656","#e9efe0"],kura:"#f1f0e8",uwa:["#f4f3ed","#ffffff"],uchi:"#981a2e",itsu:["#f5f4ee","#e7eedb","#cfe1b6","#a9c684","#7da155"],hitoe:"#557832",haka:"#a31c28",mo:["#f2f0e8","#c6d4d0"],
+  unohana:{kara:["#5e8656","#e9efe0"],kura:"#f1f0e8",uwa:["#c3d3a2","#eef3df"],uchi:"#981a2e",itsu:["#fbfaf4","#f8f4e4","#f0e3a4","#a9c586","#cfdfb6"],hitoe:"#fbfaf5",haka:"#a31c28",mo:["#f2f0e8","#c6d4d0"],
     uk:[["#7ea35a","#d9e8c4"],["#e8efdc","#f6f9ee"],["#4f7a34","#7a9e58"]],uh:"#f2f1ea"},
-  nadeshiko:{kara:["#cd6a85","#f4d4de"],kura:"#6a8b47",uwa:["#e8a1b3","#f7d9e1"],uchi:"#981a2e",itsu:["#c3486b","#d66b88","#e590a6","#f0b7c6","#f8dbe3"],hitoe:"#5c7f3f",haka:"#a31c28",mo:["#f3eee9","#d8c8d0"],
+  nadeshiko:{kara:["#cd6a85","#f4d4de"],kura:"#6a8b47",uwa:["#f3dfe3","#dba3b4"],uchi:"#981a2e",itsu:["#97304e","#bb5a77","#dc94a8","#a9c586","#d5e3bf"],hitoe:"#b8323f",haka:"#a31c28",mo:["#f3eee9","#d8c8d0"],
     uk:[["#d8708c","#f4cdd8"],["#eaa4b6","#f6d4de"],["#5c7f3f","#7e9e5e"]],uh:"#f4eee8"},
-  momiji:{kara:["#b02c22","#d8b25a"],kura:"#d89c30",uwa:["#a66f36","#d2a65e"],uchi:"#4a1a26",itsu:["#b3291e","#ca481c","#da7326","#e39f33","#e7c35d"],hitoe:"#547a39",haka:"#a31c28",mo:["#f1ede4","#d9c08a"],
+  momiji:{kara:["#b02c22","#d8b25a"],kura:"#d89c30",uwa:["#b9803f","#e8c67e"],uchi:"#4a1a26",itsu:["#b8322a","#d98b4c","#e6c25e","#4f7a3c","#9dbb74"],hitoe:"#b02a30",haka:"#a31c28",mo:["#f1ede4","#d9c08a"],
     uk:[["#b8381f","#e0a25a"],["#e09a34","#f0c46e"],["#7a2a1e","#a04a30"]],uh:"#547a39"},
-  yukinoshita:{kara:["#a8243a","#e8c86c"],kura:"#f3f1ec",uwa:["#f6f4ef","#ffffff"],uchi:"#981a2e",itsu:["#f8f6f2","#f1eee9","#e9e3de","#e7a3b0","#c4394d"],hitoe:"#a01c2c",haka:"#a31c28",mo:["#f3f1ec","#c9d2dc"],
+  yukinoshita:{kara:["#a8243a","#e8c86c"],kura:"#f3f1ec",uwa:["#8fae5c","#d3e0b0"],uchi:"#981a2e",itsu:["#fbf9f4","#f4f0ea","#d4607f","#e796a9","#f5cbd3"],hitoe:"#4f8038",haka:"#a31c28",mo:["#f3f1ec","#c9d2dc"],
     uk:[["#b8324c","#e7a0ac"],["#e4a0b0","#f4ccd4"],["#8a1c2c","#a8384a"]],uh:"#f4f1ec"},
-  matsugasane:{kara:["#5b3070","#b99bd0"],kura:"#4f6b35",uwa:["#4b6932","#7d9a52"],uchi:"#3c1a3c",itsu:["#3d5a2a","#577a38","#7e9b55","#795a8c","#5a3a72"],hitoe:"#4a2a62",haka:"#a31c28",mo:["#f1efe8","#c8cdd8"],
+  matsugasane:{kara:["#5b3070","#b99bd0"],kura:"#4f6b35",uwa:["#ead9b4","#b98f55"],uchi:"#3c1a3c",itsu:["#8c2f4b","#b9647c","#6f9a44","#9dbb74","#c9dcae"],hitoe:"#b02a30",haka:"#a31c28",mo:["#f1efe8","#c8cdd8"],
     uk:[["#4f7034","#a8c27e"],["#7e9b55","#b8cc94"],["#5a3a72","#8a6aa2"]],uh:"#efece4"}};
 const nyHex=s=>parseInt(s.slice(1),16);
 // palette uniforms <- kasane (pattern: 0 none, 1 roundels (R), 2 small diamonds (G), 3 hexagons+large roundels (B))
