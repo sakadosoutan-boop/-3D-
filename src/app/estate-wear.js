@@ -99,7 +99,7 @@ var ESTATE_WEAR=(()=>{
   }
   const arms={
     lap:s=>[[s*.075,.600,-.034],[s*.150,.530,-.030],[s*.262,.355,.030],[s*.205,.300,.150],[s*.105,.300,.232]],
-    fan:s=>s<0?[[-.075,.600,-.034],[-.150,.530,-.030],[-.250,.350,.060],[-.170,.375,.170],[-.080,.440,.225]]:arms.lap(1)
+    fan:s=>s<0?[[-.075,.600,-.034],[-.150,.530,-.030],[-.262,.375,.030],[-.232,.415,.098],[-.160,.464,.138]]:arms.lap(1)
   };
   function seatedLady(fine,o){
     const kara=o.kara,B=bolt(fine),T=trunk(SEAT),neck=.655,cross=kara?.475:.485;
@@ -109,12 +109,12 @@ var ESTATE_WEAR=(()=>{
     R.skirts(B,H,{layers:inner,rx:kara?.62:.55,front:kara?.56:.50,back:kara?.52:.50,cz:-.03,step:kara?.0135:.020,open:kara?.125:.115,fold:.011,seed:o.seed||3});
     bust(B,T,{neck,cross,bottom:.12,layer:0});
     R.collars(B,T,{neck,cross,low:.23,layers:inner.concat(13),width:.046,step:kara?.0088:.0125});
-    const A=arms[o.pose]||arms.lap,floor=(x,z)=>H(x,z)+.03,half=[[0,.050],[.25,.056],[.5,.056],[.8,.054],[1,.058]],drop=[[0,.05],[.22,.17],[.5,.29],[.8,.25],[1,.185]];
+    const A=arms[o.pose]||arms.lap,floor=(x,z)=>H(x,z)+(kara?.054:.040),half=[[0,.050],[.25,.056],[.5,.056],[.8,.054],[1,.058]],drop=[[0,.05],[.22,.17],[.5,.27],[.8,.17],[1,.118]];
     const ends={};for(const s of [-1,1]){const up=o.pose==="fan"&&s<0;
-      ends[s]=R.sleeve(B,s,{arm:A(s),half,drop:up?[[0,.05],[.22,.18],[.5,.30],[.8,.40],[1,.42]]:drop,layer:0,under:kara?[1,2,3,4,5,6,7]:[1,2,3,4],step:kara?.0105:.015,floor,flare:.055,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.030,waves:12});
-      if(kara)R.sleeve(B,s,{arm:A(s),half,grow:.019,drop:up?[[0,.06],[.22,.17],[.5,.27],[.8,.34],[1,.36]]:[[0,.06],[.22,.17],[.5,.26],[.8,.22],[1,.17]],layer:9,under:[10],step:.004,floor,lay:.020,flare:.060,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.03,to:.70,waves:12});}
+      ends[s]=R.sleeve(B,s,{arm:A(s),half,drop:up?[[0,.05],[.22,.18],[.5,.28],[.8,.31],[1,.30]]:drop,from:kara&&!o.whole?.55:0,layer:0,under:kara?[1,2,3,4,5,6,7]:[1,2,3,4],step:kara?.0105:.015,floor,flare:.055,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.030,waves:12});
+      if(kara)R.sleeve(B,s,{arm:A(s),half,grow:.019,drop:up?[[0,.06],[.22,.17],[.5,.24],[.8,.26],[1,.26]]:[[0,.06],[.22,.17],[.5,.225],[.8,.150],[1,.11]],layer:9,lipLayer:10,step:.004,floor,lay:.020,flare:.060,flareAt:t=>st(.2,.7,t),seed:s>0?1:4,ext:.03,to:.70,waves:12});}
     if(kara){ // 唐衣: 背から腰までの短い上着。前は開き、衿を外へ返す
-      const e=y=>mix(.62,.98,st(.60,.30,y)),yb=.255;
+      const e=y=>mix(.62,.98,st(.60,.30,y))+.55*st(.56,.635,y),yb=.255;
       B.sheet(34,12,(u,v)=>{const y=mix(yb,neck-.012,v),a0=e(y),a=mix(a0,2*PI-a0,u),fl=.012*st(.38,yb,y);return T(a,y,.017+fl+.004*Math.sin(a*8)*st(.45,yb,y));},{layer:9,lip:["v0","u0","u1"],lipLayer:10,out:1,shade:(u,v)=>mix(.86,1,st(0,.3,v))});
       const cy=[[PI,neck+.006],[2.3,neck+.002],[1.55,neck-.008],[1.02,neck-.034],[.72,mix(neck,yb,.30)],[.80,mix(neck,yb,.62)],[.965,yb+.004]]; // 返し衿: 首の後ろから肩を越え、前の縁に沿って下りる
       for(const s of [-1,1])B.sheet(5,26,(u,v)=>{const [a,y]=curve(cy,v),w=mix(.030,.058,st(.12,.5,v)),b=(a+u*w/.16*st(.10,.42,v))*s,yy=y-u*mix(.030,.010,st(.15,.5,v));return T(b,yy,.036+.012*st(.38,.8,v)+.007*Math.sin(u*PI)-.008*u);},{layer:10,lip:["u0","u1"],thick:.004,out:-s,fold:0,minV:13});
@@ -125,8 +125,11 @@ var ESTATE_WEAR=(()=>{
       B.sheet(16,2,(u,v)=>{const p=T(PI+(u-.5)*2.5,mix(.335,.270,v),.034);return p;},{layer:14,out:1,lip:["v0","v1"],fold:0});
       for(const s of [-1,1])B.sheet(2,20,(u,v)=>mo(s*mix(.10,.62,v)+(u-.5)*.07/mix(.22,1,v),mix(.03,.94,v),.022),{layer:14,out:-1,fold:0,lip:["u0","u1"],thick:.003,minV:10});
       // 前で結ぶ小腰
-      for(const s of [-1,1])R.strap(B,[T(s*1.55,.315,.034),T(s*.9,.318,.026),T(s*.35,.312,.016),[s*.012,.308,T(0,.31)[2]+.012]],.016,13,{up:(p)=>[p[0]*3,0,p[2]+.05],n:10});
-      for(const s of [-1,1])R.strap(B,[[s*.006,.308,T(0,.31)[2]+.016],[s*.030,.27,T(0,.27)[2]+.024],[s*.045,.215,T(0,.22)[2]+.040]],.015,13,{up:()=>[0,0,1],n:6});
+      for(const s of [-1,1])R.strap(B,[T(s*1.75,.315,.040),T(s*1.35,.316,.050),T(s*.95,.317,.062),T(s*.5,.315,.036),T(s*.2,.311,.026),T(0,.308,.026)],.014,13,{up:(p)=>[p[0],0,p[2]+.03],n:16,min:8,lip:["v0","v1"]});
+const kx=T(0,.308,.032); // 結び目と二つの輪、垂れる端
+      R.knob(B,kx,[.011,.010,.008],13,{nu:10,nv:6});
+      for(const s of [-1,1]){R.strap(B,[kx,V.add(T(s*.16,.318,.040),[0,0,0]),T(s*.34,.312,.046),T(s*.30,.298,.042),T(s*.12,.300,.036),kx],.012,13,{up:()=>[0,0,1],n:14,min:8});
+        R.strap(B,[kx,T(s*.10,.285,.036),T(s*.17,.250,.040),T(s*.20,.205,.050)],.013,13,{up:()=>[0,0,1],n:8});}
     }
     return {B,ends,H,wrist:s=>A(s)[4],neck:[0,.655,-.012],hair:[[0,.690,-.070],[0,.640,-.098],[0,.56,-.146],[0,.45,-.182],[0,.34,kara?-.215:-.200],[0,.235,-.255],[0,kara?.172:.150,-.330],[0,kara?.132:.085,-.45],[0,kara?.108:.050,-.60],[0,kara?.072:.038,-.80],[0,kara?.052:.030,-1.02]]};
   }
@@ -135,12 +138,12 @@ var ESTATE_WEAR=(()=>{
     const B=bolt(fine),T=trunk(STAND),neck=1.315,cross=1.14,inner=[0,1,2,3,4];
     const flow=(a,y,i)=>{const t=cl((.98-y)/.98),s=Math.sin(a),k=Math.cos(a),tr=k<0?st(.72,1,t)*.46*Math.pow(-k,1.6):0,rx=mix(.182,.330,Math.pow(t,1.15)),rz=k>0?mix(.145,.255,Math.pow(t,1.3)):mix(.140,.250,t)+tr,q=1/Math.sqrt(s*s/(rx*rx)+k*k/(rz*rz)),f=1+(.030*Math.sin(a*11+noise(a*2,y*2)*2)+.018*Math.sin(a*23+y*3))*st(.06,.6,t);return [s*q*f,y,-.026+k*q*f];};
     const gap=(y,i)=>Math.max(.004,mix(.012,.120,Math.pow(cl((.98-y)/.98),1.2))-i*.015),layers=inner.length;
-    const pt=(u,v,i,yb)=>{const y=mix(.98,yb,v),e=Math.asin(cl(gap(y,i)/.25,0,.95)),a=e+u*(2*PI-2*e),p=flow(a,y,i),r=1-i*.006;return [p[0]*r,p[1]+(p[1]<.06&&Math.cos(a)<0?.012:0),(p[2]+.026)*r-.026];};
+    const pt=(u,v,i,yb)=>{const y=mix(.98,yb,v),e=Math.asin(cl(gap(y,i)/.25,0,.95)),a=e+u*(2*PI-2*e),p=flow(a,y,i),r=1-i*.017;return [p[0]*r,p[1]+(p[1]<.06&&Math.cos(a)<0?.012:0),(p[2]+.026)*r-.026];};
     // 緋の長袴
     B.sheet(24,14,(u,v)=>{const a=(u-.5)*2.6,y=mix(.92,.014,v),p=flow(a,y,0),k=.80-.012*Math.cos(a*22);return [p[0]*k,y,(p[2]+.026)*k-.026+.035*st(.80,1,v)];},{layer:8,out:1,shade:(u,v)=>mix(.65,.95,v)});
     B.sheet(70,24,(u,v)=>pt(u,v,0,.050),{layer:0,out:1,lip:["v1","u0","u1"],shade:(u,v)=>mix(.96,1,v)});
-    for(let i=1;i<layers;i++){B.sheet(70,1,(u,v)=>{const p=pt(u,mix(.965,1,v),i,.050-i*.0115),a=Math.atan2(p[0],p[2]),bk=Math.max(0,-Math.cos(a));return [p[0]*(1+.02*i*bk*.6),p[1],p[2]-bk*i*.016];},{layer:i,out:1,lip:fine?["v1"]:[],thick:.004,shade:(u,v)=>mix(.6,1.03,v)});
-      for(const e of [0,1])B.sheet(1,18,(u,v)=>pt(e?1-u*.022:u*.022,v,i,.050-i*.0115),{layer:i,out:e?-1:1,fold:0,minV:7,lip:fine?["u0"]:[],thick:.004,shade:(u,v)=>mix(1.03,.6,u)});}
+    for(let i=1;i<layers;i++){B.sheet(70,1,(u,v)=>{const p=pt(u,mix(.965,1,v),i,.050-i*.0115),a=Math.atan2(p[0],p[2]),bk=Math.pow(Math.max(0,-Math.cos(a)),2);return [p[0]*(1+.02*i*bk*.6),p[1],p[2]-bk*i*.016];},{layer:i,out:1,lip:fine?["v1"]:[],thick:.004,shade:(u,v)=>mix(.6,1.03,v)});
+      for(const e of [0,1])B.sheet(3,24,(u,v)=>pt(e?1-u*.022*st(-.02,.25,v):u*.022*st(-.02,.25,v),v,i,.050-i*.0115),{layer:i,out:e?-1:1,fold:0,minV:7,lip:fine?["u0"]:[],thick:.004,shade:(u,v)=>mix(1.03,.6,u)});}
     bust(B,T,{neck,cross,bottom:.93,layer:0});
     R.collars(B,T,{neck,cross,low:.86,lowA:-.16,layers:inner.concat(13),width:.046,step:.0125});
     const A=s=>[[s*.075,1.262,-.028],[s*.152,1.190,-.026],[s*.262,1.000,.020],[s*.205,.935,.150],[s*.118,.930,.262]];
@@ -268,7 +271,7 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
   function shape(kind,fine){const key=kind+(fine?1:0);if(!shapes.has(key)){const q=KINDS[kind].build(fine),g={q,cloth:q.B.geometry()};if(q.hair)g.hair=R.hairBolt(fine,q.hair,q.tied?{width:t=>mix(.050,.085,st(0,.2,t))*mix(1,.40,st(.30,.48,t)),thick:t=>mix(.024,.016,st(0,.4,t))}:{width:t=>mix(.050,.112,st(0,.16,t))*mix(1,.62,st(.35,1,t)),thick:t=>mix(.026,.013,st(0,.4,t))});shapes.set(key,g);}return shapes.get(key);}
   /* ---- 手と持ち物 ---- 手は estate-hands-data.js の彫った形。腕の先の向きは [指先の向き, 手の甲の向き] */
   const hands=new Map(),GRIP={
-    hold:{L:["holdL",[-.72,-.12,.68],[.05,.97,.22],[-.006,-.046,.010]],R:["holdR",[.72,-.12,.68],[-.05,.97,.22],[.006,-.046,.010]]},
+    hold:{L:["holdL",[-.72,-.12,.68],[.05,.97,.22],[-.010,-.046,.016]],R:["holdR",[.72,-.12,.68],[-.05,.97,.22],[.010,-.046,.016]]},
     carry:{L:["carryL",[-.35,.20,.90],[.90,.10,.20],[-.004,-.022,.004]],R:["carryR",[.35,.20,.90],[-.90,.10,.20],[.004,-.022,.004]]},
     down:{L:["manL",[-.10,-.70,.70],[.90,.05,.25],[0,-.040,-.010]]},
     grip:{R:["manR",[.20,.22,.95],[-.88,.28,.08],[0,-.036,-.020]]}
@@ -313,8 +316,8 @@ for(const s of [-1,1]){B.sheet(3,8,(u,v)=>{const y=mix(1.225,.955,v);return T(s*
     if(q.carry&&o.carry){const l=LOAD[o.carry]();l.position.set(...V.add(q.carry,[0,o.carry==="tray"?.030:-.020,.025]));body.add(l);}
     if(o.hold&&gripped){const t=LOAD[o.hold]();const w=q.wrist(-1);t.position.set(w[0]+.012,w[1]-.030,w[2]+.075);t.rotation.set(o.lean||0,0,o.tilt||0);body.add(t);}
     if(kind==="zuishin")body.add(arms_());
-    if(k.fan==="closed"){const f=fan(false);f.position.set(-.150,.262,.322);f.rotation.set(0,.05,-.04);body.add(f);}
-    if(k.fan==="up"){const f=fan(false);f.position.set(k.fanAt[0],k.fanAt[1],k.fanAt[2]);f.rotation.set(.25,0,PI/2+.05);body.add(f);}
+    if(k.fan==="closed"){const f=fan(false);f.position.set(-.083,.268,.290);f.rotation.set(0,-.74,.04);body.add(f);}
+    if(k.fan==="up"){const f=fan(false);f.children[1].visible=false;f.position.set(k.fanAt[0],k.fanAt[1],k.fanAt[2]);f.rotation.set(.25,0,PI/2+.05);body.add(f);}
     if(k.fan==="open"){const f=fan(true);f.position.set(-.035,.468,.185);f.rotation.set(-.10,-.16,.10);body.add(f);const h=hand("fanR",[-.105,.455,.158],[.93,.25,.25],[-.25,0,.97],tint);if(h)body.add(h);}
     body.traverse(x=>{if(x.isMesh){x.castShadow=x.castShadow||fine;x.raycast=()=>{};x.userData.noAutoShadow=true;}});
     g.userData={pivot,head,mat,body,kind,standing:n[1]>1,stride:k.lady||kind==="gejo"?.035:kind==="aruji"?.03:.12,dispose(){mat.dispose();}};return g;
