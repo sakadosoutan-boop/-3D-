@@ -54395,7 +54395,7 @@ const kx=T(0,.308,.032); // 結び目と二つの輪、垂れる端
     B.sheet(24,14,(u,v)=>{const a=(u-.5)*2.6,y=mix(.92,.014,v),p=flow(a,y,0),k=.80-.012*Math.cos(a*22);return [p[0]*k,y,(p[2]+.026)*k-.026+.035*st(.80,1,v)];},{layer:8,out:1,shade:(u,v)=>mix(.65,.95,v)});
     B.sheet(70,24,(u,v)=>pt(u,v,0,.050),{layer:0,out:1,lip:["v1","u0","u1"],shade:(u,v)=>mix(.96,1,v)});
     for(let i=1;i<layers;i++){B.sheet(70,1,(u,v)=>{const p=pt(u,mix(.965,1,v),i,.050-i*.0115),a=Math.atan2(p[0],p[2]),bk=Math.pow(Math.max(0,-Math.cos(a)),2);return [p[0]*(1+.02*i*bk*.6),p[1],p[2]-bk*i*.016];},{layer:i,out:1,lip:fine?["v1"]:[],thick:.004,shade:(u,v)=>mix(.6,1.03,v)});
-      for(const e of [0,1])B.sheet(3,24,(u,v)=>pt(e?1-u*.022*st(-.02,.25,v):u*.022*st(-.02,.25,v),v,i,.050-i*.0115),{layer:i,out:e?-1:1,fold:0,minV:7,lip:fine?["u0"]:[],thick:.004,shade:(u,v)=>mix(1.03,.6,u)});}
+      for(const e of [0,1])B.sheet(3,24,(u,v)=>pt(e?1-u*.022*st(-.02,.25,v):u*.022*st(-.02,.25,v),v,i,.050-i*.0115),{layer:i,out:e?-1:1,fold:0,minV:10,lip:fine?["u0"]:[],thick:.004,shade:(u,v)=>mix(1.03,.6,u)});}
     bust(B,T,{neck,cross,bottom:.93,layer:0});
     R.collars(B,T,{neck,cross,low:.86,lowA:-.16,layers:inner.concat(13),width:.046,step:.0125});
     const A=s=>[[s*.075,1.262,-.028],[s*.152,1.190,-.026],[s*.262,1.000,.020],[s*.205,.935,.150],[s*.118,.930,.262]];
