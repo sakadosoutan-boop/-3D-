@@ -36,7 +36,7 @@ var ESTATE_ROBES=(()=>{
         for(let i=0;i<=m;i++){const a=h?[i,edge?nv:0]:[edge?nu:0,i],p=at(...a),q=nr[a[1]*w+a[0]],s=C[base+a[1]*w+a[0]],inw=V.nrm(V.sub(h?at(i,edge?nv-1:1):at(edge?nu-1:1,i),p)),O=o.out||1;
           const outw=V.nrm(V.add(V.nrm(V.add([0,0,0],inw,-1)),q,-.4*O));
           P.push(...p);N.push(...outw);U.push(U[(base+a[1]*w+a[0])*2],U[(base+a[1]*w+a[0])*2+1]);L.push(o.lipLayer==null?L[base+a[1]*w+a[0]]:o.lipLayer);C.push(s*1.05);n++;
-          P.push(...V.add(V.add(p,q,-T*O),inw,T*.6));N.push(...outw);U.push(0,0);L.push(o.lipLayer==null?L[base+a[1]*w+a[0]]:o.lipLayer);C.push(s*.72);n++;}
+          P.push(...V.add(V.add(p,o.lipTo?V.nrm(V.sub(o.lipTo,p)):q,o.lipTo?T:-T*O),inw,T*.6));N.push(...outw);U.push(0,0);L.push(o.lipLayer==null?L[base+a[1]*w+a[0]]:o.lipLayer);C.push(s*.72);n++;}
         for(let i=0;i<m;i++){const a=s0+i*2;I.push(a,a+2,a+3,a,a+3,a+1);}}
     }
     const geometry=()=>{
@@ -56,11 +56,15 @@ var ESTATE_ROBES=(()=>{
   function collars(B,T,o){
     const {neck,cross,low,layers,width}=o;
     const path=(s,t)=>{const k=[[PI,neck],[2.45,neck-.002],[1.75,neck-.010],[1.12,neck-.032],[.52,mix(neck,cross,.56)],[0,cross],[-.24,mix(cross,low,.40)],[o.lowA==null?-.30:o.lowA,low]];const q=curve(k,t);return [q[0]*s,q[1]];};
+    // 一枚ずつ打ち合わせて着るので、内の衣の衿は打ち合わせより下では外の衣に隠れる。相手側のいちばん外の衿の下へ入った所で切る
+    const edge=y=>{let lo=0,hi=.72;for(let k=0;k<14;k++){const m=(lo+hi)/2;path(1,m)[1]>y?lo=m:hi=m;}return path(1,lo)[0];};
     layers.forEach((lay,i)=>{for(const s of [-1,1]){
-      const over=s>0?.0016:0,end=s>0?1:.70,off=i*o.step,lift=(layers.length-i)*.0021+over+.002;
-      B.sheet(30,i?1:3,(u,v)=>{const t=u*end,[a,y]=path(s,t),[a2,y2]=path(s,Math.min(1,t+.02)),[a1,y1]=path(s,Math.max(0,t-.02)),p=T(a,y),n=T.n(a,y),d=V.nrm(V.sub(T(a2,y2),T(a1,y1)));let b=V.nrm(V.cross(n,d));if(s>0)b=b.map(x=>-x);
-          const spread=mix(.32,1,st(.22,.58,t)),q=(off+(i?-.006:-width*(s<0?1-st(.56,.69,t):1))*(v)+(i?o.step:0)*(1-v))*spread+(i?0:.004);
-          const r=V.add(V.add(p,b,q),n,lift*mix(1.6,1,st(.2,.5,t))+(i?0:.003*Math.sin(PI*v)));return r;},
+      const over=s>0?(i?.0008:.0016):0,off=i*o.step,lift=(layers.length-i)*.0021+over+.002;
+      const at=(t,v)=>{const [a,y]=path(s,t),[a2,y2]=path(s,Math.min(1,t+.02)),[a1,y1]=path(s,Math.max(0,t-.02)),p=T(a,y),n=T.n(a,y),d=V.nrm(V.sub(T(a2,y2),T(a1,y1)));let b=V.nrm(V.cross(n,d));if(s>0)b=b.map(x=>-x);
+          const spread=mix(.32,1,st(.22,.58,t)),q=(off+(i?-.006:-width)*v+(i?o.step:0)*(1-v))*spread+(i?0:.004);
+          return V.add(V.add(p,b,q),n,lift*mix(1.6,1,st(.2,.5,t))+(i?0:.003*Math.sin(PI*v)));};
+      let end=i?.70:s>0?1:.80;if(i)for(let t=.3;t<.70;t+=.004){const p=at(t,1);if(p[1]<=cross+.012||Math.atan2(p[0],p[2]+.03)*s<-edge(p[1])-(s>0?.10:.20)){end=t;break;}}
+      B.sheet(30,i?1:3,(u,v)=>at(u*end,v),
         {layer:lay,shade:(u,v)=>i?mix(1.04,.80,v):mix(1.02,.94,v),fold:0,minU:14,out:1,uv:1});}});
   }
   /* 袖: 腕の線から布が真下へ垂れる袋。口には下の衣の袖口が層になって見える。
@@ -78,11 +82,13 @@ var ESTATE_ROBES=(()=>{
       if(o.floor){const f=o.floor(p[0],p[2])+.010+(o.lay||0)-inset*.6;if(p[1]<f){const e=f-p[1];p[1]=f+.006*Math.sin(ph*1.4+z*9)+side*.004;const w=mix(.34,.22,st(.6,1,t))*(o.spread||1);p[0]+=n[0]*e*w;p[2]+=n[2]*e*w;}}
       return p;};
     const t0=o.from||0,t1=o.to||1;
-    B.sheet(o.nq||34,o.nt||26,(q,v)=>ring(mix(t0,t1,v),q),{layer:o.layer,loop:true,lip:["v1"],out:-s*(o.out||1),shade:(q,v,p)=>mix(.80,1,st(0,.2,Math.abs(q-.5)))*mix(.82,1,st(0,.22,v))*(o.dim||1),lipLayer:o.lipLayer});
-    const mid=[0,0,0];for(let i=0;i<12;i++){const p=ring(1,i/12);for(let j=0;j<3;j++)mid[j]+=p[j]/12;}
-    (o.under||[]).forEach((lay,i)=>{const e=(i+1)*o.step;B.sheet(o.nq?o.nq*.8:28,3,(q,v)=>{const p=ring(1-.05*(1-v),q),k=.022*(i+1);return [mix(p[0],mid[0],k)+last[0]*e*v,mix(p[1],mid[1],k*.5)+(q>.3&&q<.7?.002*(i+1):0),mix(p[2],mid[2],k)+last[2]*e*v];},{layer:lay,loop:true,out:-s,minV:1,lip:B.fine?["v1"]:[],thick:.004,shade:(q,v)=>mix(.5,1,v)*mix(.86,1,Math.abs(q-.5)*2),fold:.6});});
-    // 口の奥の暗がり
-    B.sheet(14,1,(q,v)=>{const p=ring(.90,q,.010);const c=ring(.90,.18,.010);return v?[mix(p[0],c[0],.92),mix(p[1],c[1],.75),mix(p[2],c[2],.92)]:p;},{layer:(o.under||[o.layer]).slice(-1)[0],loop:true,shade:()=>.30,fold:0});
+    const heart=new Map(),core=t=>{if(!heart.has(t)){const m=[0,0,0];for(let i=0;i<12;i++)ring(t,(i+.5)/12).forEach((x,j)=>m[j]+=x/12);heart.set(t,m);}return heart.get(t);};
+    B.sheet(o.nq||34,o.nt||26,(q,v)=>ring(mix(t0,t1,v),q),{layer:o.layer,loop:true,lip:["v1"],lipTo:core(t1),thick:o.lipLayer==null?.007:.003,out:-s*(o.out||1),shade:(q,v,p)=>mix(.80,1,st(0,.2,Math.abs(q-.5)))*mix(.82,1,st(0,.22,v))*(o.dim||1),lipLayer:o.lipLayer});
+    // 下の衣の袖口は、同じ口を中心へ少しずつ縮めた輪。奥は暗く閉じる
+    const dir=t1<1?V.nrm(V.sub(top(t1),top(t1-.05))):last,lays=o.under||[];
+    const mouth=(t,q,k,e)=>{const p=ring(t,q),o2=ring(t,1-q),m=core(t),cx=(p[0]+o2[0])/2,cz=(p[2]+o2[2])/2,w=Math.hypot(p[0]-cx,p[2]-cz),f=k>=1?1:Math.min(.85,k*.060/(w+1e-5)+k*.3);return [mix(p[0],cx,f)+dir[0]*e,mix(p[1],m[1],k*.6)+dir[1]*e,mix(p[2],cz,f)+dir[2]*e];}; // 左右の壁の中ほどへ寄せる
+    lays.forEach((lay,i)=>{const e=(i+1)*o.step;B.sheet(o.nq||34,3,(q,v)=>mouth(t1-.04*(1-v),q,.07+.032*(i+1),e*v),{layer:lay,loop:true,out:-s,minV:1,lip:B.fine?["v1"]:[],thick:.004,lipTo:V.add(core(t1),dir,e),shade:(q,v)=>mix(.5,1,v)*mix(.86,1,Math.abs(q-.5)*2),fold:.6});});
+    if(t1===1)B.sheet(o.nq||34,3,(q,v)=>mouth(t1-.14*v,q,mix(.10+.032*lays.length,v>.9?1:.34,v),lays.length*o.step*(1-v)),{layer:lays.length?lays[lays.length-1]:o.layer,loop:true,minV:2,shade:(q,v)=>mix(.62,.26,v),fold:0});
     return {end:t=>ring(1,t),ring,last};
   }
   const strap=(B,pts,w,layer,o={})=>B.sheet(o.n||22,1,(u,v)=>{const p=curve(pts,u),d=V.nrm(V.sub(curve(pts,Math.min(1,u+.02)),curve(pts,Math.max(0,u-.02)))),n=o.up?o.up(p,u):[0,1,0],b=V.nrm(V.cross(d,n)),W=typeof w==="function"?w(u):w;return V.add(p,b,(v-.5)*W);},{layer,fold:0,minU:o.min||6,shade:o.shade,lip:o.lip});
@@ -104,7 +110,7 @@ var ESTATE_ROBES=(()=>{
     B.sheet(o.nu||96,o.nr||22,(u,v)=>pt(u,mix(o.r0||.16,1,Math.pow(v,.9)),0),{layer:layers[0],lip:o.open?["v1","u0","u1"]:["v1"],loop:!o.open,out:-1,shade:(u,v,p)=>mix(.62,1,st(0,.34,v))});
     for(let i=1;i<L;i++){const d=(u,v)=>mix(.55,1.03,st(0,.7,v));
       B.sheet(o.nu||96,1,(u,v)=>pt(u,mix(1-step*1.7/(rx+i*step),1,v),i),{layer:layers[i],loop:!o.open,shade:d,lip:B.fine?["v1"]:[],thick:.004,out:-1,fold:.5});
-      if(o.open)for(const e of [0,1])B.sheet(1,16,(u,v)=>{const r=mix(o.r0||.16,1,v),w=Math.min(.06,step*1.7/(2*PI*front*Math.max(.3,r)));return pt(e?1-u*w:u*w,r,i);},{layer:layers[i],shade:(u,v)=>mix(1.03,.6,u),fold:0,minV:7,out:e?1:-1,lip:B.fine?["u0"]:[],thick:.004});}
+      if(o.open)for(const e of [0,1])B.sheet(3,22,(u,v)=>{const r=mix(o.r0||.16,1,Math.pow(v,.9)),w=st(.16,.44,r)*Math.min(.06,step*1.7/(2*PI*front*Math.max(.3,r)));return pt(e?1-u*w:u*w,r,i);},{layer:layers[i],shade:(u,v)=>mix(1.03,.6,u),fold:0,minV:7,out:e?1:-1,lip:B.fine?["u0"]:[],thick:.004});}
     return {pt,R};
   }
   const under=(B,H,o)=>B.sheet(26,14,(u,v)=>{const a=(u-.5)*o.arc,r=mix(.12,1,v)*o.r,x=Math.sin(a)*r,z=o.cz+Math.cos(a)*r;return [x,Math.max(.004,H(x,z)-.004+.007*Math.sin(x*70+noise(x*9,z*6)*2)*st(.1,.4,v)),z];},{layer:o.layer,out:-1,shade:(u,v)=>mix(.6,1,v)});

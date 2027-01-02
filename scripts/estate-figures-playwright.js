@@ -52,6 +52,9 @@ const url=pathToFileURL(path.resolve(__dirname,'..','寝殿造り3D探訪_統合
   // 襲: 五衣は五枚、裾の並びは出典どおり(雪の下は白二枚のあと紅梅が内へ淡くなる)
   const kasane=await page.evaluate(()=>{const L=c=>{const q=new THREE.Color(c);return .3*q.r+.59*q.g+.11*q.b;},K=ESTATE_WEAR.KASANE,y=K.yukinoshita.itsu.map(L);return {five:Object.values(K).every(k=>k.itsu.length===5&&k.uchiki.length===4),yuki:y[0]>.9&&y[1]>.9&&y[2]<y[3]&&y[3]<y[4]};});
   assert.deepEqual(kasane,{five:true,yuki:true});
+  // 内の衣の衿は、打ち合わせ(高さ .475)より下では表着の上に出ない
+  const stray=await page.evaluate(()=>{const g=ESTATE_WEAR.seatedLady(true,{pose:"lap",kara:1,seed:3}).B.geometry(),p=g.attributes.position,c=g.attributes.aCloth;let n=0,v=0;for(let i=0;i<p.count;i++){const l=Math.round(c.getX(i)),y=p.getY(i);if(l<1||l>7||Math.abs(p.getX(i))>.10||p.getZ(i)<.03||p.getZ(i)>.20)continue;if(y>.36&&y<.455)n++;else if(y>.48)v++;}return {below:n,collar:v>100};});
+  assert.deepEqual(stray,{below:0,collar:true});
   const glsl=await page.evaluate(()=>{const e=console.error,out=[];console.error=(...a)=>out.push(a.join(' ').slice(0,300));renderer.render(scene,camera);console.error=e;return out;});
   assert.deepEqual(glsl,[]);assert.deepEqual(page.errors,[]);await page.close();
   page=await open('?figures=0&faces=0&indoor=0&kouran=shu');const o=await stand(page);
