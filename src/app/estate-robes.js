@@ -83,7 +83,7 @@ var ESTATE_ROBES=(()=>{
       return p;};
     const t0=o.from||0,t1=o.to||1;
     const heart=new Map(),core=t=>{if(!heart.has(t)){const m=[0,0,0];for(let i=0;i<12;i++)ring(t,(i+.5)/12).forEach((x,j)=>m[j]+=x/12);heart.set(t,m);}return heart.get(t);};
-    B.sheet(o.nq||34,o.nt||26,(q,v)=>ring(mix(t0,t1,v),q),{layer:o.layer,loop:true,lip:["v1"],lipTo:core(t1),out:-s*(o.out||1),shade:(q,v,p)=>mix(.80,1,st(0,.2,Math.abs(q-.5)))*mix(.82,1,st(0,.22,v))*(o.dim||1),lipLayer:o.lipLayer});
+    B.sheet(o.nq||34,o.nt||26,(q,v)=>ring(mix(t0,t1,v),q),{layer:o.layer,loop:true,lip:["v1"],lipTo:core(t1),thick:o.lipLayer==null?.007:.003,out:-s*(o.out||1),shade:(q,v,p)=>mix(.80,1,st(0,.2,Math.abs(q-.5)))*mix(.82,1,st(0,.22,v))*(o.dim||1),lipLayer:o.lipLayer});
     // 下の衣の袖口は、同じ口を中心へ少しずつ縮めた輪。奥は暗く閉じる
     const dir=t1<1?V.nrm(V.sub(top(t1),top(t1-.05))):last,lays=o.under||[];
     const mouth=(t,q,k,e)=>{const p=ring(t,q),o2=ring(t,1-q),m=core(t),cx=(p[0]+o2[0])/2,cz=(p[2]+o2[2])/2,w=Math.hypot(p[0]-cx,p[2]-cz),f=k>=1?1:Math.min(.85,k*.060/(w+1e-5)+k*.3);return [mix(p[0],cx,f)+dir[0]*e,mix(p[1],m[1],k*.6)+dir[1]*e,mix(p[2],cz,f)+dir[2]*e];}; // 左右の壁の中ほどへ寄せる
